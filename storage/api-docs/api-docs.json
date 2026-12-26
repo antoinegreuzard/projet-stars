@@ -1,17 +1,14 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "My API",
+        "title": "Projet Stars API",
         "description": "API for managing stars",
-        "contact": {
-            "email": "antoine@antoinegreuzard.fr"
-        },
         "version": "1.0.0"
     },
     "servers": [
         {
-            "url": "http://127.0.0.1:8000",
-            "description": "API Server"
+            "url": "http://my-default-host.com",
+            "description": "API server"
         }
     ],
     "paths": {
@@ -20,12 +17,11 @@
                 "tags": [
                     "Stars"
                 ],
-                "summary": "Get list of all stars",
-                "description": "Display a listing of the resource.",
+                "summary": "List all stars",
                 "operationId": "625b084fd10a832b7ff9d6b3d870edbd",
                 "responses": {
                     "200": {
-                        "description": "successful operation",
+                        "description": "List of stars",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -38,6 +34,66 @@
                         }
                     }
                 }
+            },
+            "post": {
+                "tags": [
+                    "Stars"
+                ],
+                "summary": "Create a star",
+                "operationId": "f664dfe4bde8087c0f9afcf7c8a77957",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "first_name": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "image": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "first_name"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Star created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Star"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
             }
         },
         "/api/stars/{id}": {
@@ -45,14 +101,12 @@
                 "tags": [
                     "Stars"
                 ],
-                "summary": "Get a single star by ID",
-                "description": "Display the specified Star.",
+                "summary": "Get a star",
                 "operationId": "de76f82e09b1051c1bc06b8b2d47728b",
                 "parameters": [
                     {
                         "name": "id",
                         "in": "path",
-                        "description": "ID of the star",
                         "required": true,
                         "schema": {
                             "type": "integer"
@@ -61,7 +115,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful operation",
+                        "description": "The star",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -74,87 +128,150 @@
                         "description": "Star not found"
                     }
                 }
+            },
+            "put": {
+                "tags": [
+                    "Stars"
+                ],
+                "summary": "Update a star",
+                "operationId": "67c0c3c157f242a34eaf8e54aaea8678",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "first_name": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "description": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Star updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Star"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Star not found"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Stars"
+                ],
+                "summary": "Delete a star",
+                "operationId": "7e77543203a9972dbaeeb9085c0998bd",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Star deleted"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "404": {
+                        "description": "Star not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
             }
         }
     },
     "components": {
         "schemas": {
             "Star": {
-                "required": [
-                    "name",
-                    "first_name"
-                ],
+                "type": "object",
                 "properties": {
                     "id": {
-                        "description": "Unique identifier for the Star",
                         "type": "integer",
                         "format": "int64"
                     },
                     "name": {
-                        "description": "Name of the Star",
                         "type": "string"
                     },
                     "first_name": {
-                        "description": "First name of the Star",
                         "type": "string"
                     },
                     "image": {
-                        "description": "URL of the Star's image",
                         "type": "string",
-                        "format": "uri"
+                        "format": "uri",
+                        "nullable": true
                     },
                     "description": {
-                        "description": "Description of the Star",
-                        "type": "string"
+                        "type": "string",
+                        "nullable": true
                     },
                     "created_at": {
-                        "description": "Timestamp of user creation",
                         "type": "string",
                         "format": "date-time"
                     },
                     "updated_at": {
-                        "description": "Timestamp of last update",
                         "type": "string",
                         "format": "date-time"
                     }
                 },
-                "type": "object"
-            },
-            "User": {
                 "required": [
                     "name",
-                    "email",
-                    "password"
-                ],
-                "properties": {
-                    "id": {
-                        "description": "User ID",
-                        "type": "integer"
-                    },
-                    "name": {
-                        "description": "User's name",
-                        "type": "string"
-                    },
-                    "email": {
-                        "description": "User's email address",
-                        "type": "string"
-                    },
-                    "password": {
-                        "description": "User's password",
-                        "type": "string"
-                    },
-                    "created_at": {
-                        "description": "Timestamp of user creation",
-                        "type": "string",
-                        "format": "date-time"
-                    },
-                    "updated_at": {
-                        "description": "Timestamp of last update",
-                        "type": "string",
-                        "format": "date-time"
-                    }
-                },
-                "type": "object"
+                    "first_name"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "scheme": "bearer"
             }
         }
     },

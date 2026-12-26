@@ -1,29 +1,22 @@
 {
-    "name": "laravel/laravel",
+    "name": "antoinegreuzard/projet-stars",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Star profile manager: Laravel REST API, Inertia and Vue 3 front end.",
     "keywords": [
         "laravel",
-        "framework"
+        "inertia",
+        "vue",
+        "sanctum"
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
-        "darkaonline/l5-swagger": "^9.0.1",
-        "fakerphp/faker": "^1.24.1",
+        "php": "^8.3",
+        "darkaonline/l5-swagger": "^12.0",
         "guzzlehttp/guzzle": "^7.2",
-        "inertiajs/inertia-laravel": "^2.0.11",
-        "laravel/breeze": "^2.0",
-        "laravel/framework": "^12.69.3",
-        "laravel/pint": "^1.0",
-        "laravel/sail": "^1.18",
+        "inertiajs/inertia-laravel": "^3.0",
+        "laravel/framework": "^13.0",
         "laravel/sanctum": "^4.0",
-        "laravel/tinker": "^2.8",
-        "mockery/mockery": "^1.6.12",
-        "nunomaduro/collision": "^8.1",
-        "phpunit/phpunit": "^11.5.57",
-        "spatie/laravel-ignition": "^2.0",
-        "squizlabs/php_codesniffer": "^4.0.4",
+        "laravel/tinker": "^3.0",
         "tightenco/ziggy": "^2.0"
     },
     "autoload": {
@@ -68,5 +61,16 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "require-dev": {
+        "fakerphp/faker": "^1.24.1",
+        "laravel/breeze": "^2.0",
+        "laravel/pint": "^1.0",
+        "laravel/sail": "^1.18",
+        "mockery/mockery": "^1.6.12",
+        "nunomaduro/collision": "^8.1",
+        "phpunit/phpunit": "^12.0",
+        "spatie/laravel-ignition": "^2.0",
+        "squizlabs/php_codesniffer": "^4.0.4"
+    }
 }
