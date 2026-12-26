@@ -75,6 +75,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: End-to-end, acceptance and regression tests
         run: npm run test:e2e
+      - name: Errors of the site
+        if: failure()
+        run: grep -h 'ERROR' storage/framework/testing/browser-*/logs/laravel.log
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
