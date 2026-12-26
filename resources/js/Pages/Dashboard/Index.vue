@@ -118,16 +118,26 @@ const submitSearch = () =>
             aria-hidden="true"
             class="mt-6 divide-y divide-line border-y border-line"
         >
+            <!-- The texts stay, unseen, so that each row keeps its height even when a name wraps. -->
             <li
-                v-for="index in stars.data.length"
-                :key="index"
+                v-for="star in stars.data"
+                :key="star.id"
                 class="grid grid-cols-[3rem_1fr_auto] items-center gap-4 py-3 sm:grid-cols-[3rem_1fr_8rem_9rem_7rem] sm:px-3"
             >
                 <div class="skeleton aspect-4/5 w-full" />
-                <div class="skeleton h-5 w-3/5" />
+                <span class="text-lg font-semibold"
+                    ><span class="skeleton text-transparent select-none"
+                        >{{ star.first_name }} {{ star.name }}</span
+                    ></span
+                >
                 <div class="skeleton hidden h-4 w-20 sm:block" />
                 <div class="skeleton hidden h-4 w-24 sm:block" />
-                <div class="skeleton h-7 w-20 justify-self-end rounded-full" />
+                <span class="text-right"
+                    ><span class="skeleton inline-block rounded-full"
+                        ><StatusBadge
+                            :status="star.status"
+                            class="invisible" /></span
+                ></span>
             </li>
         </ul>
         <ul
