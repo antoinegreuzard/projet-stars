@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string $first_name
  * @property string|null $image
  * @property string|null $description
+ * @property string|null $description_fr
  * @property StarCategory $category
  * @property StarStatus $status
  * @property Carbon|null $published_at
@@ -40,6 +41,7 @@ class Star extends Model
         'first_name',
         'category',
         'description',
+        'description_fr',
         'image',
     ];
 

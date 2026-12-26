@@ -5,6 +5,8 @@ export type Category =
 
 export type Status = 'draft' | 'in_review' | 'published'
 
+export type Language = 'en' | 'fr'
+
 export interface User {
     id: number
     name: string
@@ -21,6 +23,7 @@ export interface Star {
     category: Category
     status: Status
     description: string | null
+    description_fr: string | null
     image: string | null
     published_at: string | null
     updated_at: string
@@ -37,11 +40,6 @@ export interface Activity {
     }
     user: string | null
     created_at: string
-}
-
-export interface CategoryOption {
-    value: Category
-    label: string
 }
 
 export interface Paginated<T> {
@@ -66,6 +64,7 @@ export type PageProps<
         user: User | null
     }
     demo: Demo | null
+    language: Language
     success: string | null
     ziggy: Config & { location: string }
 }

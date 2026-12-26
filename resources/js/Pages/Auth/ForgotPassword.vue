@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/i18n'
 import AppButton from '@/Components/AppButton.vue'
 import FormField from '@/Components/FormField.vue'
 import AuthLayout from '@/Layouts/AuthLayout.vue'
@@ -15,15 +16,19 @@ const submit = () => {
 
 <template>
     <AuthLayout
-        title="Reset your password"
-        intro="Enter your email. We will send you a link to choose a new password."
+        :title="t('Reset your password')"
+        :intro="
+            t(
+                'Enter your email. We will send you a link to choose a new password.'
+            )
+        "
         :status="status"
     >
         <form class="space-y-6" @submit.prevent="submit">
             <FormField
                 id="email"
                 v-model="form.email"
-                label="Email"
+                :label="t('Email')"
                 type="email"
                 autocomplete="username"
                 required
@@ -31,9 +36,9 @@ const submit = () => {
                 :error="form.errors.email"
             />
             <div class="flex items-center justify-between gap-4">
-                <AppButton type="submit" :disabled="form.processing"
-                    >Send the link</AppButton
-                >
+                <AppButton type="submit" :disabled="form.processing">{{
+                    t('Send the link')
+                }}</AppButton>
             </div>
         </form>
     </AuthLayout>

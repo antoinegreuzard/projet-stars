@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\Language;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -18,9 +20,10 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $email
  * @property string $password
  * @property UserRole $role
+ * @property Language|null $locale
  * @property Carbon|null $email_verified_at
  */
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     use HasApiTokens;
 
@@ -34,6 +37,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
+        'locale',
     ];
 
     protected $hidden = [
@@ -43,6 +47,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $attributes = [
         'role' => UserRole::Contributor->value,
+        'locale' => null,
     ];
 
     /**
@@ -54,6 +59,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'locale' => Language::class,
         ];
     }
 
@@ -63,6 +69,14 @@ class User extends Authenticatable implements MustVerifyEmail
     public function stars(): HasMany
     {
         return $this->hasMany(Star::class);
+    }
+
+    /**
+     * The language of the emails.
+     */
+    public function preferredLocale(): ?string
+    {
+        return $this->locale?->value;
     }
 
     public function isEditor(): bool

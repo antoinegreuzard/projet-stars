@@ -427,6 +427,13 @@
                     },
                     "description": {
                         "type": "string",
+                        "description": "Biography in English",
+                        "nullable": true,
+                        "maxLength": 5000
+                    },
+                    "description_fr": {
+                        "type": "string",
+                        "description": "Biography in French. An update without this field keeps it.",
                         "nullable": true,
                         "maxLength": 5000
                     },
@@ -482,6 +489,12 @@
                     },
                     "description": {
                         "type": "string",
+                        "description": "Biography in English",
+                        "nullable": true
+                    },
+                    "description_fr": {
+                        "type": "string",
+                        "description": "Biography in French",
                         "nullable": true
                     },
                     "image": {

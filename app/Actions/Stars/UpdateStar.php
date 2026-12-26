@@ -32,6 +32,7 @@ class UpdateStar
                 'name' => $data->name,
                 'category' => $data->category,
                 'description' => $data->description,
+                'description_fr' => $data->descriptionFr,
                 'image' => match (true) {
                     $data->image !== null => $this->images->store($data->image),
                     $data->removeImage => null,

@@ -23,6 +23,7 @@ class CreateStar
             'name' => $data->name,
             'category' => $data->category,
             'description' => $data->description,
+            'description_fr' => $data->descriptionFr,
             'image' => $data->image ? $this->images->store($data->image) : null,
         ]);
         $star->author()->associate($author);

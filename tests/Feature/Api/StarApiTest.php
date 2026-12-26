@@ -119,6 +119,20 @@ class StarApiTest extends TestCase
         $this->assertSame('Add a date.', $star->activities()->sole()->details['comment']);
     }
 
+    public function test_an_update_keeps_the_french_biography_unless_it_is_sent(): void
+    {
+        $star = Star::factory()->create(['description_fr' => 'Interprète des détectives.']);
+        Sanctum::actingAs(User::factory()->editor()->create());
+
+        $this->putJson("/api/v1/stars/{$star->slug}", self::VALID)
+            ->assertOk()
+            ->assertJsonPath('description', null)
+            ->assertJsonPath('description_fr', 'Interprète des détectives.');
+        $this->putJson("/api/v1/stars/{$star->slug}", [...self::VALID, 'description_fr' => null])
+            ->assertOk()
+            ->assertJsonPath('description_fr', null);
+    }
+
     public function test_a_contributor_cannot_touch_the_stars_of_others(): void
     {
         $star = Star::factory()->create();

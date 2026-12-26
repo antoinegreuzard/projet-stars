@@ -19,6 +19,7 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user()?->only(['id', 'name', 'email', 'email_verified_at', 'role']),
             ],
             'demo' => config()->boolean('demo.enabled') ? config('demo') : null,
+            'language' => app()->getLocale(),
             'success' => fn () => $request->session()->get('success'),
             'ziggy' => fn (): array => [
                 ...(new Ziggy)->toArray(),

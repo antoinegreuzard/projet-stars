@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/i18n'
 import AppButton from '@/Components/AppButton.vue'
 import { ref } from 'vue'
 
@@ -32,9 +33,9 @@ defineExpose({
             <h2 class="text-xl">{{ title }}</h2>
             <div class="mt-3 space-y-4"><slot /></div>
             <div class="mt-6 flex justify-end gap-3">
-                <AppButton variant="secondary" @click="dialog?.close()"
-                    >Cancel</AppButton
-                >
+                <AppButton variant="secondary" @click="dialog?.close()">{{
+                    t('Cancel')
+                }}</AppButton>
                 <AppButton
                     type="submit"
                     :variant="variant"

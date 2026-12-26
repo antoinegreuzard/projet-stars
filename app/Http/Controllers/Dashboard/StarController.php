@@ -54,7 +54,7 @@ class StarController extends Controller
 
         return Inertia::render('Dashboard/Edit', [
             'star' => null,
-            'categories' => StarCategory::options(),
+            'categories' => StarCategory::cases(),
             'activities' => [],
             'returned' => null,
             'can' => ['update' => true, 'delete' => false, 'transitions' => []],
@@ -67,7 +67,7 @@ class StarController extends Controller
 
         $star = $create($user, $request->toData());
 
-        return to_route('dashboard.stars.edit', $star)->with('success', 'Draft saved.');
+        return to_route('dashboard.stars.edit', $star)->with('success', __('Draft saved.'));
     }
 
     public function edit(Star $star, #[CurrentUser] User $user): Response
@@ -79,7 +79,7 @@ class StarController extends Controller
 
         return Inertia::render('Dashboard/Edit', [
             'star' => new StarResource($star),
-            'categories' => StarCategory::options(),
+            'categories' => StarCategory::cases(),
             'activities' => StarActivityResource::collection(
                 $star->activities()->with('user')->latest('id')->limit(20)->get()
             ),
@@ -104,13 +104,13 @@ class StarController extends Controller
     ): RedirectResponse {
         $update($user, $star, $request->toData());
 
-        return to_route('dashboard.stars.edit', $star)->with('success', 'Changes saved.');
+        return to_route('dashboard.stars.edit', $star)->with('success', __('Changes saved.'));
     }
 
     public function destroy(Star $star, #[CurrentUser] User $user, DeleteStar $delete): RedirectResponse
     {
         $delete($user, $star);
 
-        return to_route('dashboard')->with('success', "{$star->full_name} deleted.");
+        return to_route('dashboard')->with('success', __(':name deleted.', ['name' => $star->full_name]));
     }
 }

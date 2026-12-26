@@ -1,3 +1,4 @@
+import { setLanguage } from '@/i18n'
 import { createSSRApp, type DefineComponent, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { createInertiaApp } from '@inertiajs/vue3'
@@ -18,6 +19,8 @@ createServer(page =>
                 import.meta.glob<DefineComponent>('./Pages/**/*.vue')
             ),
         setup({ App, props, plugin }) {
+            setLanguage(page.props.language)
+
             return createSSRApp({ render: () => h(App, props) })
                 .use(plugin)
                 .use(ZiggyVue, {

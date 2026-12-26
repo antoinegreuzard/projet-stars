@@ -24,7 +24,7 @@ class ChangeStarStatusRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['comment.prohibited_unless' => 'A comment can only explain a return to draft.'];
+        return ['comment.prohibited_unless' => __('A comment can only explain a return to draft.')];
     }
 
     public function status(): StarStatus

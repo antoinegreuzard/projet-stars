@@ -1,18 +1,19 @@
 <script setup lang="ts">
+import { formatDate, t } from '@/i18n'
 import AppButton from '@/Components/AppButton.vue'
 import ConfirmDialog from '@/Components/ConfirmDialog.vue'
 import FormField from '@/Components/FormField.vue'
 import StarPoster from '@/Components/StarPoster.vue'
 import StatusBadge from '@/Components/StatusBadge.vue'
-import { activityLabel, transitionLabel } from '@/labels'
+import { activityLabel, categoryLabel, transitionLabel } from '@/labels'
 import AppLayout from '@/Layouts/AppLayout.vue'
-import type { Activity, Category, CategoryOption, Star, Status } from '@/types'
+import type { Activity, Category, Star, Status } from '@/types'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
 import { computed, onBeforeUnmount, ref } from 'vue'
 
 const props = defineProps<{
     star: Star | null
-    categories: CategoryOption[]
+    categories: Category[]
     activities: Activity[]
     returned: Activity | null
     can: { update: boolean; delete: boolean; transitions: Status[] }
@@ -28,12 +29,13 @@ const form = useForm({
     name: props.star?.name ?? '',
     category: (props.star?.category ?? 'film') as Category,
     description: props.star?.description ?? '',
+    description_fr: props.star?.description_fr ?? '',
     image: null as File | null,
     remove_image: false
 })
 
 const title = computed(() =>
-    props.star ? `${props.star.first_name} ${props.star.name}` : 'Add a star'
+    props.star ? `${props.star.first_name} ${props.star.name}` : t('Add a star')
 )
 
 const poster = computed(() => ({
@@ -120,12 +122,6 @@ const destroy = () => {
     }
 }
 
-const date = new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'UTC'
-})
-
 onBeforeUnmount(() => setImage(null))
 </script>
 
@@ -133,7 +129,9 @@ onBeforeUnmount(() => setImage(null))
     <AppLayout>
         <Head :title="title" />
 
-        <Link :href="route('dashboard')" class="text-link">Dashboard</Link>
+        <Link :href="route('dashboard')" class="text-link">{{
+            t('Dashboard')
+        }}</Link>
         <div class="mt-4 flex flex-wrap items-center gap-4">
             <h1 class="text-4xl wrap-anywhere">{{ title }}</h1>
             <StatusBadge v-if="star" :status="star.status" />
@@ -149,10 +147,14 @@ onBeforeUnmount(() => setImage(null))
                 >{{ transitionLabel(star.status, status) }}</AppButton
             >
             <Link :href="route('stars.show', star.slug)" class="text-link px-2">
-                {{ star.status === 'published' ? 'View page' : 'Preview page' }}
+                {{
+                    star.status === 'published'
+                        ? t('View page')
+                        : t('Preview page')
+                }}
             </Link>
             <p v-if="form.isDirty && can.transitions.length">
-                Save your changes first.
+                {{ t('Save your changes first.') }}
             </p>
         </div>
         <p v-if="page.props.errors.status" role="alert" class="mt-3 text-alert">
@@ -165,7 +167,11 @@ onBeforeUnmount(() => setImage(null))
             aria-labelledby="returned-title"
         >
             <h2 id="returned-title" class="text-lg">
-                Comment from {{ returned.user ?? 'a deleted account' }}
+                {{
+                    returned.user
+                        ? t('Comment from :name', { name: returned.user })
+                        : t('Comment from a deleted account')
+                }}
             </h2>
             <p class="mt-2 wrap-anywhere whitespace-pre-line">
                 {{ returned.details.comment }}
@@ -175,8 +181,11 @@ onBeforeUnmount(() => setImage(null))
         <div class="mt-10 grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-16">
             <form @submit.prevent="save">
                 <p v-if="!can.update" class="mb-6 rounded-md bg-wing p-4">
-                    This profile can no longer be edited here. Return it to
-                    draft, or ask an editor if it is already published.
+                    {{
+                        t(
+                            'This profile can no longer be edited here. Return it to draft, or ask an editor if it is already published.'
+                        )
+                    }}
                 </p>
                 <fieldset
                     :disabled="!can.update || form.processing"
@@ -186,7 +195,7 @@ onBeforeUnmount(() => setImage(null))
                         <FormField
                             id="first_name"
                             v-model="form.first_name"
-                            label="First name"
+                            :label="t('First name')"
                             maxlength="255"
                             required
                             :error="form.errors.first_name"
@@ -194,15 +203,17 @@ onBeforeUnmount(() => setImage(null))
                         <FormField
                             id="name"
                             v-model="form.name"
-                            label="Last name"
+                            :label="t('Last name')"
                             maxlength="255"
                             required
                             :error="form.errors.name"
                         />
                     </div>
                     <div>
-                        <label for="category" class="mb-1.5 block font-medium"
-                            >Category</label
+                        <label
+                            for="category"
+                            class="mb-1.5 block font-medium"
+                            >{{ t('Category') }}</label
                         >
                         <select
                             id="category"
@@ -211,10 +222,10 @@ onBeforeUnmount(() => setImage(null))
                         >
                             <option
                                 v-for="option in categories"
-                                :key="option.value"
-                                :value="option.value"
+                                :key="option"
+                                :value="option"
                             >
-                                {{ option.label }}
+                                {{ categoryLabel(option) }}
                             </option>
                         </select>
                         <p
@@ -227,19 +238,33 @@ onBeforeUnmount(() => setImage(null))
                     <FormField
                         id="description"
                         v-model="form.description"
-                        label="Biography"
+                        :label="t('Biography in English')"
+                        :hint="
+                            t(
+                                'Write in one language or both. If one is missing, visitors read the other.'
+                            )
+                        "
                         multiline
-                        rows="7"
+                        rows="6"
                         maxlength="5000"
                         :error="form.errors.description"
                     />
+                    <FormField
+                        id="description_fr"
+                        v-model="form.description_fr"
+                        :label="t('Biography in French')"
+                        multiline
+                        rows="6"
+                        maxlength="5000"
+                        :error="form.errors.description_fr"
+                    />
                     <p v-if="page.props.demo" class="text-velvet-soft">
-                        Portrait uploads are turned off on the demo.
+                        {{ t('Portrait uploads are turned off on the demo.') }}
                     </p>
                     <div v-else>
-                        <label for="image" class="mb-1.5 block font-medium"
-                            >Portrait</label
-                        >
+                        <label for="image" class="mb-1.5 block font-medium">{{
+                            t('Portrait')
+                        }}</label>
                         <input
                             id="image"
                             type="file"
@@ -258,7 +283,8 @@ onBeforeUnmount(() => setImage(null))
                             "
                         >
                             {{
-                                form.errors.image ?? 'An image of 2 MB at most.'
+                                form.errors.image ??
+                                t('An image of 2 MB at most.')
                             }}
                         </p>
                         <button
@@ -267,7 +293,7 @@ onBeforeUnmount(() => setImage(null))
                             class="text-link mt-2"
                             @click="removeImage"
                         >
-                            Remove the portrait
+                            {{ t('Remove the portrait') }}
                         </button>
                     </div>
                     <div
@@ -275,13 +301,13 @@ onBeforeUnmount(() => setImage(null))
                         class="flex justify-between gap-4 pt-2"
                     >
                         <AppButton type="submit">{{
-                            star ? 'Save changes' : 'Save draft'
+                            star ? t('Save changes') : t('Save draft')
                         }}</AppButton>
                         <AppButton
                             v-if="can.delete"
                             variant="danger"
                             @click="deleteDialog?.open()"
-                            >Delete</AppButton
+                            >{{ t('Delete') }}</AppButton
                         >
                     </div>
                 </fieldset>
@@ -292,18 +318,20 @@ onBeforeUnmount(() => setImage(null))
                     <StarPoster :star="poster" show-name />
                 </div>
                 <section v-if="activities.length">
-                    <h2 class="text-xl">History</h2>
+                    <h2 class="text-xl">{{ t('History') }}</h2>
                     <ol class="mt-4 space-y-4">
                         <li v-for="activity in activities" :key="activity.id">
                             <strong>{{
-                                activity.user ?? 'A deleted account'
+                                activity.user ?? t('A deleted account')
                             }}</strong>
                             {{ activityLabel(activity) }}
                             <time
                                 :datetime="activity.created_at"
                                 class="block text-sm text-velvet-soft"
                                 >{{
-                                    date.format(new Date(activity.created_at))
+                                    formatDate(activity.created_at, {
+                                        timeStyle: 'short'
+                                    })
                                 }}
                                 UTC</time
                             >
@@ -321,19 +349,27 @@ onBeforeUnmount(() => setImage(null))
 
         <ConfirmDialog
             ref="deleteDialog"
-            :title="`Delete ${title}?`"
-            confirm="Delete"
+            :title="t('Delete :name?', { name: title })"
+            :confirm="t('Delete')"
             @confirm="destroy"
         >
             <p>
-                The profile, its portrait and its history are deleted for good.
+                {{
+                    t(
+                        'The profile, its portrait and its history are deleted for good.'
+                    )
+                }}
             </p>
         </ConfirmDialog>
 
         <ConfirmDialog
             v-if="star"
             ref="returnDialog"
-            :title="`${transitionLabel(star.status, 'draft')}?`"
+            :title="
+                star.status === 'published'
+                    ? t('Unpublish?')
+                    : t('Return to draft?')
+            "
             :confirm="transitionLabel(star.status, 'draft')"
             variant="primary"
             :processing="statusForm.processing"
@@ -342,8 +378,8 @@ onBeforeUnmount(() => setImage(null))
             <FormField
                 id="comment"
                 v-model="statusForm.comment"
-                label="Comment for the author (optional)"
-                hint="It stays in the history and is sent by email."
+                :label="t('Comment for the author (optional)')"
+                :hint="t('It stays in the history and is sent by email.')"
                 multiline
                 rows="5"
                 maxlength="2000"

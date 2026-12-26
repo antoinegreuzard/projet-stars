@@ -25,6 +25,6 @@ class PasswordController extends Controller
             'password' => $request->string('password')->toString(),
         ]);
 
-        return back()->with('success', 'Password saved.');
+        return back()->with('success', __('Password saved.'));
     }
 }
