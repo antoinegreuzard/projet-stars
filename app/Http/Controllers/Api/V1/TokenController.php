@@ -43,7 +43,11 @@ class TokenController extends Controller
 
         $user = User::query()->firstWhere('email', $request->string('email')->toString());
 
-        if ($user === null || ! Hash::check($request->string('password')->toString(), $user->password)) {
+        if (
+            $user === null
+            || ! Hash::check($request->string('password')->toString(), $user->password)
+            || ! $user->hasVerifiedEmail()
+        ) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 

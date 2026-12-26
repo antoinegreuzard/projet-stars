@@ -13,6 +13,8 @@ class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const STATUS = 'If an account matches that email, we will send a password reset link.';
+
     public function test_reset_password_link_screen_can_be_rendered(): void
     {
         $response = $this->get('/forgot-password');
@@ -56,6 +58,40 @@ class PasswordResetTest extends TestCase
 
             return true;
         });
+    }
+
+    public function test_reset_link_response_does_not_reveal_an_existing_email(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create(['email' => 'known@example.com']);
+
+        $existingResponse = $this->from('/forgot-password')->post('/forgot-password', ['email' => $user->email]);
+        $unusedResponse = $this->from('/forgot-password')->post('/forgot-password', ['email' => 'unused@example.com']);
+
+        foreach ([$existingResponse, $unusedResponse] as $response) {
+            $response->assertRedirect('/forgot-password');
+            $response->assertSessionHasNoErrors();
+            $response->assertSessionHas('status', self::STATUS);
+        }
+
+        $this->assertSame($existingResponse->getStatusCode(), $unusedResponse->getStatusCode());
+        $this->assertSame($existingResponse->headers->get('Location'), $unusedResponse->headers->get('Location'));
+        $this->assertSame($existingResponse->getContent(), $unusedResponse->getContent());
+        Notification::assertSentTo($user, ResetPassword::class);
+    }
+
+    public function test_reset_link_requests_are_throttled_by_ip(): void
+    {
+        Notification::fake();
+
+        foreach (range(1, 10) as $attempt) {
+            $this->post('/forgot-password', ['email' => "unused{$attempt}@example.com"])
+                ->assertRedirect();
+        }
+
+        $this->post('/forgot-password', ['email' => 'another@example.com'])
+            ->assertTooManyRequests();
     }
 
     public function test_reset_password_screen_can_be_rendered(): void
