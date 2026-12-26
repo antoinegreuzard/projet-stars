@@ -67,16 +67,16 @@ class EmailVerificationTest extends TestCase
 
     public function test_the_link_does_not_activate_an_account_with_the_password_of_a_stranger(): void
     {
-        $squatted = User::factory()->unverified()->create(['password' => 'chosen-by-a-stranger']);
+        $squatted = User::factory()->unverified()->create();
 
         $this->get($this->link($squatted));
-        $this->post('/login', ['email' => $squatted->email, 'password' => 'chosen-by-the-owner'])
+        $this->post('/login', ['email' => $squatted->email, 'password' => 'new-password'])
             ->assertSessionHasErrors('email');
         $this->assertFalse($squatted->refresh()->hasVerifiedEmail());
 
         // The stranger does not have the link in their own session.
         $this->flushSession();
-        $this->post('/login', ['email' => $squatted->email, 'password' => 'chosen-by-a-stranger'])
+        $this->post('/login', ['email' => $squatted->email, 'password' => 'password'])
             ->assertSessionHasErrors('email');
         $this->assertGuest();
     }

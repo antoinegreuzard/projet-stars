@@ -157,17 +157,17 @@ class PasswordResetTest extends TestCase
 
     public function test_a_reset_confirms_the_address_of_a_new_account(): void
     {
-        $user = User::factory()->unverified()->create(['password' => 'chosen-by-a-stranger']);
+        $user = User::factory()->unverified()->create();
 
         $this->post('/reset-password', [
             'token' => Password::createToken($user),
             'email' => $user->email,
-            'password' => 'chosen-by-the-owner',
-            'password_confirmation' => 'chosen-by-the-owner',
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
         ])->assertSessionHasNoErrors();
 
         $this->assertTrue($user->refresh()->hasVerifiedEmail());
-        $this->post('/login', ['email' => $user->email, 'password' => 'chosen-by-the-owner']);
+        $this->post('/login', ['email' => $user->email, 'password' => 'new-password']);
         $this->assertAuthenticatedAs($user);
     }
 }
