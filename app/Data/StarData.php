@@ -15,5 +15,6 @@ final readonly class StarData
         public ?UploadedFile $image = null,
         public bool $removeImage = false,
         public ?string $descriptionFr = null,
+        public bool $keepDescriptionFr = false,
     ) {}
 }

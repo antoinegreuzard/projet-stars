@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\Language;
 use App\Enums\StarStatus;
+use App\Http\Middleware\HandleInertiaRequests;
 use App\Models\Star;
 use App\Models\User;
 use App\Notifications\StarPublished;
@@ -99,6 +100,18 @@ class LanguageTest extends TestCase
             ->assertSessionHasErrors(['first_name' => "Le champ «\u{a0}prénom\u{a0}» est obligatoire."]);
         $this->post('/dashboard/stars', ['first_name' => 'Nora', 'name' => 'Valmont', 'category' => 'film'])
             ->assertSessionHas('success', 'Brouillon enregistré.');
+    }
+
+    public function test_a_partial_reload_gives_the_current_language(): void
+    {
+        $this->withCookie('language', 'fr')->get('/', [
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => app(HandleInertiaRequests::class)->version(request()) ?? '',
+            'X-Inertia-Partial-Component' => 'Stars/Index',
+            'X-Inertia-Partial-Data' => 'stars',
+        ])
+            ->assertJsonPath('props.language', 'fr')
+            ->assertJsonMissingPath('props.categories');
     }
 
     public function test_error_pages_have_the_language_and_the_menu(): void

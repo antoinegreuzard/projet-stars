@@ -4,7 +4,6 @@ namespace App\Http\Requests\Stars;
 
 use App\Data\StarData;
 use App\Enums\StarCategory;
-use App\Models\Star;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
@@ -41,21 +40,9 @@ class SaveStarRequest extends FormRequest
             description: $this->filled('description') ? $this->string('description')->toString() : null,
             image: $image instanceof UploadedFile ? $image : null,
             removeImage: $this->boolean('remove_image'),
-            descriptionFr: $this->descriptionFr(),
+            descriptionFr: $this->filled('description_fr') ? $this->string('description_fr')->toString() : null,
+            // API clients written before this field do not send it: their updates must not erase it.
+            keepDescriptionFr: $this->missing('description_fr'),
         );
-    }
-
-    /**
-     * API clients written before this field do not send it: their updates must not erase it.
-     */
-    private function descriptionFr(): ?string
-    {
-        if ($this->missing('description_fr')) {
-            $star = $this->route('star');
-
-            return $star instanceof Star ? $star->description_fr : null;
-        }
-
-        return $this->filled('description_fr') ? $this->string('description_fr')->toString() : null;
     }
 }
