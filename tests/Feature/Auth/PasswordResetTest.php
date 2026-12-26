@@ -52,6 +52,8 @@ class PasswordResetTest extends TestCase
         Notification::fake();
 
         $user = User::factory()->create();
+        $user->createToken('Laptop');
+        $user->createToken('Phone');
 
         $this->post('/forgot-password', ['email' => $user->email]);
 
@@ -64,6 +66,7 @@ class PasswordResetTest extends TestCase
             ]);
 
             $response->assertSessionHasNoErrors();
+            $this->assertDatabaseEmpty('personal_access_tokens');
 
             return true;
         });

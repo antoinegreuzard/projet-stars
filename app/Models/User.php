@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
@@ -68,5 +69,19 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isEditor(): bool
     {
         return $this->role === UserRole::Editor;
+    }
+
+    public function changePasswordAndRevokeTokens(string $password, ?string $rememberToken = null): void
+    {
+        DB::transaction(function () use ($password, $rememberToken): void {
+            $attributes = ['password' => $password];
+
+            if ($rememberToken !== null) {
+                $attributes['remember_token'] = $rememberToken;
+            }
+
+            $this->forceFill($attributes)->save();
+            $this->tokens()->delete();
+        });
     }
 }

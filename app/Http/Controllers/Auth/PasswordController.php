@@ -21,9 +21,7 @@ class PasswordController extends Controller
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
-        $user->update([
-            'password' => $request->string('password')->toString(),
-        ]);
+        $user->changePasswordAndRevokeTokens($request->string('password')->toString());
 
         return back()->with('success', 'Password saved.');
     }
