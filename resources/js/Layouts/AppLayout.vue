@@ -29,9 +29,10 @@ const other = computed(() =>
                     class="font-display text-xl font-black tracking-tight outline-white [font-stretch:140%]"
                     >Projet Stars</Link
                 >
+                <!-- Always on its own line on a phone: it would move there, with the whole page, once the font of the name is loaded. -->
                 <nav
                     :aria-label="t('Main')"
-                    class="flex flex-wrap items-center gap-x-6 gap-y-1 [&>*]:py-1 [&>*]:underline-offset-8 [&>*]:outline-white [&>*:hover]:underline"
+                    class="flex basis-full flex-wrap items-center gap-x-6 gap-y-1 sm:basis-auto [&>*]:py-1 [&>*]:underline-offset-8 [&>*]:outline-white [&>*:hover]:underline"
                 >
                     <Link :href="route('home')">{{ t('Stars') }}</Link>
                     <template v-if="page.props.auth.user">

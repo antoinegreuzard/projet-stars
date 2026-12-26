@@ -4,6 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -42,6 +43,7 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    #[Group('regression')]
     public function test_unverified_accounts_have_the_same_login_failure_as_unknown_accounts(): void
     {
         $user = User::factory()->unverified()->create();

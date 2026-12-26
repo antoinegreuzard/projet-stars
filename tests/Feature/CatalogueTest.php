@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class CatalogueTest extends TestCase
@@ -28,6 +29,7 @@ class CatalogueTest extends TestCase
             ->where('stars.data.0.id', $published->id));
     }
 
+    #[Group('regression')]
     public function test_the_first_load_shows_as_many_placeholders_as_stars(): void
     {
         Star::factory()->published()->count(3)->create();
@@ -91,6 +93,7 @@ class CatalogueTest extends TestCase
         $this->actingAs(User::factory()->editor()->create())->get($url)->assertOk();
     }
 
+    #[Group('regression')]
     public function test_a_portrait_follows_the_profile_visibility(): void
     {
         Storage::fake('public');

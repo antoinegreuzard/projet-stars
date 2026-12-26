@@ -8,6 +8,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
@@ -46,6 +47,7 @@ class RegistrationTest extends TestCase
         Notification::assertSentTo($user, VerifyEmail::class);
     }
 
+    #[Group('regression')]
     public function test_registration_does_not_reveal_an_existing_email(): void
     {
         Notification::fake();
@@ -73,6 +75,7 @@ class RegistrationTest extends TestCase
         $this->assertDatabaseHas('users', ['email' => 'unused@example.com']);
     }
 
+    #[Group('regression')]
     public function test_registration_is_throttled_by_recipient(): void
     {
         Notification::fake();
@@ -91,6 +94,7 @@ class RegistrationTest extends TestCase
         $this->post('/register', $payload)->assertTooManyRequests();
     }
 
+    #[Group('regression')]
     public function test_registration_is_rate_limited_by_ip_address(): void
     {
         for ($attempt = 0; $attempt < 5; $attempt++) {
@@ -112,6 +116,7 @@ class RegistrationTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'limited@example.com']);
     }
 
+    #[Group('regression')]
     public function test_deleted_account_cannot_trigger_repeated_verification_email(): void
     {
         Notification::fake();

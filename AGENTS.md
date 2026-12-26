@@ -11,12 +11,15 @@ A directory of fictional stars: a public catalogue, a dashboard where contributo
 | Tests | `php artisan test`, or `php artisan test --filter=Name` for one |
 | PHP style | `vendor/bin/pint` |
 | Static analysis (level 9) | `vendor/bin/phpstan analyse --memory-limit=1G` |
-| Front-end lint and format | `npm run lint` and `npm run format` |
-| Front-end tests | `npm test` |
+| Front-end lint, test types and format | `npm run lint` and `npm run format` |
+| Front-end tests, coverage 90 % at least | `npm test` |
+| Browser tests | `npm run test:e2e`, `test:smoke`, `test:performance`, `test:load`, `test:visual` (needs Docker) |
 | Type check and build | `npm run build` |
 | API documentation | `php artisan l5-swagger:generate` |
 
-Build the assets once before running the tests: the pages need the Vite manifest.
+Build the assets once before running the tests: the pages need the Vite manifest. Build them again before the browser tests: they run on the build.
+
+Playwright starts its own sites, with their own database. Its version is pinned: change it together with the reference images (`npm run test:visual -- --update-snapshots`), and look at them before you commit them. A fixed bug gets a test in `tests/js/regression`, `tests/browser/regression` or, in PHP, with `#[Group('regression')]`.
 
 ## Architecture
 
@@ -45,6 +48,7 @@ Build the assets once before running the tests: the pages need the Vite manifest
 - A change in behaviour comes with a test. Do not skip or weaken a test to make it pass.
 - A migration that has reached `main` is never edited: add a new one.
 - Add a dependency only when the framework does not already cover the need.
+- When a route changes, change it in `tests/js/support/routes.json` too: a contract test compares them.
 - CI requires the checks `laravel-tests`, `phpcs` and `lint-format`. Keep these job names.
 
 ## Before you finish

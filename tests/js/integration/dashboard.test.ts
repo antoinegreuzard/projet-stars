@@ -1,0 +1,88 @@
+import { describe, expect, test } from 'vitest'
+import { paginated, star, user } from '../support/data'
+import {
+    control,
+    find,
+    openPage,
+    requests,
+    submit,
+    text,
+    type
+} from '../support/page'
+
+const dashboard = (values: Record<string, unknown> = {}) => ({
+    auth: { user: user() },
+    stars: paginated([star({ status: 'draft' })]),
+    filters: { search: '', status: null },
+    counts: [
+        { status: 'draft', total: 1 },
+        { status: 'in_review', total: 2 },
+        { status: 'published', total: 0 }
+    ],
+    ...values
+})
+
+test('a contributor sees their profiles, an editor sees all of them', async () => {
+    await openPage('Dashboard/Index', dashboard())
+    expect(find('h1').textContent).toContain('Your profiles')
+    await openPage(
+        'Dashboard/Index',
+        dashboard({ auth: { user: user({ role: 'editor' }) } })
+    )
+    expect(find('h1').textContent).toContain('All profiles')
+})
+
+test('each row leads to the form of the profile', async () => {
+    await openPage('Dashboard/Index', dashboard())
+    const row = find('main ul a')
+    expect(row.getAttribute('href')).toContain('/dashboard/stars/nora-valmont')
+    expect(row.textContent).toContain('2 Mar 2026')
+})
+
+test('the tabs count the profiles and keep the search', async () => {
+    await openPage(
+        'Dashboard/Index',
+        dashboard({ filters: { search: 'nora', status: 'draft' } })
+    )
+    const tabs = find('[aria-label=Status]')
+    expect(tabs.textContent).toMatch(/All\s*3.*Draft\s*1.*In review\s*2/s)
+    expect(find('[aria-current=page]').textContent).toContain('Draft')
+    expect(tabs.querySelectorAll('a')[2].getAttribute('href')).toMatch(
+        /status=in_review&search=nora/
+    )
+})
+
+test('a search keeps the status', async () => {
+    await openPage(
+        'Dashboard/Index',
+        dashboard({ filters: { search: '', status: 'draft' } })
+    )
+    await type('[type=search]', 'nora')
+    await submit('[role=search]')
+    expect(requests[0].url).toContain('search=nora&status=draft')
+
+    await openPage('Dashboard/Index', dashboard())
+    await submit('[role=search]')
+    expect(requests[0].url).not.toMatch(/search|status/)
+})
+
+describe('an empty list', () => {
+    test('invites to write a first profile', async () => {
+        await openPage('Dashboard/Index', dashboard({ stars: paginated([]) }))
+        expect(control('Add your first star').getAttribute('href')).toContain(
+            '/dashboard/stars/create'
+        )
+    })
+
+    test('offers to leave the filters', async () => {
+        await openPage(
+            'Dashboard/Index',
+            dashboard({
+                stars: paginated([]),
+                filters: { search: '', status: 'draft' }
+            })
+        )
+        expect(text()).toContain('No profile here.')
+        control('Show all profiles')
+    })
+})

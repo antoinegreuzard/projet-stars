@@ -51,7 +51,7 @@ Quelques choix :
 
 ## Installation
 
-Il faut PHP 8.4 ou plus récent (la démo tourne sur PHP 8.5), Composer et Node.js 22 ou plus récent. La base par défaut est SQLite.
+Il faut PHP 8.4 ou plus récent (la démo tourne sur PHP 8.5), Composer et Node.js 24 ou plus récent (`nvm use` lit la version dans `.nvmrc`). La base par défaut est SQLite.
 
 ```bash
 git clone https://github.com/antoinegreuzard/projet-stars.git
@@ -95,14 +95,38 @@ curl -X PATCH http://localhost:8000/api/v1/stars/priya-raman/status -H "Accept: 
 
 | Contrôle | Commande |
 | --- | --- |
-| Tests | `php artisan test` |
+| Tests PHP | `php artisan test --coverage --min=90` |
 | Analyse statique (Larastan, niveau 9) | `vendor/bin/phpstan analyse` |
 | Style PHP | `vendor/bin/pint --test` |
-| Style et règles Vue | `npm run lint` et `npm run format:check` |
-| Tests de l'interface | `npm test` |
+| Style, règles Vue et types des tests | `npm run lint` et `npm run format:check` |
+| Tests de l'interface, couverture de 90 % au moins | `npm test` |
+| Tests dans un navigateur | `npm run build`, puis `npm run test:e2e` |
 | Types TypeScript et build | `npm run build` |
 
-L'intégration continue lance tous ces contrôles sur PHP 8.4 et 8.5 (et sur PHP 8.6, à titre indicatif), exige 90 % de couverture, vérifie les failles connues des dépendances et démarre l'image Docker de la démo.
+L'intégration continue lance tous ces contrôles sur PHP 8.4 et 8.5 (et sur PHP 8.6, à titre indicatif), exige 90 % de couverture en PHP comme en TypeScript, vérifie les failles connues des dépendances, puis teste l'image Docker de la démo.
+
+### Types de tests
+
+| Type | PHP | Interface et navigateur |
+| --- | --- | --- |
+| Unitaires | `tests/Unit` | `tests/js/unit` |
+| Intégration | `tests/Feature` | `tests/js/integration` |
+| Contrat | `tests/Contract` : l'API répond comme sa documentation OpenAPI | `tests/js/contract` : l'interface suit la même documentation |
+| Non-régression | `vendor/bin/phpunit --group regression` | `tests/js/regression` et `tests/browser/regression` |
+| De bout en bout | | `npm run test:e2e` (`tests/browser/e2e`) |
+| Acceptation | | `npm run test:e2e` (`tests/browser/acceptance`), d'après les scénarios de `specs/` |
+| Smoke | | `npm run test:smoke` |
+| Performance | `tests/Performance` : nombre de requêtes SQL constant | `npm run test:performance` : affichage, stabilité et poids des scripts |
+| Charge | | `npm run test:load` : 20 visiteurs pendant 10 secondes |
+| Régression visuelle | | `npm run test:visual` (demande Docker) |
+
+La première fois, installez le navigateur avec `npx playwright install chromium`. Playwright démarre lui-même un site avec sa propre base. Pour lancer les tests smoke, performance, charge et visuels sur un site déjà démarré, donnez son adresse dans `BASE_URL`. Ne visez pas la démo en ligne avec les tests de charge.
+
+Après un changement d'apparence voulu, mettez à jour les images de référence, puis relisez-les avant de les valider :
+
+```bash
+npm run test:visual -- --update-snapshots
+```
 
 ## Travailler avec des agents de code
 
