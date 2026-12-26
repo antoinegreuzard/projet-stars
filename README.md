@@ -107,6 +107,7 @@ L'intégration continue lance tous ces contrôles sur PHP 8.3, 8.4 et 8.5, exige
 - [`AGENTS.md`](AGENTS.md) donne aux agents les commandes, l'architecture et les règles du projet. `CLAUDE.md` le reprend pour Claude Code.
 - `.claude/agents` contient deux agents de relecture, un pour le code PHP et un pour l'interface.
 - Les évolutions importantes suivent [Spec Kit](https://github.com/github/spec-kit) : `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, puis `/speckit-implement`. Les principes du projet sont dans [sa constitution](.specify/memory/constitution.md).
+- [`specs/`](specs) décrit le fonctionnement actuel : [catalogue](specs/001-public-catalogue/spec.md), [comptes et rôles](specs/002-accounts-and-roles/spec.md), [publication](specs/003-publishing-workflow/spec.md), [API](specs/004-rest-api/spec.md) et [démo](specs/005-public-demo/spec.md). Chaque évolution part de là.
 
 ## Démo gratuite sur Render
 
