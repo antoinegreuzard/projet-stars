@@ -38,6 +38,10 @@ class UpdateStar
                 $imageBytes,
                 &$storedImage,
             ): array {
+                if ($data->image !== null) {
+                    $this->quota->lock();
+                }
+
                 $star = Star::query()->lockForUpdate()->findOrFail($star->id);
                 Gate::forUser($user)->authorize('update', $star);
                 $previousImage = $star->image;

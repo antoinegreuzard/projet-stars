@@ -102,6 +102,7 @@ class StarController extends Controller
             new OA\Response(response: 201, description: 'Draft created', content: new OA\JsonContent(ref: '#/components/schemas/Star')),
             new OA\Response(response: 401, description: 'Unauthenticated'),
             new OA\Response(response: 422, description: 'Invalid data'),
+            new OA\Response(response: 429, description: 'Too many changes: the limits per account and per IP address are shared with the dashboard'),
         ]
     )]
     public function store(SaveStarRequest $request, #[CurrentUser] User $user, CreateStar $create): JsonResponse
@@ -124,6 +125,7 @@ class StarController extends Controller
             new OA\Response(response: 401, description: 'Unauthenticated'),
             new OA\Response(response: 403, description: 'Not allowed'),
             new OA\Response(response: 422, description: 'Invalid data'),
+            new OA\Response(response: 429, description: 'Too many changes: the limits per account and per IP address are shared with the dashboard'),
         ]
     )]
     public function update(
@@ -145,6 +147,7 @@ class StarController extends Controller
             new OA\Response(response: 204, description: 'Deleted'),
             new OA\Response(response: 401, description: 'Unauthenticated'),
             new OA\Response(response: 403, description: 'Not allowed'),
+            new OA\Response(response: 429, description: 'Too many changes: the limits per account and per IP address are shared with the dashboard'),
         ]
     )]
     public function destroy(Star $star, #[CurrentUser] User $user, DeleteStar $delete): Response

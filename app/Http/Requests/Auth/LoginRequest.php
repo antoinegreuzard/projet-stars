@@ -13,6 +13,11 @@ use Illuminate\Validation\ValidationException;
 class LoginRequest extends FormRequest
 {
     /**
+     * Session key of the account whose confirmation link was just opened.
+     */
+    public const string CONFIRMING_USER = 'auth.confirming_user';
+
+    /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
@@ -44,7 +49,7 @@ class LoginRequest extends FormRequest
 
         if (! Auth::attemptWhen(
             $this->only('email', 'password'),
-            static fn (User $user): bool => $user->hasVerifiedEmail(),
+            fn (User $user): bool => $user->canSignIn() || $user->id === $this->session()->get(self::CONFIRMING_USER),
             $this->boolean('remember')
         )) {
             $this->failAuthentication();

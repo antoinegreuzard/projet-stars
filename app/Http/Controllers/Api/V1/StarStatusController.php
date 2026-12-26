@@ -28,6 +28,7 @@ class StarStatusController extends Controller
             new OA\Response(response: 403, description: 'Not allowed'),
             new OA\Response(response: 409, description: 'The workflow does not allow this change'),
             new OA\Response(response: 422, description: 'Invalid status or comment'),
+            new OA\Response(response: 429, description: 'Too many changes: the limits per account and per IP address are shared with the dashboard'),
         ]
     )]
     public function __invoke(

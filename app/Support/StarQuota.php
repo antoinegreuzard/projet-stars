@@ -12,52 +12,56 @@ final class StarQuota
 {
     public function assertCanCreate(User $author, int $imageBytes): void
     {
-        $this->lock($author);
+        $this->lock();
 
         $totalProfiles = Star::query()->count();
         $authorProfiles = Star::query()->where('user_id', $author->id)->count();
 
-        if ($totalProfiles >= (int) config('stars.profile_limits.total')) {
+        if ($totalProfiles >= config()->integer('stars.profile_limits.total')) {
             throw ValidationException::withMessages(['name' => 'Profile storage is full. Please try again later.']);
         }
 
-        if ($authorProfiles >= (int) config('stars.profile_limits.per_user')) {
+        if ($authorProfiles >= config()->integer('stars.profile_limits.per_user')) {
             throw ValidationException::withMessages(['name' => 'You have reached the profile limit.']);
         }
 
         $this->assertImageCapacity(
             (int) Star::query()->sum('image_bytes'),
             $imageBytes,
-            (int) config('stars.image_limits.total_bytes'),
+            config()->integer('stars.image_limits.total_bytes'),
             'Portrait storage is full. Please try again later.',
         );
         $this->assertImageCapacity(
             (int) Star::query()->where('user_id', $author->id)->sum('image_bytes'),
             $imageBytes,
-            (int) config('stars.image_limits.per_user_bytes'),
+            config()->integer('stars.image_limits.per_user_bytes'),
             'You have reached your portrait storage limit.',
         );
     }
 
     public function assertCanReplaceImage(User $author, Star $star, int $imageBytes): void
     {
-        $this->lock($author);
+        $this->lock();
 
         $this->assertImageCapacity(
             (int) Star::query()->whereKeyNot($star->id)->sum('image_bytes'),
             $imageBytes,
-            (int) config('stars.image_limits.total_bytes'),
+            config()->integer('stars.image_limits.total_bytes'),
             'Portrait storage is full. Please try again later.',
         );
         $this->assertImageCapacity(
             (int) Star::query()->where('user_id', $author->id)->whereKeyNot($star->id)->sum('image_bytes'),
             $imageBytes,
-            (int) config('stars.image_limits.per_user_bytes'),
+            config()->integer('stars.image_limits.per_user_bytes'),
             'You have reached your portrait storage limit.',
         );
     }
 
-    private function lock(User $author): void
+    /**
+     * Uploads wait for each other here. Take this lock before any plain read of the transaction: MySQL would
+     * otherwise keep counting from a snapshot older than the upload it waited for.
+     */
+    public function lock(): void
     {
         if (DB::transactionLevel() === 0) {
             throw new LogicException('Star quotas must be checked in the persistence transaction.');
@@ -71,8 +75,6 @@ final class StarQuota
         if ($lock === null) {
             throw new LogicException('The star storage quota lock is missing.');
         }
-
-        User::query()->whereKey($author->id)->lockForUpdate()->firstOrFail();
     }
 
     private function assertImageCapacity(int $usedBytes, int $newBytes, int $limitBytes, string $message): void

@@ -73,7 +73,7 @@ A developer reads the documentation and tries a call from the browser.
 - **FR-007**: Answers under `/api/v1` MUST stay compatible. A breaking change needs a new version.
 - **FR-008**: The documentation MUST be regenerated with every change to the API.
 - **FR-009**: Reading a hidden unpublished profile MUST return the same 404 response as an unknown profile.
-- **FR-009**: Profile mutations MUST share the site's account and IP rate limits.
+- **FR-010**: Profile mutations MUST share the site's account and IP rate limits.
 
 ### Key Entities
 

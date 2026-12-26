@@ -5,6 +5,7 @@ namespace App\Rules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Translation\PotentiallyTranslatedString;
 
 final class SafeImageDimensions implements ValidationRule
 {
@@ -12,10 +13,11 @@ final class SafeImageDimensions implements ValidationRule
 
     public const int MAX_HEIGHT = 4096;
 
-    public const int MAX_PIXELS = 12_000_000;
+    /** The 4:3 photo of a 12-megapixel phone is 4032 x 3024, slightly over 12 million. */
+    public const int MAX_PIXELS = 4096 * 3072;
 
     /**
-     * @param  Closure(string, ?string=): \Illuminate\Translation\PotentiallyTranslatedString  $fail
+     * @param  Closure(string, ?string=): PotentiallyTranslatedString  $fail
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
@@ -23,7 +25,7 @@ final class SafeImageDimensions implements ValidationRule
             return;
         }
 
-        $dimensions = $value->dimensions();
+        $dimensions = getimagesize($value->getPathname());
 
         if ($dimensions === false) {
             $fail('validation.dimensions')->translate();

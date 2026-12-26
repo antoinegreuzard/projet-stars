@@ -7,6 +7,7 @@ use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
@@ -152,5 +153,21 @@ class PasswordResetTest extends TestCase
         ])->assertSessionHasErrors('email');
 
         $this->assertDatabaseCount('personal_access_tokens', 1);
+    }
+
+    public function test_a_reset_confirms_the_address_of_a_new_account(): void
+    {
+        $user = User::factory()->unverified()->create(['password' => 'chosen-by-a-stranger']);
+
+        $this->post('/reset-password', [
+            'token' => Password::createToken($user),
+            'email' => $user->email,
+            'password' => 'chosen-by-the-owner',
+            'password_confirmation' => 'chosen-by-the-owner',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertTrue($user->refresh()->hasVerifiedEmail());
+        $this->post('/login', ['email' => $user->email, 'password' => 'chosen-by-the-owner']);
+        $this->assertAuthenticatedAs($user);
     }
 }

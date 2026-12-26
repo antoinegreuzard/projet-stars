@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +53,11 @@ class NewPasswordController extends Controller
 
                     $user->tokens()->delete();
                 });
+
+                // The link was sent to this address, so opening it confirms it too.
+                if (! $user->hasVerifiedEmail() && $user->markEmailAsVerified()) {
+                    event(new Verified($user));
+                }
 
                 event(new PasswordReset($user));
             }

@@ -122,6 +122,9 @@
                     },
                     "422": {
                         "description": "Invalid data"
+                    },
+                    "429": {
+                        "description": "Too many changes: the limits per account and per IP address are shared with the dashboard"
                     }
                 },
                 "security": [
@@ -209,6 +212,9 @@
                     },
                     "422": {
                         "description": "Invalid data"
+                    },
+                    "429": {
+                        "description": "Too many changes: the limits per account and per IP address are shared with the dashboard"
                     }
                 },
                 "security": [
@@ -242,6 +248,9 @@
                     },
                     "403": {
                         "description": "Not allowed"
+                    },
+                    "429": {
+                        "description": "Too many changes: the limits per account and per IP address are shared with the dashboard"
                     }
                 },
                 "security": [
@@ -312,6 +321,9 @@
                     },
                     "422": {
                         "description": "Invalid status or comment"
+                    },
+                    "429": {
+                        "description": "Too many changes: the limits per account and per IP address are shared with the dashboard"
                     }
                 },
                 "security": [
@@ -373,7 +385,7 @@
                         }
                     },
                     "422": {
-                        "description": "Wrong email or password"
+                        "description": "Wrong email or password, or a new account that has not confirmed its email address yet"
                     }
                 }
             }

@@ -24,7 +24,8 @@ A person signs up, confirms their email address, signs in and reaches the dashbo
 2. **Given** an unconfirmed address, **When** the person opens the dashboard, **Then** they are asked to confirm it first.
 3. **Given** a forgotten password, **When** the person asks for a new one, **Then** they receive a link to choose it.
 4. **Given** a confirmation link was just sent to an address, **When** another account requests one for the same address, **Then** no additional link is sent for one hour.
-4. **Given** an existing or unused address, **When** a visitor submits registration or password recovery, **Then** the public response does not reveal whether an account exists.
+5. **Given** an existing or unused address, **When** a visitor submits registration or password recovery, **Then** the public response does not reveal whether an account exists.
+6. **Given** a confirmation link opened by a visitor, **When** they log in with the password of the account, **Then** the address is confirmed. A new password chosen from a reset link confirms it too.
 
 ### User Story 2 - Appoint an editor (Priority: P2)
 
@@ -70,11 +71,12 @@ A person changes their name, email address or password, or deletes their account
 - **FR-004**: Changing the password and deleting the account MUST require the current password.
 - **FR-005**: Repeated sign-in failures MUST be slowed down.
 - **FR-006**: Deleting an account MUST keep its profiles and their history.
-- **FR-007**: Password-reset links MUST use the configured application origin, never request host headers.
-- **FR-007**: Changing or resetting a password MUST revoke every API token belonging to the account.
-- **FR-007**: Confirmation links MUST be limited per normalized email address independently of account deletion.
-- **FR-007**: Registration and password recovery MUST NOT reveal whether an email address already belongs to an account.
-- **FR-008**: A new account MUST confirm its email address before web sign-in or API token creation.
+- **FR-007**: Password-reset and confirmation links MUST use the configured application origin, never request host headers.
+- **FR-008**: Changing or resetting a password MUST revoke every API token belonging to the account.
+- **FR-009**: Confirmation links MUST be limited per normalized email address independently of account deletion.
+- **FR-010**: Registration and password recovery MUST NOT reveal whether an email address already belongs to an account.
+- **FR-011**: A new account MUST confirm its email address before web sign-in or API token creation. An account that changes its address later can still sign in.
+- **FR-012**: Opening a confirmation link MUST NOT be enough to activate an account: the person also signs in with its password, or chooses a new one from a reset link.
 
 ### Rights
 

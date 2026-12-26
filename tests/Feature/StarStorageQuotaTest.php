@@ -3,13 +3,16 @@
 namespace Tests\Feature;
 
 use App\Actions\Stars\CreateStar;
+use App\Actions\Stars\UpdateStar;
 use App\Data\StarData;
 use App\Enums\StarCategory;
 use App\Models\Star;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -115,5 +118,23 @@ class StarStorageQuotaTest extends TestCase
         $bytes = $file->getSize();
 
         return is_int($bytes) ? $bytes : throw new \RuntimeException('The fake image size should be available.');
+    }
+
+    public function test_a_replacement_takes_the_quota_lock_before_any_other_read(): void
+    {
+        $editor = User::factory()->editor()->create();
+        $star = Star::factory()->create();
+        $queries = [];
+        DB::listen(function (QueryExecuted $query) use (&$queries): void {
+            $queries[] = $query->sql;
+        });
+
+        app(UpdateStar::class)(
+            $editor,
+            $star,
+            new StarData('Nora', 'Valmont', StarCategory::Film, image: UploadedFile::fake()->image('nora.jpg')),
+        );
+
+        $this->assertStringContainsString('star_quota_locks', $queries[0] ?? '');
     }
 }

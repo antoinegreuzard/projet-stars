@@ -32,6 +32,8 @@ class ProfileController extends Controller
         $user->fill($request->validated());
 
         if ($user->isDirty('email')) {
+            // A typing error in the new address must not lock its owner out.
+            $user->activated_at ??= $user->email_verified_at;
             $user->email_verified_at = null;
         }
 
