@@ -6,6 +6,8 @@ Un annuaire de stars avec sa rédaction : un site public pour chercher un profil
 
 Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présentées sont fictives.
 
+**[Essayer la démo](https://projet-stars.onrender.com)**, avec un compte contributeur ou éditeur en un clic. Le premier chargement peut prendre une minute.
+
 ![Le catalogue public, avec la recherche et les filtres par catégorie](docs/catalogue.png)
 
 ## Fonctionnalités
@@ -100,9 +102,17 @@ curl -X PATCH http://localhost:8000/api/v1/stars/priya-raman/status -H "Accept: 
 
 L'intégration continue lance tous ces contrôles sur PHP 8.3 et 8.4, exige 90 % de couverture, vérifie les failles connues des dépendances et démarre l'image Docker de la démo.
 
+## Travailler avec des agents de code
+
+- [`AGENTS.md`](AGENTS.md) donne aux agents les commandes, l'architecture et les règles du projet. `CLAUDE.md` le reprend pour Claude Code.
+- `.claude/agents` contient deux agents de relecture, un pour le code PHP et un pour l'interface.
+- Les évolutions importantes suivent [Spec Kit](https://github.com/github/spec-kit) : `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, puis `/speckit-implement`. Les principes du projet sont dans [sa constitution](.specify/memory/constitution.md).
+
 ## Démo gratuite sur Render
 
-`render.yaml` décrit un service web gratuit, construit avec le `Dockerfile`. Dans Render, choisissez **New > Blueprint**, puis ce dépôt.
+La démo en ligne est sur <https://projet-stars.onrender.com>.
+
+`render.yaml` décrit ce service web gratuit, construit avec le `Dockerfile`. Pour déployer votre copie, choisissez dans Render **New > Blueprint**, puis ce dépôt.
 
 La démo n'a pas de base externe : à chaque démarrage, elle recrée sa base SQLite et ses profils. L'offre gratuite met le service en veille après 15 minutes sans visite, et la première visite suivante attend environ une minute.
 
