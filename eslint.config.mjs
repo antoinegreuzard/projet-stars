@@ -1,86 +1,25 @@
-import { defineConfig } from 'eslint/config'
-import { fixupConfigRules, fixupPluginRules } from '@eslint/compat'
-import vue from 'eslint-plugin-vue'
-import typescriptEslint from '@typescript-eslint/eslint-plugin'
-import globals from 'globals'
-import parser from 'vue-eslint-parser'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import js from '@eslint/js'
-import { FlatCompat } from '@eslint/eslintrc'
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
-const compat = new FlatCompat({
-    baseDirectory: __dirname,
-    recommendedConfig: js.configs.recommended,
-    allConfig: js.configs.all
-})
+import typescript from '@typescript-eslint/eslint-plugin'
+import { defineConfig } from 'eslint/config'
+import prettier from 'eslint-plugin-prettier/recommended'
+import vue from 'eslint-plugin-vue'
+import globals from 'globals'
 
 export default defineConfig([
+    js.configs.recommended,
+    ...typescript.configs['flat/recommended'],
+    ...vue.configs['flat/recommended'],
+    prettier,
     {
-        extends: fixupConfigRules(
-            compat.extends(
-                'plugin:vue/recommended',
-                'eslint:recommended',
-                'plugin:@typescript-eslint/recommended',
-                'plugin:import/recommended',
-                'plugin:prettier/recommended'
-            )
-        ),
-
-        plugins: {
-            vue: fixupPluginRules(vue),
-            '@typescript-eslint': fixupPluginRules(typescriptEslint)
-        },
-
+        files: ['resources/**/*.{ts,vue}'],
         languageOptions: {
-            globals: {
-                ...globals.browser,
-                route: 'readonly'
-            },
-
-            parser,
-            ecmaVersion: 'latest',
-            sourceType: 'module',
-
-            parserOptions: {
-                parser: '@typescript-eslint/parser',
-
-                ecmaFeatures: {
-                    jsx: true
-                }
-            }
+            globals: { ...globals.browser, route: 'readonly' },
+            parserOptions: { parser: '@typescript-eslint/parser' }
         },
-
-        settings: {
-            'import/resolver': {
-                node: {
-                    extensions: ['.js', '.ts', '.json']
-                },
-
-                typescript: {},
-
-                alias: {
-                    map: [['@', './resources/js']],
-                    extensions: ['.js', '.ts', '.vue']
-                }
-            }
-        },
-
         rules: {
-            'vue/multi-word-component-names': 'off',
-
-            'import/extensions': [
-                'error',
-                'ignorePackages',
-                {
-                    ts: 'never',
-                    js: 'never'
-                }
-            ],
-
-            'vue/no-multiple-template-root': 'off'
+            // vue-tsc already reports unknown names, types included.
+            'no-undef': 'off',
+            'vue/multi-word-component-names': 'off'
         }
     }
 ])
