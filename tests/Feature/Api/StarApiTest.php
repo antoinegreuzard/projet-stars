@@ -62,6 +62,20 @@ class StarApiTest extends TestCase
         }
     }
 
+    public function test_a_slug_taken_at_the_same_moment_is_replaced(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $attempts = 0;
+        Star::saving(function (Star $star) use (&$attempts): void {
+            if ($star->slug === 'nora-valmont' && ++$attempts === 1) {
+                Star::withoutEvents(fn () => Star::factory()->create(['slug' => 'nora-valmont']));
+            }
+        });
+
+        $this->postJson('/api/v1/stars', self::VALID)->assertCreated();
+        $this->assertSame(2, $attempts);
+    }
+
     public function test_writing_needs_a_token(): void
     {
         $star = Star::factory()->create();

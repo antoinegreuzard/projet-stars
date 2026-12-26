@@ -7,8 +7,10 @@ use App\Enums\ActivityType;
 use App\Models\Star;
 use App\Models\User;
 use App\Support\StarImages;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Throwable;
 
 class CreateStar
 {
@@ -23,17 +25,18 @@ class CreateStar
             'description' => $data->description,
             'image' => $data->image ? $this->images->store($data->image) : null,
         ]);
-        $star->slug = $this->uniqueSlug($star->full_name);
         $star->author()->associate($author);
 
-        DB::transaction(function () use ($star, $author): void {
+        // Another request may take the same slug before this one is saved: try again with a new one.
+        retry(3, fn () => DB::transaction(function () use ($star, $author): void {
+            $star->slug = $this->uniqueSlug($star->full_name);
             $star->save();
             $star->activities()->create([
                 'user_id' => $author->id,
                 'type' => ActivityType::Created,
                 'details' => [],
             ]);
-        });
+        }), when: fn (Throwable $e): bool => $e instanceof UniqueConstraintViolationException);
 
         return $star;
     }
