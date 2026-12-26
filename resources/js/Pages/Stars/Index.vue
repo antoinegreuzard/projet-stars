@@ -4,7 +4,7 @@ import StarPoster from '@/Components/StarPoster.vue'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import type { Category, CategoryOption, Paginated, Star } from '@/types'
 import { Head, Link, router } from '@inertiajs/vue3'
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 
 const props = defineProps<{
     stars: Paginated<Star>
@@ -42,6 +42,13 @@ const applySoon = () => {
     clearTimeout(timer)
     timer = setTimeout(apply, 300)
 }
+
+// A visitor who opens a profile right after typing must not be sent back to the search.
+const stopListening = router.on('before', () => clearTimeout(timer))
+onBeforeUnmount(() => {
+    clearTimeout(timer)
+    stopListening()
+})
 
 const clear = () => {
     search.value = ''

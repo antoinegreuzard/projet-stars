@@ -40,10 +40,11 @@ class CreateStar
 
     /**
      * The slug never changes afterwards, so that public links keep working.
+     * It is cut to leave room for the suffix in a 255-character column.
      */
     private function uniqueSlug(string $fullName): string
     {
-        $slug = Str::slug($fullName) ?: 'star';
+        $slug = Str::limit(Str::slug($fullName), 240, '') ?: 'star';
 
         return Star::query()->where('slug', $slug)->exists()
             ? $slug.'-'.Str::lower(Str::random(6))

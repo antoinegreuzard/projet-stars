@@ -9,7 +9,6 @@ use App\Http\Resources\StarResource;
 use App\Models\Star;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
-use Illuminate\Support\Facades\Gate;
 use OpenApi\Attributes as OA;
 
 class StarStatusController extends Controller
@@ -35,8 +34,6 @@ class StarStatusController extends Controller
         #[CurrentUser] User $user,
         ChangeStarStatus $changeStatus,
     ): StarResource {
-        Gate::authorize('changeStatus', [$star, $request->status()]);
-
         return new StarResource($changeStatus($user, $star, $request->status()));
     }
 }

@@ -10,7 +10,6 @@ use App\Models\Star;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Gate;
 
 class StarStatusController extends Controller
 {
@@ -20,9 +19,7 @@ class StarStatusController extends Controller
         #[CurrentUser] User $user,
         ChangeStarStatus $changeStatus,
     ): RedirectResponse {
-        Gate::authorize('changeStatus', [$star, $request->status()]);
-
-        $changeStatus($user, $star, $request->status());
+        $star = $changeStatus($user, $star, $request->status());
 
         return to_route('dashboard.stars.edit', $star)->with('success', match ($star->status) {
             StarStatus::Published => 'Published.',

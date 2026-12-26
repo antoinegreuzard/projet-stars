@@ -41,6 +41,27 @@ class StarApiTest extends TestCase
         $this->getJson('/api/v1/stars/'.Star::factory()->published()->create()->slug)->assertOk();
     }
 
+    public function test_a_token_gives_its_owner_access_to_their_drafts(): void
+    {
+        $draft = Star::factory()->create();
+        $token = fn (User $user): string => $user->createToken('test')->plainTextToken;
+
+        $this->withToken($token($draft->author))->getJson("/api/v1/stars/{$draft->slug}")->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token(User::factory()->create()))->getJson("/api/v1/stars/{$draft->slug}")->assertForbidden();
+    }
+
+    public function test_long_names_fit_in_the_slug(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $star = ['first_name' => str_repeat('a', 255), 'name' => str_repeat('b', 255), 'category' => 'film'];
+
+        foreach (range(1, 2) as $_) {
+            $slug = $this->postJson('/api/v1/stars', $star)->assertCreated()->json('slug');
+            $this->assertLessThanOrEqual(255, strlen($slug));
+        }
+    }
+
     public function test_writing_needs_a_token(): void
     {
         $star = Star::factory()->create();

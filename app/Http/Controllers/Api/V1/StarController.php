@@ -127,8 +127,6 @@ class StarController extends Controller
         #[CurrentUser] User $user,
         UpdateStar $update,
     ): StarResource {
-        Gate::authorize('update', $star);
-
         return new StarResource($update($user, $star, $request->toData()));
     }
 
@@ -144,11 +142,9 @@ class StarController extends Controller
             new OA\Response(response: 403, description: 'Not allowed'),
         ]
     )]
-    public function destroy(Star $star, DeleteStar $delete): Response
+    public function destroy(Star $star, #[CurrentUser] User $user, DeleteStar $delete): Response
     {
-        Gate::authorize('delete', $star);
-
-        $delete($star);
+        $delete($user, $star);
 
         return response()->noContent();
     }

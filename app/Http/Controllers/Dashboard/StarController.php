@@ -96,18 +96,14 @@ class StarController extends Controller
         #[CurrentUser] User $user,
         UpdateStar $update,
     ): RedirectResponse {
-        Gate::authorize('update', $star);
-
         $update($user, $star, $request->toData());
 
         return to_route('dashboard.stars.edit', $star)->with('success', 'Changes saved.');
     }
 
-    public function destroy(Star $star, DeleteStar $delete): RedirectResponse
+    public function destroy(Star $star, #[CurrentUser] User $user, DeleteStar $delete): RedirectResponse
     {
-        Gate::authorize('delete', $star);
-
-        $delete($star);
+        $delete($user, $star);
 
         return to_route('dashboard')->with('success', "{$star->full_name} deleted.");
     }

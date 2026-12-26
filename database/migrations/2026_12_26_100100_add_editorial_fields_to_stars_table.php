@@ -22,7 +22,7 @@ return new class extends Migration
         // Existing profiles were all public: they stay online.
         DB::table('stars')->orderBy('id')->each(function (object $star): void {
             DB::table('stars')->where('id', $star->id)->update([
-                'slug' => Str::slug("{$star->first_name} {$star->name}").'-'.$star->id,
+                'slug' => Str::limit(Str::slug("{$star->first_name} {$star->name}"), 230, '').'-'.$star->id,
                 'status' => 'published',
                 'published_at' => $star->created_at ?? now(),
                 'image' => $this->withoutHost($star->image),

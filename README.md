@@ -25,7 +25,7 @@ Le site et l'API partagent le même code métier. Les contrôleurs lisent la req
 
 ```text
 Site Inertia ─┐
-              ├─ Form Request ─ Policy ─ Action ─ Modèle Eloquent
+              ├─ Form Request ─ Action ─ Policy ─ Modèle Eloquent
 API v1 ───────┘
 ```
 
@@ -42,6 +42,7 @@ Quelques choix :
 
 - **Les règles sont à un seul endroit.** Un changement de statut interdit est refusé par l'énumération, que la demande vienne du site ou de l'API (réponse 409).
 - **L'historique est écrit dans la même transaction que la modification.** L'un ne peut pas exister sans l'autre.
+- **Les droits sont vérifiés dans l'action, sur la ligne verrouillée.** Deux demandes simultanées ne peuvent pas contourner la relecture.
 - **Pas de couche « repository ».** Eloquent et un query builder dédié suffisent à cette taille de projet.
 
 ## Installation

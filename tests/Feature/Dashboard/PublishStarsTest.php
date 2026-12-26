@@ -2,10 +2,16 @@
 
 namespace Tests\Feature\Dashboard;
 
+use App\Actions\Stars\ChangeStarStatus;
+use App\Actions\Stars\DeleteStar;
+use App\Actions\Stars\UpdateStar;
+use App\Data\StarData;
+use App\Enums\StarCategory;
 use App\Enums\StarStatus;
 use App\Models\Star;
 use App\Models\User;
 use App\Notifications\StarPublished;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
@@ -78,6 +84,29 @@ class PublishStarsTest extends TestCase
         $star = Star::factory()->published()->create();
 
         $this->changeStatus(User::factory()->editor()->create(), $star, 'in_review')->assertSessionHasErrors('status');
+
+        $this->assertSame(StarStatus::Published, $star->refresh()->status);
+    }
+
+    /**
+     * The star is loaded before another request publishes it.
+     */
+    public function test_an_outdated_star_does_not_get_around_the_rules(): void
+    {
+        $star = Star::factory()->inReview()->create();
+        $author = $star->author;
+        $outdated = Star::query()->findOrFail($star->id);
+        app(ChangeStarStatus::class)(User::factory()->editor()->create(), $star, StarStatus::Published);
+
+        $attempts = [
+            fn () => app(ChangeStarStatus::class)($author, $outdated, StarStatus::Draft),
+            fn () => app(UpdateStar::class)($author, $outdated, new StarData('New', 'Name', StarCategory::Film, null)),
+            fn () => app(DeleteStar::class)($author, $outdated),
+        ];
+
+        foreach ($attempts as $attempt) {
+            $this->assertThrows($attempt, AuthorizationException::class);
+        }
 
         $this->assertSame(StarStatus::Published, $star->refresh()->status);
     }
