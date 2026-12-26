@@ -65,6 +65,7 @@ A person changes their name, email address or password, or deletes their account
 - **FR-004**: Changing the password and deleting the account MUST require the current password.
 - **FR-005**: Repeated sign-in failures MUST be slowed down.
 - **FR-006**: Deleting an account MUST keep its profiles and their history.
+- **FR-007**: Password-reset links MUST use the configured application origin, never request host headers.
 
 ### Rights
 
