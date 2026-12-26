@@ -66,6 +66,11 @@
         @apply block w-full rounded-md border-velvet-soft/50 bg-white px-3 py-2.5 text-velvet placeholder:text-velvet-soft focus:border-curtain focus:ring-curtain;
     }
 
+    /* Holds the place of content that is loading. */
+    .skeleton {
+        @apply rounded-sm bg-line motion-safe:animate-pulse;
+    }
+
     .text-link {
         @apply font-medium underline decoration-velvet-soft/50 underline-offset-4 hover:decoration-velvet;
     }

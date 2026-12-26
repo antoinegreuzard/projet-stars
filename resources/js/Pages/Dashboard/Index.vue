@@ -4,6 +4,7 @@ import AppButton from '@/Components/AppButton.vue'
 import PageLinks from '@/Components/PageLinks.vue'
 import StarPoster from '@/Components/StarPoster.vue'
 import StatusBadge from '@/Components/StatusBadge.vue'
+import { useListLoading } from '@/composables/useListLoading'
 import { categoryLabel, statusLabel } from '@/labels'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import type { Paginated, Star, Status } from '@/types'
@@ -16,6 +17,7 @@ const props = defineProps<{
     counts: { status: Status; total: number }[]
 }>()
 
+const loading = useListLoading()
 const search = ref(props.filters.search)
 const isEditor = computed(() => usePage().props.auth.user?.role === 'editor')
 const tabs = computed(() => [
@@ -112,7 +114,24 @@ const submitSearch = () =>
         </div>
 
         <ul
-            v-if="stars.data.length"
+            v-if="loading"
+            aria-hidden="true"
+            class="mt-6 divide-y divide-line border-y border-line"
+        >
+            <li
+                v-for="index in stars.data.length || 4"
+                :key="index"
+                class="grid grid-cols-[3rem_1fr_auto] items-center gap-4 py-3 sm:grid-cols-[3rem_1fr_8rem_9rem_7rem] sm:px-3"
+            >
+                <div class="skeleton aspect-4/5 w-full" />
+                <div class="skeleton h-5 w-3/5" />
+                <div class="skeleton hidden h-4 w-20 sm:block" />
+                <div class="skeleton hidden h-4 w-24 sm:block" />
+                <div class="skeleton h-7 w-20 justify-self-end rounded-full" />
+            </li>
+        </ul>
+        <ul
+            v-else-if="stars.data.length"
             class="mt-6 divide-y divide-line border-y border-line"
         >
             <li v-for="star in stars.data" :key="star.id">

@@ -3,6 +3,7 @@ import { starCount, t } from '@/i18n'
 import { categoryLabel } from '@/labels'
 import PageLinks from '@/Components/PageLinks.vue'
 import StarPoster from '@/Components/StarPoster.vue'
+import { useListLoading } from '@/composables/useListLoading'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import type { Category, Paginated, Star } from '@/types'
 import { Head, Link, router } from '@inertiajs/vue3'
@@ -18,6 +19,7 @@ const props = defineProps<{
     categories: Category[]
 }>()
 
+const loading = useListLoading()
 const search = ref(props.filters.search)
 const category = ref<Category | ''>(props.filters.category ?? '')
 const sort = ref(props.filters.sort)
@@ -117,7 +119,24 @@ const clear = () => {
         </p>
 
         <ul
-            v-if="stars.data.length"
+            v-if="loading"
+            aria-hidden="true"
+            class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
+        >
+            <!-- As many posters as before, so that the page keeps its height. -->
+            <li
+                v-for="index in stars.data.length || 4"
+                :key="index"
+                :class="{
+                    'col-span-2 row-span-2':
+                        index === 1 && stars.data.length > 4
+                }"
+            >
+                <div class="skeleton aspect-4/5 w-full" />
+            </li>
+        </ul>
+        <ul
+            v-else-if="stars.data.length"
             class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
         >
             <li
