@@ -86,6 +86,11 @@ const save = () => {
 
 const statusForm = useForm({ status: 'draft' as Status, comment: '' })
 
+// A comment typed in a window that was then closed must not go with another change.
+statusForm.transform(({ status, comment }) =>
+    status === 'draft' ? { status, comment } : { status }
+)
+
 /** Editors are offered to explain why a profile returns to draft. */
 const isReviewer = computed(() => page.props.auth.user?.role === 'editor')
 
