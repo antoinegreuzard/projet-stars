@@ -113,7 +113,7 @@ L'intégration continue lance tous ces contrôles sur PHP 8.3, 8.4 et 8.5, exige
 
 La démo en ligne est sur <https://stars.antoinegreuzard.fr>.
 
-`render.yaml` décrit ce service web gratuit, construit avec le `Dockerfile`. Pour déployer votre copie, choisissez dans Render **New > Blueprint**, puis ce dépôt.
+`render.yaml` décrit ce service web gratuit, construit avec le `Dockerfile`. Pour déployer votre copie, retirez de ce fichier `domains` et `APP_URL`, puis choisissez **New > Blueprint** dans Render.
 
 Render suit le dépôt GitHub : chaque changement de `main` est déployé une fois l'intégration continue réussie, et chaque pull request reçoit une démo temporaire. Les liens sont dans les déploiements GitHub.
 
