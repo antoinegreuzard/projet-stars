@@ -19,9 +19,14 @@ createServer(page =>
                 import.meta.glob<DefineComponent>('./Pages/**/*.vue')
             ),
         setup({ App, props, plugin }) {
-            setLanguage(page.props.language)
+            return createSSRApp({
+                render: () => {
+                    // Set here because a page renders in one go. Between setup and render, another request may come in.
+                    setLanguage(page.props.language)
 
-            return createSSRApp({ render: () => h(App, props) })
+                    return h(App, props)
+                }
+            })
                 .use(plugin)
                 .use(ZiggyVue, {
                     ...page.props.ziggy,
