@@ -30,6 +30,33 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
+    public function test_reset_password_link_uses_the_configured_origin(): void
+    {
+        Notification::fake();
+        config(['app.url' => 'https://stars.example.test']);
+
+        $user = User::factory()->create();
+
+        $this->withHeaders([
+            'Host' => 'attacker.example',
+            'X-Forwarded-Host' => 'forwarded-attacker.example',
+            'X-Forwarded-Proto' => 'http',
+        ])->post('/forgot-password', ['email' => $user->email]);
+
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user) {
+            $url = $notification->toMail($user)->actionUrl;
+            $parts = parse_url($url);
+            parse_str($parts['query'] ?? '', $query);
+
+            $this->assertSame('https', $parts['scheme'] ?? null);
+            $this->assertSame('stars.example.test', $parts['host'] ?? null);
+            $this->assertSame('/reset-password/'.$notification->token, $parts['path'] ?? null);
+            $this->assertSame($user->email, $query['email'] ?? null);
+
+            return true;
+        });
+    }
+
     public function test_reset_password_screen_can_be_rendered(): void
     {
         Notification::fake();
