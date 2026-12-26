@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Actions\Stars\CreateStar;
 use App\Actions\Stars\DeleteStar;
 use App\Actions\Stars\UpdateStar;
+use App\Enums\ActivityType;
 use App\Enums\StarCategory;
 use App\Enums\StarStatus;
 use App\Http\Controllers\Controller;
@@ -53,8 +54,9 @@ class StarController extends Controller
 
         return Inertia::render('Dashboard/Edit', [
             'star' => null,
-            'categories' => StarCategory::options(),
+            'categories' => StarCategory::cases(),
             'activities' => [],
+            'returned' => null,
             'can' => ['update' => true, 'delete' => false, 'transitions' => []],
         ]);
     }
@@ -65,19 +67,23 @@ class StarController extends Controller
 
         $star = $create($user, $request->toData());
 
-        return to_route('dashboard.stars.edit', $star)->with('success', 'Draft saved.');
+        return to_route('dashboard.stars.edit', $star)->with('success', __('Draft saved.'));
     }
 
     public function edit(Star $star, #[CurrentUser] User $user): Response
     {
         Gate::authorize('manage', $star);
+        $lastChange = $star->status === StarStatus::Draft
+            ? $star->activities()->with('user')->where('type', ActivityType::StatusChanged)->latest('id')->first()
+            : null;
 
         return Inertia::render('Dashboard/Edit', [
             'star' => new StarResource($star),
-            'categories' => StarCategory::options(),
+            'categories' => StarCategory::cases(),
             'activities' => StarActivityResource::collection(
                 $star->activities()->with('user')->latest('id')->limit(20)->get()
             ),
+            'returned' => isset($lastChange->details['comment']) ? new StarActivityResource($lastChange) : null,
             'can' => [
                 'update' => $user->can('update', $star),
                 'delete' => $user->can('delete', $star),
@@ -98,13 +104,13 @@ class StarController extends Controller
     ): RedirectResponse {
         $update($user, $star, $request->toData());
 
-        return to_route('dashboard.stars.edit', $star)->with('success', 'Changes saved.');
+        return to_route('dashboard.stars.edit', $star)->with('success', __('Changes saved.'));
     }
 
     public function destroy(Star $star, #[CurrentUser] User $user, DeleteStar $delete): RedirectResponse
     {
         $delete($user, $star);
 
-        return to_route('dashboard')->with('success', "{$star->full_name} deleted.");
+        return to_route('dashboard')->with('success', __(':name deleted.', ['name' => $star->full_name]));
     }
 }

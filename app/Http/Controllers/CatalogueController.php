@@ -25,7 +25,7 @@ class CatalogueController extends Controller
                 'category' => $filters->category,
                 'sort' => $filters->sort,
             ],
-            'categories' => StarCategory::options(),
+            'categories' => StarCategory::cases(),
         ]);
     }
 

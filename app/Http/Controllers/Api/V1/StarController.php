@@ -28,8 +28,15 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'first_name', type: 'string', maxLength: 255),
         new OA\Property(property: 'name', type: 'string', maxLength: 255),
         new OA\Property(property: 'category', type: 'string', enum: ['film', 'music', 'sport', 'stage', 'television', 'other']),
-        new OA\Property(property: 'description', type: 'string', maxLength: 5000, nullable: true),
-        new OA\Property(property: 'image', description: '2 MB at most', type: 'string', format: 'binary', nullable: true),
+        new OA\Property(property: 'description', description: 'Biography in English', type: 'string', maxLength: 5000, nullable: true),
+        new OA\Property(property: 'description_fr', description: 'Biography in French. An update without this field keeps it.', type: 'string', maxLength: 5000, nullable: true),
+        new OA\Property(
+            property: 'image',
+            description: '2 MB, 4,096 px per side and 12 megapixels at most',
+            type: 'string',
+            format: 'binary',
+            nullable: true,
+        ),
     ],
     type: 'object'
 )]
@@ -73,8 +80,7 @@ class StarController extends Controller
         parameters: [new OA\PathParameter(name: 'slug', required: true, schema: new OA\Schema(type: 'string'))],
         responses: [
             new OA\Response(response: 200, description: 'The profile', content: new OA\JsonContent(ref: '#/components/schemas/Star')),
-            new OA\Response(response: 403, description: 'Not published'),
-            new OA\Response(response: 404, description: 'Not found'),
+            new OA\Response(response: 404, description: 'Not found or not visible'),
         ]
     )]
     public function show(Star $star): StarResource
@@ -97,6 +103,7 @@ class StarController extends Controller
             new OA\Response(response: 201, description: 'Draft created', content: new OA\JsonContent(ref: '#/components/schemas/Star')),
             new OA\Response(response: 401, description: 'Unauthenticated'),
             new OA\Response(response: 422, description: 'Invalid data'),
+            new OA\Response(response: 429, description: 'Too many changes: the limits per account and per IP address are shared with the dashboard'),
         ]
     )]
     public function store(SaveStarRequest $request, #[CurrentUser] User $user, CreateStar $create): JsonResponse
@@ -119,6 +126,7 @@ class StarController extends Controller
             new OA\Response(response: 401, description: 'Unauthenticated'),
             new OA\Response(response: 403, description: 'Not allowed'),
             new OA\Response(response: 422, description: 'Invalid data'),
+            new OA\Response(response: 429, description: 'Too many changes: the limits per account and per IP address are shared with the dashboard'),
         ]
     )]
     public function update(
@@ -140,6 +148,7 @@ class StarController extends Controller
             new OA\Response(response: 204, description: 'Deleted'),
             new OA\Response(response: 401, description: 'Unauthenticated'),
             new OA\Response(response: 403, description: 'Not allowed'),
+            new OA\Response(response: 429, description: 'Too many changes: the limits per account and per IP address are shared with the dashboard'),
         ]
     )]
     public function destroy(Star $star, #[CurrentUser] User $user, DeleteStar $delete): Response

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/i18n'
 import AppButton from '@/Components/AppButton.vue'
 import ConfirmDialog from '@/Components/ConfirmDialog.vue'
 import FormField from '@/Components/FormField.vue'
@@ -41,11 +42,15 @@ const deleteAccount = () =>
 
 <template>
     <AppLayout>
-        <Head title="Account" />
-        <h1 class="text-4xl">Account</h1>
+        <Head :title="t('Account')" />
+        <h1 class="text-4xl">{{ t('Account') }}</h1>
 
         <p v-if="page.props.demo" class="mt-6 rounded-md bg-wing p-4">
-            The demo accounts are shared, so their details cannot be changed.
+            {{
+                t(
+                    'The demo accounts are shared, so their details cannot be changed.'
+                )
+            }}
         </p>
 
         <fieldset
@@ -53,11 +58,11 @@ const deleteAccount = () =>
             class="mt-10 max-w-lg space-y-14 disabled:opacity-60"
         >
             <form class="space-y-6" @submit.prevent="saveDetails">
-                <h2 class="text-2xl">Your details</h2>
+                <h2 class="text-2xl">{{ t('Your details') }}</h2>
                 <FormField
                     id="name"
                     v-model="details.name"
-                    label="Name"
+                    :label="t('Name')"
                     autocomplete="name"
                     required
                     :error="details.errors.name"
@@ -65,24 +70,24 @@ const deleteAccount = () =>
                 <FormField
                     id="email"
                     v-model="details.email"
-                    label="Email"
+                    :label="t('Email')"
                     type="email"
                     autocomplete="username"
-                    hint="You will have to confirm a new address."
+                    :hint="t('You will have to confirm a new address.')"
                     required
                     :error="details.errors.email"
                 />
-                <AppButton type="submit" :disabled="details.processing"
-                    >Save details</AppButton
-                >
+                <AppButton type="submit" :disabled="details.processing">{{
+                    t('Save details')
+                }}</AppButton>
             </form>
 
             <form class="space-y-6" @submit.prevent="savePassword">
-                <h2 class="text-2xl">Password</h2>
+                <h2 class="text-2xl">{{ t('Password') }}</h2>
                 <FormField
                     id="current_password"
                     v-model="password.current_password"
-                    label="Current password"
+                    :label="t('Current password')"
                     type="password"
                     autocomplete="current-password"
                     required
@@ -91,7 +96,7 @@ const deleteAccount = () =>
                 <FormField
                     id="password"
                     v-model="password.password"
-                    label="New password"
+                    :label="t('New password')"
                     type="password"
                     autocomplete="new-password"
                     required
@@ -100,40 +105,43 @@ const deleteAccount = () =>
                 <FormField
                     id="password_confirmation"
                     v-model="password.password_confirmation"
-                    label="Confirm new password"
+                    :label="t('Confirm new password')"
                     type="password"
                     autocomplete="new-password"
                     required
                     :error="password.errors.password_confirmation"
                 />
-                <AppButton type="submit" :disabled="password.processing"
-                    >Save password</AppButton
-                >
+                <AppButton type="submit" :disabled="password.processing">{{
+                    t('Save password')
+                }}</AppButton>
             </form>
 
             <section>
-                <h2 class="text-2xl">Delete your account</h2>
+                <h2 class="text-2xl">{{ t('Delete your account') }}</h2>
                 <p class="mt-3 mb-5">
-                    The profiles you wrote stay in the directory, without your
-                    name.
+                    {{
+                        t(
+                            'The profiles you wrote stay in the directory, without your name.'
+                        )
+                    }}
                 </p>
-                <AppButton variant="danger" @click="deleteDialog?.open()"
-                    >Delete account</AppButton
-                >
+                <AppButton variant="danger" @click="deleteDialog?.open()">{{
+                    t('Delete account')
+                }}</AppButton>
             </section>
         </fieldset>
 
         <ConfirmDialog
             ref="deleteDialog"
-            title="Delete your account?"
-            confirm="Delete account"
+            :title="t('Delete your account?')"
+            :confirm="t('Delete account')"
             :processing="deletion.processing"
             @confirm="deleteAccount"
         >
             <FormField
                 id="delete_password"
                 v-model="deletion.password"
-                label="Enter your password to confirm"
+                :label="t('Enter your password to confirm')"
                 type="password"
                 autocomplete="current-password"
                 required

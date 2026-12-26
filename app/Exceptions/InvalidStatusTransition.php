@@ -20,6 +20,6 @@ class InvalidStatusTransition extends DomainException
     {
         return $request->is('api/*')
             ? response()->json(['message' => $this->getMessage()], Response::HTTP_CONFLICT)
-            : back()->withErrors(['status' => $this->getMessage()]);
+            : back()->withErrors(['status' => __('This profile can no longer move to that status.')]);
     }
 }

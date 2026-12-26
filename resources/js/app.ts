@@ -1,7 +1,8 @@
 import '../css/app.css'
 
+import { setLanguage } from '@/i18n'
 import { createApp, type DefineComponent, h } from 'vue'
-import { createInertiaApp } from '@inertiajs/vue3'
+import { createInertiaApp, router } from '@inertiajs/vue3'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 import { ZiggyVue } from 'ziggy-js'
 
@@ -15,6 +16,11 @@ createInertiaApp({
             import.meta.glob<DefineComponent>('./Pages/**/*.vue')
         ),
     setup({ el, App, props, plugin }) {
+        setLanguage(props.initialPage.props.language)
+        router.on('success', ({ detail }) =>
+            setLanguage(detail.page.props.language)
+        )
+
         createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)

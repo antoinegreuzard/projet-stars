@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\Password;
 
 class PasswordController extends Controller
@@ -21,10 +22,14 @@ class PasswordController extends Controller
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
-        $user->update([
-            'password' => $request->string('password')->toString(),
-        ]);
+        DB::transaction(function () use ($request, $user): void {
+            $user->update([
+                'password' => $request->string('password')->toString(),
+            ]);
 
-        return back()->with('success', 'Password saved.');
+            $user->tokens()->delete();
+        });
+
+        return back()->with('success', __('Password saved.'));
     }
 }

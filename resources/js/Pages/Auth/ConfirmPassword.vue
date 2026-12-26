@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/i18n'
 import AppButton from '@/Components/AppButton.vue'
 import FormField from '@/Components/FormField.vue'
 import AuthLayout from '@/Layouts/AuthLayout.vue'
@@ -15,14 +16,14 @@ const submit = () => {
 
 <template>
     <AuthLayout
-        title="Confirm your password"
-        intro="This part of the site is protected."
+        :title="t('Confirm your password')"
+        :intro="t('This part of the site is protected.')"
     >
         <form class="space-y-6" @submit.prevent="submit">
             <FormField
                 id="password"
                 v-model="form.password"
-                label="Password"
+                :label="t('Password')"
                 type="password"
                 autocomplete="current-password"
                 required
@@ -30,9 +31,9 @@ const submit = () => {
                 :error="form.errors.password"
             />
             <div class="flex items-center justify-between gap-4">
-                <AppButton type="submit" :disabled="form.processing"
-                    >Confirm</AppButton
-                >
+                <AppButton type="submit" :disabled="form.processing">{{
+                    t('Confirm')
+                }}</AppButton>
             </div>
         </form>
     </AuthLayout>

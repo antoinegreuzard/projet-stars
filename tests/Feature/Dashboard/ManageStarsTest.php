@@ -5,6 +5,7 @@ namespace Tests\Feature\Dashboard;
 use App\Enums\StarStatus;
 use App\Models\Star;
 use App\Models\User;
+use App\Rules\SafeImageDimensions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -54,12 +55,13 @@ class ManageStarsTest extends TestCase
     {
         Storage::fake('public');
         $user = User::factory()->create();
+        $image = UploadedFile::fake()->image('nora.jpg');
 
         $this->actingAs($user)->get('/dashboard/stars/create')->assertOk();
         $this->actingAs($user)->post('/dashboard/stars', [
             ...self::VALID,
             'description' => 'Plays detectives.',
-            'image' => UploadedFile::fake()->image('nora.jpg'),
+            'image' => $image,
             'status' => 'published',
         ])->assertRedirect('/dashboard/stars/nora-valmont');
 
@@ -67,6 +69,7 @@ class ManageStarsTest extends TestCase
         $this->assertSame(StarStatus::Draft, $star->status);
         $this->assertSame($user->id, $star->user_id);
         $this->assertNotNull($star->image);
+        $this->assertSame($image->getSize(), $star->image_bytes);
         Storage::disk('public')->assertExists($star->image);
         $this->assertDatabaseHas('star_activities', ['star_id' => $star->id, 'type' => 'created']);
     }
@@ -88,6 +91,16 @@ class ManageStarsTest extends TestCase
             'category' => 'astronaut',
             'image' => UploadedFile::fake()->create('cv.pdf', 10),
         ])->assertSessionHasErrors(['first_name', 'name', 'category', 'image']);
+
+        $this->assertDatabaseEmpty('stars');
+    }
+
+    public function test_portraits_over_the_dimension_limit_are_rejected(): void
+    {
+        $this->actingAs(User::factory()->create())->post('/dashboard/stars', [
+            ...self::VALID,
+            'image' => UploadedFile::fake()->image('too-wide.png', SafeImageDimensions::MAX_WIDTH + 1, 1),
+        ])->assertSessionHasErrors('image');
 
         $this->assertDatabaseEmpty('stars');
     }
@@ -128,6 +141,22 @@ class ManageStarsTest extends TestCase
             ->component('Dashboard/Edit')
             ->where('activities.0.user', $star->author->name)
             ->where('can.transitions', ['in_review']));
+    }
+
+    public function test_a_biography_can_be_written_in_two_languages(): void
+    {
+        $star = Star::factory()->create([...self::VALID, 'description' => 'Plays detectives.']);
+
+        $this->actingAs($star->author)->put("/dashboard/stars/{$star->slug}", [
+            ...self::VALID,
+            'description' => 'Plays detectives.',
+            'description_fr' => 'Interprète des détectives.',
+        ])->assertRedirect();
+
+        $this->assertSame(['fields' => 'description_fr'], $star->activities()->sole()->details);
+        $this->get("/stars/{$star->slug}")->assertInertia(fn (Assert $page) => $page
+            ->where('star.description', 'Plays detectives.')
+            ->where('star.description_fr', 'Interprète des détectives.'));
     }
 
     public function test_a_contributor_only_edits_their_own_drafts(): void
