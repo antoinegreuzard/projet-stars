@@ -16,7 +16,8 @@ Route::middleware('guest')->group(function () {
         ->middleware('block-in-demo')
         ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store'])->middleware('block-in-demo');
+    Route::post('register', [RegisteredUserController::class, 'store'])
+        ->middleware(['block-in-demo', 'throttle:5,1']);
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

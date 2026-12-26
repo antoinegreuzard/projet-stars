@@ -23,6 +23,7 @@ A person signs up, confirms their email address and reaches the dashboard.
 1. **Given** a new email address, **When** the person signs up, **Then** they become a contributor and receive a confirmation link.
 2. **Given** an unconfirmed address, **When** the person opens the dashboard, **Then** they are asked to confirm it first.
 3. **Given** a forgotten password, **When** the person asks for a new one, **Then** they receive a link to choose it.
+4. **Given** a confirmation link was just sent to an address, **When** another account requests one for the same address, **Then** no additional link is sent for one hour.
 
 ### User Story 2 - Appoint an editor (Priority: P2)
 
@@ -55,6 +56,7 @@ A person changes their name, email address or password, or deletes their account
 
 - Someone sends a role in a sign-up or account form: it is ignored.
 - Someone tries many passwords: the sign-in is blocked for a while after five failures.
+- Someone repeatedly signs up from one address: registration is blocked for a while after five attempts.
 
 ## Requirements
 
@@ -68,6 +70,7 @@ A person changes their name, email address or password, or deletes their account
 - **FR-006**: Deleting an account MUST keep its profiles and their history.
 - **FR-007**: Password-reset links MUST use the configured application origin, never request host headers.
 - **FR-007**: Changing or resetting a password MUST revoke every API token belonging to the account.
+- **FR-007**: Confirmation links MUST be limited per normalized email address independently of account deletion.
 
 ### Rights
 
