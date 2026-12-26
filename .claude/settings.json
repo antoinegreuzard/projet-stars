@@ -1,0 +1,14 @@
+{
+    "permissions": {
+        "allow": [
+            "Bash(php artisan test:*)",
+            "Bash(vendor/bin/pint:*)",
+            "Bash(vendor/bin/phpstan analyse:*)",
+            "Bash(npm run lint)",
+            "Bash(npm run format)",
+            "Bash(npm run format:check)",
+            "Bash(npm run build)"
+        ],
+        "deny": ["Read(./.env)"]
+    }
+}
