@@ -49,10 +49,10 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       - run: php artisan test --coverage --min=90
 
-  # A skipped check counts as passed, so this one always runs and fails when the tests did not pass.
+  # A skipped check counts as passed, so this one also runs, and fails, when the tests did not pass.
   laravel-tests:
     needs: [tests, docker]
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - run: test "$TESTS" = success && test "$DOCKER" = success
