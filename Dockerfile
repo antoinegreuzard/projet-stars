@@ -30,5 +30,6 @@ RUN php artisan package:discover \
 USER app
 
 EXPOSE 8080
+HEALTHCHECK --start-period=30s CMD curl -fsS "http://localhost:${PORT:-8080}/up" -o /dev/null
 ENTRYPOINT ["entrypoint"]
 CMD ["sh", "-c", "exec frankenphp php-server --root public/ --listen :${PORT:-8080}"]

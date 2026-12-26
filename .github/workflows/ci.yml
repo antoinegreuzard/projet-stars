@@ -70,7 +70,7 @@ jobs:
       - name: The demo starts and answers
         run: |
           docker run -d --name demo -p 8080:8080 -e APP_ENV=production -e DEMO_MODE=true -e DB_CONNECTION=sqlite projet-stars
-          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://localhost:8080/api/v1/stars | grep -q nora-valmont
+          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://localhost:8080/api/v1/stars/nora-valmont
       - if: failure()
         run: docker logs demo
 
