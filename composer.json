@@ -67,6 +67,6 @@
         "laravel/pint": "^1.0",
         "mockery/mockery": "^1.6.12",
         "nunomaduro/collision": "^8.1",
-        "phpunit/phpunit": "^12.0"
+        "phpunit/phpunit": "^13.5"
     }
 }
