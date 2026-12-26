@@ -24,9 +24,11 @@ class StarPublished extends Notification implements ShouldQueue
 
     public function toMail(): MailMessage
     {
+        $name = ['name' => $this->star->full_name];
+
         return (new MailMessage)
-            ->subject("{$this->star->full_name} is published")
-            ->line("An editor has published your profile of {$this->star->full_name}.")
-            ->action('View the profile', route('stars.show', $this->star));
+            ->subject(__(':name is published', $name))
+            ->line(__('An editor has published your profile of :name.', $name))
+            ->action(__('View the profile'), route('stars.show', $this->star));
     }
 }
