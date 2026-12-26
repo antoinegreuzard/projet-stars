@@ -69,7 +69,7 @@ An author or an editor reads the history of a profile.
 - **FR-004**: Contributors MUST only edit and delete their own drafts.
 - **FR-005**: Every creation, edit and status change MUST leave a history entry, saved together with the change.
 - **FR-006**: The first name, last name and category MUST be filled in. The description is limited to 5,000 characters.
-- **FR-007**: A portrait MUST be an image of 2 MB at most, and MAY be removed.
+- **FR-007**: A portrait MUST be an image of 2 MB at most, no more than 4,096 px per side or 12 megapixels, and MAY be removed.
 - **FR-008**: The author MUST be told by email when someone else publishes their profile.
 - **FR-009**: Unpublishing MUST clear the publication date.
 - **FR-010**: Deleting a profile MUST ask for confirmation.

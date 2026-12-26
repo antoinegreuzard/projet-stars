@@ -5,6 +5,7 @@ namespace Tests\Feature\Dashboard;
 use App\Enums\StarStatus;
 use App\Models\Star;
 use App\Models\User;
+use App\Rules\SafeImageDimensions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -88,6 +89,16 @@ class ManageStarsTest extends TestCase
             'category' => 'astronaut',
             'image' => UploadedFile::fake()->create('cv.pdf', 10),
         ])->assertSessionHasErrors(['first_name', 'name', 'category', 'image']);
+
+        $this->assertDatabaseEmpty('stars');
+    }
+
+    public function test_portraits_over_the_dimension_limit_are_rejected(): void
+    {
+        $this->actingAs(User::factory()->create())->post('/dashboard/stars', [
+            ...self::VALID,
+            'image' => UploadedFile::fake()->image('too-wide.png', SafeImageDimensions::MAX_WIDTH + 1, 1),
+        ])->assertSessionHasErrors('image');
 
         $this->assertDatabaseEmpty('stars');
     }
