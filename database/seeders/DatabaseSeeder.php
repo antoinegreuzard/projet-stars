@@ -10,12 +10,14 @@ use App\Enums\StarStatus;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Demo content: two accounts and a set of fictional stars. The password is public, so never on a real site.
+     * Demo content: two accounts, a set of fictional stars and the author of the project. The password is public, so never on a real site.
      */
     public function run(CreateStar $create, ChangeStarStatus $changeStatus): void
     {
@@ -27,7 +29,7 @@ class DatabaseSeeder extends Seeder
         $contributor = $this->user('Sacha Contributor', config()->string('demo.accounts.contributor'));
 
         foreach (self::STARS as [$firstName, $name, $category, $status, $description]) {
-            $star = $create($contributor, new StarData($firstName, $name, $category, $description));
+            $star = $create($contributor, new StarData($firstName, $name, $category, $description, $this->portrait("$firstName $name")));
 
             if ($status !== StarStatus::Draft) {
                 $changeStatus($contributor, $star, StarStatus::InReview);
@@ -37,6 +39,22 @@ class DatabaseSeeder extends Seeder
                 $changeStatus($editor, $star, StarStatus::Published);
             }
         }
+    }
+
+    /**
+     * Portraits go through the same action as an upload. A star without a file keeps the drawn poster.
+     */
+    private function portrait(string $fullName): ?UploadedFile
+    {
+        foreach (['webp', 'jpg'] as $extension) {
+            $path = database_path('seeders/portraits/'.Str::slug($fullName).".$extension");
+
+            if (is_file($path)) {
+                return new UploadedFile($path, basename($path), test: true);
+            }
+        }
+
+        return null;
     }
 
     private function user(string $name, string $email, bool $editor = false): User
@@ -68,6 +86,7 @@ class DatabaseSeeder extends Seeder
         ['Kofi', 'Mensah', StarCategory::Film, StarStatus::Published, 'Stunt performer turned leading man. Still does his own falls, and rates them out of ten.'],
         ['Ines', 'Carvalho', StarCategory::Sport, StarStatus::Published, 'Open-water swimmer. Crossed the strait at night to avoid the ferries and arrived in time for breakfast.'],
         ['Victor', 'Aubanel', StarCategory::Other, StarStatus::Published, 'Illusionist who explains every trick once the show is over. Nobody has managed to repeat one.'],
+        ['Antoine', 'Greuzard', StarCategory::Other, StarStatus::Published, 'Lead PHP developer in Lyon, and the author of this site. Audits migrations, maintains business applications and develops with Symfony and Laravel.'],
         ['Priya', 'Raman', StarCategory::Stage, StarStatus::InReview, 'Opera singer who performs in railway stations between two seasons. Arrivals are her favourite audience.'],
         ['Emil', 'Novak', StarCategory::Film, StarStatus::InReview, 'Composer of forty film scores, thirty-eight of them written on trains.'],
         ['Clara', 'Fontaine', StarCategory::Television, StarStatus::Draft, 'Documentary maker who spent a year following one mail van.'],

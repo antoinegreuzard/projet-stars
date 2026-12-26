@@ -4,7 +4,7 @@
 
 Un annuaire de stars avec sa rédaction : un site public pour chercher un profil, un espace où les contributeurs écrivent et où les éditeurs publient, et une API REST documentée.
 
-Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présentées sont fictives.
+Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présentées sont fictives, sauf l'auteur du projet.
 
 **[Essayer la démo](https://projet-stars.onrender.com)**, avec un compte contributeur ou éditeur en un clic. Le premier chargement peut prendre une minute.
 
@@ -49,7 +49,7 @@ Quelques choix :
 
 ## Installation
 
-Il faut PHP 8.3 ou plus récent, Composer et Node.js 22 ou plus récent. La base par défaut est SQLite.
+Il faut PHP 8.3 ou plus récent (la démo tourne sur PHP 8.5), Composer et Node.js 22 ou plus récent. La base par défaut est SQLite.
 
 ```bash
 git clone https://github.com/antoinegreuzard/projet-stars.git
@@ -100,7 +100,7 @@ curl -X PATCH http://localhost:8000/api/v1/stars/priya-raman/status -H "Accept: 
 | Style et règles Vue | `npm run lint` et `npm run format:check` |
 | Types TypeScript et build | `npm run build` |
 
-L'intégration continue lance tous ces contrôles sur PHP 8.3 et 8.4, exige 90 % de couverture, vérifie les failles connues des dépendances et démarre l'image Docker de la démo.
+L'intégration continue lance tous ces contrôles sur PHP 8.3, 8.4 et 8.5, exige 90 % de couverture, vérifie les failles connues des dépendances et démarre l'image Docker de la démo.
 
 ## Travailler avec des agents de code
 
@@ -114,6 +114,8 @@ La démo en ligne est sur <https://projet-stars.onrender.com>.
 
 `render.yaml` décrit ce service web gratuit, construit avec le `Dockerfile`. Pour déployer votre copie, choisissez dans Render **New > Blueprint**, puis ce dépôt.
 
+Render suit le dépôt GitHub : chaque changement de `main` est déployé une fois l'intégration continue réussie, et chaque pull request reçoit une démo temporaire. Les liens sont dans les déploiements GitHub.
+
 La démo n'a pas de base externe : à chaque démarrage, elle recrée sa base SQLite et ses profils. L'offre gratuite met le service en veille après 15 minutes sans visite, et la première visite suivante attend environ une minute.
 
 Pour l'essayer en local :
@@ -122,6 +124,10 @@ Pour l'essayer en local :
 docker build -t projet-stars .
 docker run --rm -p 8080:8080 -e DEMO_MODE=true projet-stars
 ```
+
+## Portraits
+
+Les portraits des stars fictives sont générés par IA avec Canva et portent la mention IPTC correspondante dans leurs métadonnées. Ils ne représentent personne. La photo d'Antoine Greuzard n'est pas couverte par la licence du projet.
 
 ## Licence
 

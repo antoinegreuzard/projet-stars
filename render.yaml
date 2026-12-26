@@ -7,6 +7,9 @@ services:
     region: frankfurt
     autoDeployTrigger: checksPass
     healthCheckPath: /up
+    # Each pull request gets its own temporary demo, linked from GitHub.
+    previews:
+      generation: automatic
     envVars:
       - key: APP_ENV
         value: production

@@ -15,7 +15,7 @@ COPY . .
 COPY --from=vendor /app/vendor/tightenco/ziggy vendor/tightenco/ziggy
 RUN npm run build
 
-FROM dunglas/frankenphp:1-php8.4-alpine
+FROM dunglas/frankenphp:1-php8.5-alpine
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 WORKDIR /app
 
@@ -24,6 +24,7 @@ COPY --from=assets /app/public/build public/build
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint
 
 RUN php artisan package:discover \
+    && php artisan storage:link \
     && adduser -D -u 1000 app \
     && chown -R app:app storage bootstrap/cache database /config/caddy /data/caddy \
     && setcap -r /usr/local/bin/frankenphp

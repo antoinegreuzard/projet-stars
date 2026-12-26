@@ -7,6 +7,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -42,9 +43,15 @@ class DemoModeTest extends TestCase
     public function test_the_demo_content_can_be_seeded_and_used(): void
     {
         config(['demo.enabled' => true]);
+        $disk = Storage::fake('public');
         $this->seed();
 
-        $this->assertGreaterThan(10, Star::query()->published()->count());
+        $published = Star::query()->published()->get();
+        $this->assertGreaterThan(10, $published->count());
+        foreach ($published as $star) {
+            $this->assertNotNull($star->image, "$star->slug has no portrait.");
+            $disk->assertExists($star->image);
+        }
         $this->post('/login', [
             'email' => config('demo.accounts.editor'),
             'password' => config('demo.password'),
