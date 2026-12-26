@@ -37,6 +37,7 @@ A contributor or an editor manages profiles from a script, with the same rights 
 1. **Given** valid credentials, **When** they are sent to `POST /api/v1/tokens`, **Then** the answer contains a token, shown once.
 2. **Given** a token, **When** its owner creates, edits, submits, publishes or deletes a profile, **Then** the rules of the site apply.
 3. **Given** a token, **When** its owner revokes it, **Then** it stops working.
+4. **Given** one or more tokens, **When** their owner changes or resets the account password, **Then** all of them stop working.
 
 ### User Story 3 - Discover the API (Priority: P3)
 
@@ -53,9 +54,11 @@ A developer reads the documentation and tries a call from the browser.
 ### Edge Cases
 
 - No token on a write: error 401.
-- A right is missing: error 403.
+- An unknown profile or an unpublished profile the caller cannot see: error 404 in either case.
+- A right is missing on a write: error 403.
 - A status change outside the workflow: error 409.
 - Six token requests within a minute: the next one receives an error 429.
+- Repeated profile mutations from one account or IP address receive an error 429.
 
 ## Requirements
 
@@ -69,10 +72,12 @@ A developer reads the documentation and tries a call from the browser.
 - **FR-006**: Token requests MUST be limited to 6 per minute.
 - **FR-007**: Answers under `/api/v1` MUST stay compatible. A breaking change needs a new version.
 - **FR-008**: The documentation MUST be regenerated with every change to the API.
+- **FR-009**: Reading a hidden unpublished profile MUST return the same 404 response as an unknown profile.
+- **FR-010**: Profile mutations MUST share the site's account and IP rate limits.
 
 ### Key Entities
 
-- **Token**: belongs to a user, has the name of a device and can be revoked.
+- **Token**: belongs to a user, has the name of a device, and is revoked individually or when the owner changes or resets their password.
 
 ### Routes
 

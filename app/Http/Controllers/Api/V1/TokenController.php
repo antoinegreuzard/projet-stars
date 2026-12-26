@@ -30,7 +30,7 @@ class TokenController extends Controller
             new OA\Response(response: 201, description: 'Token created', content: new OA\JsonContent(
                 properties: [new OA\Property(property: 'token', type: 'string')]
             )),
-            new OA\Response(response: 422, description: 'Wrong email or password'),
+            new OA\Response(response: 422, description: 'Wrong email or password, or a new account that has not confirmed its email address yet'),
         ]
     )]
     public function store(Request $request): JsonResponse
@@ -43,7 +43,11 @@ class TokenController extends Controller
 
         $user = User::query()->firstWhere('email', $request->string('email')->toString());
 
-        if ($user === null || ! Hash::check($request->string('password')->toString(), $user->password)) {
+        if (
+            $user === null
+            || ! Hash::check($request->string('password')->toString(), $user->password)
+            || ! $user->canSignIn()
+        ) {
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 

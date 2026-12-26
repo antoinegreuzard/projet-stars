@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
 
 class EmailVerificationNotificationController extends Controller
 {
@@ -16,6 +17,13 @@ class EmailVerificationNotificationController extends Controller
     {
         if ($user->hasVerifiedEmail()) {
             return redirect()->intended(route('dashboard', absolute: false));
+        }
+
+        $minutes = (int) ceil($user->verificationEmailAvailableIn() / 60);
+
+        if ($minutes > 0) {
+            return back()->with('status', 'We sent a link to this address less than an hour ago. You can ask for a new one in '
+                .$minutes.' '.Str::plural('minute', $minutes).'.');
         }
 
         $user->sendEmailVerificationNotification();

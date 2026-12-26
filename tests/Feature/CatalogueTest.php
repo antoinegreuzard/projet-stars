@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use App\Enums\StarCategory;
+use App\Enums\StarStatus;
 use App\Models\Star;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -70,12 +73,35 @@ class CatalogueTest extends TestCase
         $star = Star::factory()->create();
         $url = "/stars/{$star->slug}";
 
-        $this->get($url)->assertForbidden()->assertInertia(fn (Assert $page) => $page
+        $this->get($url)->assertNotFound()->assertInertia(fn (Assert $page) => $page
             ->component('Error')
-            ->where('status', 403));
-        $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
+            ->where('status', 404));
+        $this->actingAs(User::factory()->create())->get($url)->assertNotFound();
         $this->actingAs($star->author)->get($url)->assertOk();
         $this->actingAs(User::factory()->editor()->create())->get($url)->assertOk();
+    }
+
+    public function test_a_portrait_follows_the_profile_visibility(): void
+    {
+        Storage::fake('public');
+        $image = UploadedFile::fake()->image('nora.jpg')->store('stars', 'public');
+        $star = Star::factory()->published()->create(['image' => $image]);
+        $portraitUrl = route('stars.portrait', $star);
+
+        $this->get("/stars/{$star->slug}")->assertInertia(fn (Assert $page) => $page
+            ->where('star.image', $portraitUrl));
+        $this->get($portraitUrl)
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private');
+
+        $star->status = StarStatus::Draft;
+        $star->published_at = null;
+        $star->save();
+
+        $this->get($portraitUrl)->assertNotFound();
+        $this->actingAs(User::factory()->create())->get($portraitUrl)->assertNotFound();
+        $this->actingAs($star->author)->get($portraitUrl)->assertOk();
+        $this->actingAs(User::factory()->editor()->create())->get($portraitUrl)->assertOk();
     }
 
     public function test_an_unknown_star_shows_the_not_found_page(): void
