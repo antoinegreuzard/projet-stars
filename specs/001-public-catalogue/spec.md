@@ -44,7 +44,9 @@ A visitor reads the description of a star and discovers others from the same cat
 
 - A visitor adds a status filter to the address: drafts stay hidden.
 - A visitor opens a profile just after typing: the pending search does not bring them back to the list.
+- Someone opens the address of a draft: its author and editors can see it; everyone else gets the same "not found" page as for an unknown address.
 - Someone opens the address of a draft: only its author and editors can see it.
+- Someone opens the portrait address of a draft: the same visibility rule applies.
 
 ## Requirements
 
@@ -58,6 +60,7 @@ A visitor reads the description of a star and discovers others from the same cat
 - **FR-006**: The search, category, sort order and page MUST be in the address.
 - **FR-007**: Results MUST update while typing, without reloading the page.
 - **FR-008**: The address of a profile MUST never change once created.
+- **FR-009**: A portrait MUST only be served to someone who can view its profile at that moment.
 
 ### Key Entities
 
@@ -74,4 +77,4 @@ A visitor reads the description of a star and discovers others from the same cat
 ## Assumptions
 
 - The search covers names, not descriptions.
-- The interface is in English.
+- The interface is in French and in English, as described in [007](../007-french-and-english/spec.md).

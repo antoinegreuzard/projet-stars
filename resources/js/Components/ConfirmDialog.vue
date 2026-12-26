@@ -1,8 +1,17 @@
 <script setup lang="ts">
+import { t } from '@/i18n'
 import AppButton from '@/Components/AppButton.vue'
 import { ref } from 'vue'
 
-defineProps<{ title: string; confirm: string; processing?: boolean }>()
+withDefaults(
+    defineProps<{
+        title: string
+        confirm: string
+        variant?: 'primary' | 'danger'
+        processing?: boolean
+    }>(),
+    { variant: 'danger' }
+)
 const emit = defineEmits<{ confirm: [] }>()
 
 // The native dialog brings the focus trap, the Escape key and the inert background.
@@ -24,12 +33,12 @@ defineExpose({
             <h2 class="text-xl">{{ title }}</h2>
             <div class="mt-3 space-y-4"><slot /></div>
             <div class="mt-6 flex justify-end gap-3">
-                <AppButton variant="secondary" @click="dialog?.close()"
-                    >Cancel</AppButton
-                >
+                <AppButton variant="secondary" @click="dialog?.close()">{{
+                    t('Cancel')
+                }}</AppButton>
                 <AppButton
                     type="submit"
-                    variant="danger"
+                    :variant="variant"
                     :disabled="processing"
                 >
                     {{ confirm }}

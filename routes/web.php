@@ -3,22 +3,31 @@
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\Dashboard\StarController;
 use App\Http\Controllers\Dashboard\StarStatusController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StarPortraitController;
+use App\Http\Middleware\UseSanctumGuard;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogueController::class, 'index'])->name('home');
+Route::get('/stars/{star:slug}/portrait', StarPortraitController::class)
+    ->middleware(UseSanctumGuard::class)
+    ->name('stars.portrait');
 Route::get('/stars/{star:slug}', [CatalogueController::class, 'show'])->name('stars.show');
+Route::put('/language', LanguageController::class)->name('language');
 
 Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function (): void {
     Route::get('/', [StarController::class, 'index'])->name('dashboard');
 
     Route::name('dashboard.stars.')->prefix('stars')->group(function (): void {
         Route::get('create', [StarController::class, 'create'])->name('create');
-        Route::post('/', [StarController::class, 'store'])->name('store');
         Route::get('{star:slug}', [StarController::class, 'edit'])->name('edit');
-        Route::put('{star:slug}', [StarController::class, 'update'])->name('update');
-        Route::delete('{star:slug}', [StarController::class, 'destroy'])->name('destroy');
-        Route::patch('{star:slug}/status', StarStatusController::class)->name('status');
+        Route::middleware('throttle:star-mutations')->group(function (): void {
+            Route::post('/', [StarController::class, 'store'])->name('store');
+            Route::put('{star:slug}', [StarController::class, 'update'])->name('update');
+            Route::delete('{star:slug}', [StarController::class, 'destroy'])->name('destroy');
+            Route::patch('{star:slug}/status', StarStatusController::class)->name('status');
+        });
     });
 });
 
@@ -29,3 +38,6 @@ Route::middleware('auth')->group(function (): void {
 });
 
 require __DIR__.'/auth.php';
+
+// Unknown addresses go through the web middleware, so that the error page has its language and its menu.
+Route::fallback(fn () => abort(404))->where('fallbackPlaceholder', '(?!api/).*');

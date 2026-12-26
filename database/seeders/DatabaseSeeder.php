@@ -28,15 +28,17 @@ class DatabaseSeeder extends Seeder
         $editor = $this->user('Camille Editor', config()->string('demo.accounts.editor'), editor: true);
         $contributor = $this->user('Sacha Contributor', config()->string('demo.accounts.contributor'));
 
-        foreach (self::STARS as [$firstName, $name, $category, $status, $description]) {
-            $star = $create($contributor, new StarData($firstName, $name, $category, $description, $this->portrait("$firstName $name")));
+        foreach (self::STARS as [$firstName, $name, $category, $status, $description, $descriptionFr]) {
+            $star = $create($contributor, new StarData($firstName, $name, $category, $description, $this->portrait("$firstName $name"), descriptionFr: $descriptionFr));
 
-            if ($status !== StarStatus::Draft) {
-                $changeStatus($contributor, $star, StarStatus::InReview);
-            }
+            $changeStatus($contributor, $star, StarStatus::InReview);
 
             if ($status === StarStatus::Published) {
                 $changeStatus($editor, $star, StarStatus::Published);
+            }
+
+            if ($status === StarStatus::Draft) {
+                $changeStatus($editor, $star, StarStatus::Draft, self::COMMENT);
             }
         }
     }
@@ -68,27 +70,29 @@ class DatabaseSeeder extends Seeder
         return $user;
     }
 
+    private const string COMMENT = 'Lovely idea. Could you add the name of the documentary and the year it came out?';
+
     /**
-     * @var list<array{string, string, StarCategory, StarStatus, string}>
+     * @var list<array{string, string, StarCategory, StarStatus, string, string}>
      */
     private const array STARS = [
-        ['Nora', 'Valmont', StarCategory::Film, StarStatus::Published, 'Plays detectives who are wrong until the last ten minutes. Her role in "The Night Ferry" took four winters to film, all of them on the same boat.'],
-        ['Idris', 'Okonjo', StarCategory::Music, StarStatus::Published, 'Trumpet player and bandleader. Records every album in one take, in rooms that were never meant for music: a swimming pool, a grain silo, a town hall.'],
-        ['Lena', 'Castellan', StarCategory::Sport, StarStatus::Published, 'Fell runner with three wins at the Col des Brumes. Trains at dawn, coaches the village school team in the afternoon.'],
-        ['Hugo', 'Marchetti', StarCategory::Stage, StarStatus::Published, 'Clown, then playwright, then both at once. His one-man "Hamlet" has seventeen characters and a single chair.'],
-        ['Mei', 'Tanaka-Roux', StarCategory::Television, StarStatus::Published, 'Hosts "Second Helping", where strangers cook for each other with whatever is left in the fridge. Nine seasons and one small fire.'],
-        ['Oscar', 'Lindqvist', StarCategory::Music, StarStatus::Published, 'Writes songs about ferries, lighthouses and people who miss the last bus. Sold out the Odeon with only a piano.'],
-        ['Amara', 'Diallo', StarCategory::Film, StarStatus::Published, 'Director and actor. Her first feature was shot on a phone during a train strike; her third opened the Lakeside Festival.'],
-        ['Théo', 'Bellanger', StarCategory::Sport, StarStatus::Published, 'Goalkeeper known for stopping penalties with his left foot. Studies architecture between matches.'],
-        ['Rosa', 'Iglesias', StarCategory::Stage, StarStatus::Published, 'Flamenco dancer who also builds her own stages, because no floor ever sounded right.'],
-        ['Jonas', 'Weber', StarCategory::Television, StarStatus::Published, 'The weather presenter who became a comedian by forecasting the wrong country for a week.'],
-        ['Salomé', 'Durand', StarCategory::Music, StarStatus::Published, 'Cellist and producer. Samples the sounds of workshops, markets and lifts into slow, bright electronic music.'],
-        ['Kofi', 'Mensah', StarCategory::Film, StarStatus::Published, 'Stunt performer turned leading man. Still does his own falls, and rates them out of ten.'],
-        ['Ines', 'Carvalho', StarCategory::Sport, StarStatus::Published, 'Open-water swimmer. Crossed the strait at night to avoid the ferries and arrived in time for breakfast.'],
-        ['Victor', 'Aubanel', StarCategory::Other, StarStatus::Published, 'Illusionist who explains every trick once the show is over. Nobody has managed to repeat one.'],
-        ['Antoine', 'Greuzard', StarCategory::Other, StarStatus::Published, 'Lead PHP developer in Lyon, and the author of this site. Audits migrations, maintains business applications and develops with Symfony and Laravel.'],
-        ['Priya', 'Raman', StarCategory::Stage, StarStatus::InReview, 'Opera singer who performs in railway stations between two seasons. Arrivals are her favourite audience.'],
-        ['Emil', 'Novak', StarCategory::Film, StarStatus::InReview, 'Composer of forty film scores, thirty-eight of them written on trains.'],
-        ['Clara', 'Fontaine', StarCategory::Television, StarStatus::Draft, 'Documentary maker who spent a year following one mail van.'],
+        ['Nora', 'Valmont', StarCategory::Film, StarStatus::Published, 'Plays detectives who are wrong until the last ten minutes. Her role in "The Night Ferry" took four winters to film, all of them on the same boat.', 'Interprète des détectives qui se trompent jusqu’aux dix dernières minutes. Son rôle dans « Le Bac de nuit » a demandé quatre hivers de tournage, tous sur le même bateau.'],
+        ['Idris', 'Okonjo', StarCategory::Music, StarStatus::Published, 'Trumpet player and bandleader. Records every album in one take, in rooms that were never meant for music: a swimming pool, a grain silo, a town hall.', 'Trompettiste et chef d’orchestre. Enregistre chaque album en une seule prise, dans des lieux qui n’ont jamais été prévus pour la musique : une piscine, un silo à grain, une salle des fêtes.'],
+        ['Lena', 'Castellan', StarCategory::Sport, StarStatus::Published, 'Fell runner with three wins at the Col des Brumes. Trains at dawn, coaches the village school team in the afternoon.', 'Coureuse de montagne, trois fois victorieuse au Col des Brumes. S’entraîne à l’aube et dirige l’équipe de l’école du village l’après-midi.'],
+        ['Hugo', 'Marchetti', StarCategory::Stage, StarStatus::Published, 'Clown, then playwright, then both at once. His one-man "Hamlet" has seventeen characters and a single chair.', 'Clown, puis dramaturge, puis les deux à la fois. Son « Hamlet » en solo compte dix-sept personnages et une seule chaise.'],
+        ['Mei', 'Tanaka-Roux', StarCategory::Television, StarStatus::Published, 'Hosts "Second Helping", where strangers cook for each other with whatever is left in the fridge. Nine seasons and one small fire.', 'Présente « Du rab ? », où des inconnus cuisinent les uns pour les autres avec ce qui reste dans le frigo. Neuf saisons et un petit incendie.'],
+        ['Oscar', 'Lindqvist', StarCategory::Music, StarStatus::Published, 'Writes songs about ferries, lighthouses and people who miss the last bus. Sold out the Odeon with only a piano.', 'Écrit des chansons sur les ferries, les phares et ceux qui ratent le dernier bus. A rempli l’Odéon avec un simple piano.'],
+        ['Amara', 'Diallo', StarCategory::Film, StarStatus::Published, 'Director and actor. Her first feature was shot on a phone during a train strike; her third opened the Lakeside Festival.', 'Réalisatrice et actrice. Son premier long métrage a été tourné au téléphone pendant une grève des trains ; le troisième a ouvert le Festival du Lac.'],
+        ['Théo', 'Bellanger', StarCategory::Sport, StarStatus::Published, 'Goalkeeper known for stopping penalties with his left foot. Studies architecture between matches.', 'Gardien de but connu pour arrêter les penaltys du pied gauche. Étudie l’architecture entre deux matchs.'],
+        ['Rosa', 'Iglesias', StarCategory::Stage, StarStatus::Published, 'Flamenco dancer who also builds her own stages, because no floor ever sounded right.', 'Danseuse de flamenco qui construit aussi ses propres scènes, car aucun plancher ne sonnait juste.'],
+        ['Jonas', 'Weber', StarCategory::Television, StarStatus::Published, 'The weather presenter who became a comedian by forecasting the wrong country for a week.', 'Le présentateur météo devenu humoriste après avoir annoncé pendant une semaine le temps d’un autre pays.'],
+        ['Salomé', 'Durand', StarCategory::Music, StarStatus::Published, 'Cellist and producer. Samples the sounds of workshops, markets and lifts into slow, bright electronic music.', 'Violoncelliste et productrice. Transforme les bruits d’ateliers, de marchés et d’ascenseurs en une musique électronique lente et lumineuse.'],
+        ['Kofi', 'Mensah', StarCategory::Film, StarStatus::Published, 'Stunt performer turned leading man. Still does his own falls, and rates them out of ten.', 'Cascadeur devenu tête d’affiche. Fait toujours ses propres chutes, et les note sur dix.'],
+        ['Ines', 'Carvalho', StarCategory::Sport, StarStatus::Published, 'Open-water swimmer. Crossed the strait at night to avoid the ferries and arrived in time for breakfast.', 'Nageuse en eau libre. A traversé le détroit de nuit pour éviter les ferries, et est arrivée à l’heure du petit déjeuner.'],
+        ['Victor', 'Aubanel', StarCategory::Other, StarStatus::Published, 'Illusionist who explains every trick once the show is over. Nobody has managed to repeat one.', 'Illusionniste qui explique chaque tour une fois le spectacle terminé. Personne n’a encore réussi à en refaire un.'],
+        ['Antoine', 'Greuzard', StarCategory::Other, StarStatus::Published, 'Lead PHP developer in Lyon, and the author of this site. Audits migrations, maintains business applications and develops with Symfony and Laravel.', 'Lead Developer PHP à Lyon, à l’origine de ce site. Audits de migration, maintenance d’applications métier et développement avec Symfony et Laravel.'],
+        ['Priya', 'Raman', StarCategory::Stage, StarStatus::InReview, 'Opera singer who performs in railway stations between two seasons. Arrivals are her favourite audience.', 'Chanteuse d’opéra qui se produit dans les gares entre deux saisons. Les arrivées sont son public préféré.'],
+        ['Emil', 'Novak', StarCategory::Film, StarStatus::InReview, 'Composer of forty film scores, thirty-eight of them written on trains.', 'Compositeur de quarante musiques de film, dont trente-huit écrites dans le train.'],
+        ['Clara', 'Fontaine', StarCategory::Television, StarStatus::Draft, 'Documentary maker who spent a year following one mail van.', 'Documentariste qui a suivi pendant un an une camionnette de la poste.'],
     ];
 }
