@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class TokenTest extends TestCase
@@ -37,6 +38,7 @@ class TokenTest extends TestCase
         $this->assertDatabaseEmpty('personal_access_tokens');
     }
 
+    #[Group('regression')]
     public function test_unverified_user_cannot_receive_a_token(): void
     {
         $user = User::factory()->unverified()->create();

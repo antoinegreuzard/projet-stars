@@ -55,15 +55,42 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       - run: php artisan test --coverage --min=90
 
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: gd, mbstring, pdo_sqlite
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: End-to-end, acceptance and regression tests
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-report
+          path: playwright-report
+
   # A skipped check counts as passed, so this one also runs, and fails, when the tests did not pass.
   laravel-tests:
-    needs: [tests, docker]
+    needs: [tests, browser, docker]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - run: test "$TESTS" = success && test "$DOCKER" = success
+      - run: test "$TESTS" = success && test "$BROWSER" = success && test "$DOCKER" = success
         env:
           TESTS: ${{ needs.tests.result }}
+          BROWSER: ${{ needs.browser.result }}
           DOCKER: ${{ needs.docker.result }}
 
   lint-format:
@@ -91,16 +118,38 @@ jobs:
   docker:
     name: Demo image
     runs-on: ubuntu-latest
+    env:
+      BASE_URL: http://localhost:8080
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
       - run: docker build -t projet-stars .
       - name: The demo starts and answers
         run: |
           docker run -d --name demo -p 8080:8080 -e APP_ENV=production -e DEMO_MODE=true -e DB_CONNECTION=sqlite projet-stars
           curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://localhost:8080/api/v1/stars/nora-valmont -o star.json
           curl -fsS "$(jq -r .image star.json)" -o /dev/null
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke tests
+        run: npm run test:smoke
+      - name: Visual regression tests
+        run: npm run test:visual
+      - name: Performance tests
+        run: npm run test:performance
+      # Last: it uses up the request limits of the API.
+      - name: Load tests
+        run: npm run test:load
       - if: failure()
         run: docker logs demo
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: demo-report
+          path: playwright-report
 
   merge-dependencies:
     name: Merge dependency updates
