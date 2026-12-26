@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class StarApiTest extends TestCase
@@ -57,6 +58,7 @@ class StarApiTest extends TestCase
         $this->withToken($token(User::factory()->create()))->getJson("/api/v1/stars/{$draft->slug}")->assertNotFound();
     }
 
+    #[Group('regression')]
     public function test_a_token_gives_its_owner_access_to_a_draft_portrait(): void
     {
         Storage::fake('public');
@@ -95,6 +97,7 @@ class StarApiTest extends TestCase
         $this->assertSame(2, $attempts);
     }
 
+    #[Group('regression')]
     public function test_portraits_over_the_pixel_limit_are_rejected(): void
     {
         Sanctum::actingAs(User::factory()->create());

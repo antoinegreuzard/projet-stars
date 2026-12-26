@@ -40,5 +40,10 @@ export default defineConfig([
                 }
             ]
         }
+    },
+    {
+        files: ['tests/**/*.ts'],
+        // The test helpers mount small applications, they define no component.
+        rules: { 'vue/one-component-per-file': 'off' }
     }
 ])

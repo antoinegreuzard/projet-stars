@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class ManageStarsTest extends TestCase
@@ -95,6 +96,7 @@ class ManageStarsTest extends TestCase
         $this->assertDatabaseEmpty('stars');
     }
 
+    #[Group('regression')]
     public function test_portraits_over_the_dimension_limit_are_rejected(): void
     {
         $this->actingAs(User::factory()->create())->post('/dashboard/stars', [

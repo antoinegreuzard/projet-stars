@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class EmailVerificationTest extends TestCase
@@ -48,6 +49,7 @@ class EmailVerificationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false).'?verified=1');
     }
 
+    #[Group('regression')]
     public function test_a_visitor_logs_in_to_confirm_their_address(): void
     {
         $user = User::factory()->unverified()->create();
@@ -65,6 +67,7 @@ class EmailVerificationTest extends TestCase
         $this->assertTrue($user->refresh()->hasVerifiedEmail());
     }
 
+    #[Group('regression')]
     public function test_the_link_does_not_activate_an_account_with_the_password_of_a_stranger(): void
     {
         $squatted = User::factory()->unverified()->create();
@@ -81,6 +84,7 @@ class EmailVerificationTest extends TestCase
         $this->assertGuest();
     }
 
+    #[Group('regression')]
     public function test_the_link_only_lets_its_own_account_in(): void
     {
         $other = User::factory()->unverified()->create();
@@ -91,6 +95,7 @@ class EmailVerificationTest extends TestCase
         $this->assertGuest();
     }
 
+    #[Group('regression')]
     public function test_the_link_uses_the_configured_origin(): void
     {
         Notification::fake();

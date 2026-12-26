@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -97,6 +98,7 @@ class ProfileTest extends TestCase
         $this->assertNotNull($user->fresh());
     }
 
+    #[Group('regression')]
     public function test_a_new_address_does_not_lock_its_owner_out(): void
     {
         $user = User::factory()->create();

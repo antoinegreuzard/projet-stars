@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
@@ -34,6 +35,7 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
+    #[Group('regression')]
     public function test_reset_password_link_uses_the_configured_origin(): void
     {
         Notification::fake();
@@ -61,6 +63,7 @@ class PasswordResetTest extends TestCase
         });
     }
 
+    #[Group('regression')]
     public function test_reset_link_response_does_not_reveal_an_existing_email(): void
     {
         Notification::fake();
@@ -82,6 +85,7 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
+    #[Group('regression')]
     public function test_reset_link_requests_are_throttled_by_ip(): void
     {
         Notification::fake();
@@ -140,6 +144,7 @@ class PasswordResetTest extends TestCase
         $this->withToken($apiToken)->deleteJson('/api/v1/tokens/current')->assertUnauthorized();
     }
 
+    #[Group('regression')]
     public function test_invalid_reset_token_does_not_revoke_api_tokens(): void
     {
         $user = User::factory()->create();
@@ -155,6 +160,7 @@ class PasswordResetTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 1);
     }
 
+    #[Group('regression')]
     public function test_a_reset_confirms_the_address_of_a_new_account(): void
     {
         $user = User::factory()->unverified()->create();
