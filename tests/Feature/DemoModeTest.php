@@ -48,10 +48,11 @@ class DemoModeTest extends TestCase
 
         $published = Star::query()->published()->get();
         $this->assertGreaterThan(10, $published->count());
-        foreach ($published as $star) {
-            $this->assertNotNull($star->image, "$star->slug has no portrait.");
-            $disk->assertExists($star->image);
-        }
+        $portraits = $published->pluck('image', 'slug')->filter();
+        $this->assertTrue($portraits->has('antoine-greuzard'));
+        $this->assertGreaterThan(5, $portraits->count());
+        $this->assertLessThan($published->count(), $portraits->count(), 'Some stars keep the drawn poster.');
+        $portraits->each(fn (string $path) => $disk->assertExists($path));
         $this->post('/login', [
             'email' => config('demo.accounts.editor'),
             'password' => config('demo.password'),

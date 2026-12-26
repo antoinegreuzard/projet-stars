@@ -127,7 +127,7 @@ docker run --rm -p 8080:8080 -e DEMO_MODE=true projet-stars
 
 ## Portraits
 
-Les portraits des stars fictives sont générés par IA avec Canva et portent la mention IPTC correspondante dans leurs métadonnées. Ils ne représentent personne. La photo d'Antoine Greuzard n'est pas couverte par la licence du projet.
+Certaines stars fictives ont un portrait, les autres gardent une affiche dessinée à partir de leurs initiales. Ces portraits sont générés par IA avec Canva et portent la mention IPTC correspondante dans leurs métadonnées. Ils ne représentent aucune personne réelle. La photo d'Antoine Greuzard n'est pas couverte par la licence du projet.
 
 ## Licence
 
