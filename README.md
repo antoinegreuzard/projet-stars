@@ -1,134 +1,117 @@
-# Gestion des Stars avec Laravel Breeze
+# Projet Stars
 
-Ce projet Laravel est une application de gestion des stars (célébrités) qui permet de créer, lire, mettre à jour, et
-supprimer (CRUD) des informations sur les stars. Il utilise Laravel Breeze pour l'authentification et inclut des
-fonctionnalités avancées telles que la validation des données, les seeders et factories pour les données de test, ainsi
-que les tests unitaires.
+[![CI](https://github.com/antoinegreuzard/projet-stars/actions/workflows/ci.yml/badge.svg)](https://github.com/antoinegreuzard/projet-stars/actions/workflows/ci.yml)
+
+Un annuaire de stars avec sa rédaction : un site public pour chercher un profil, un espace où les contributeurs écrivent et où les éditeurs publient, et une API REST documentée.
+
+Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présentées sont fictives.
+
+![Le catalogue public, avec la recherche et les filtres par catégorie](docs/catalogue.png)
 
 ## Fonctionnalités
 
-- Authentification avec Laravel Breeze.
-- CRUD pour les stars incluant nom, image, et description.
-- Validation des données avec Form Requests.
-- Génération de données de test avec seeders et factories.
-- Tests unitaires pour garantir le bon fonctionnement de l'application.
+- **Catalogue public** : recherche par nom, filtre par catégorie, tri et pagination, avec une adresse partageable pour chaque recherche.
+- **Circuit de relecture** : un profil passe de brouillon à relecture, puis à publié. Un contributeur ne modifie que ses propres brouillons, un éditeur peut tout relire et publier.
+- **Historique** : chaque profil garde la trace de qui l'a créé, modifié ou publié, et quand.
+- **Notification** : l'auteur reçoit un e-mail, envoyé par la file d'attente, quand un éditeur publie son profil.
+- **API REST versionnée** : les mêmes règles que le site, des jetons Sanctum et une documentation OpenAPI sur `/api/documentation`.
+- **Mode démo** : deux comptes en un clic, sans inscription ni envoi d'image.
 
-## Prérequis
+![La relecture d'un profil par un éditeur, avec son historique](docs/relecture.png)
 
-- PHP >= 8.2
-- Composer
-- Node.js et npm
-- Une base de données prise en charge par Laravel (MySQL, PostgreSQL, SQLite, SQL Server)
+## Architecture
+
+Le site et l'API partagent le même code métier. Les contrôleurs lisent la requête, appellent une action et choisissent la réponse.
+
+```text
+Site Inertia ─┐
+              ├─ Form Request ─ Policy ─ Action ─ Modèle Eloquent
+API v1 ───────┘
+```
+
+| Dossier | Rôle |
+| --- | --- |
+| `app/Actions/Stars` | Un cas d'usage par classe : créer, modifier, changer le statut, supprimer |
+| `app/Data` | Objets typés et immuables transmis aux actions |
+| `app/Enums` | Rôles, catégories et statuts. `StarStatus` définit les passages autorisés d'un statut à l'autre |
+| `app/Policies` | Qui peut voir, modifier ou publier un profil |
+| `app/Builders` | Les requêtes du catalogue, réutilisées par le site et l'API |
+| `resources/js` | Pages et composants Vue typés |
+
+Quelques choix :
+
+- **Les règles sont à un seul endroit.** Un changement de statut interdit est refusé par l'énumération, que la demande vienne du site ou de l'API (réponse 409).
+- **L'historique est écrit dans la même transaction que la modification.** L'un ne peut pas exister sans l'autre.
+- **Pas de couche « repository ».** Eloquent et un query builder dédié suffisent à cette taille de projet.
 
 ## Installation
 
-1. Clonez le dépôt du projet :
+Il faut PHP 8.3 ou plus récent, Composer et Node.js 22 ou plus récent. La base par défaut est SQLite.
 
 ```bash
-git clone git@github.com:antoinegreuzard/projet-stars.git projet-stars
+git clone https://github.com/antoinegreuzard/projet-stars.git
 cd projet-stars
-```
-
-2. Installez les dépendances PHP avec Composer :
-
-```bash
 composer install
-```
-
-3. Installez les dépendances front-end avec npm :
-
-```bash
 npm install
-npm run dev
-```
-
-4. Copiez le fichier `.env.example` en `.env` et configurez votre environnement et votre base de données :
-
-```bash
 cp .env.example .env
-```
-
-5. Générez une clé d'application :
-
-```bash
 php artisan key:generate
-```
-
-6. Migrez la base de données et insérez les données de test :
-
-```bash
-php artisan migrate
-php artisan db:seed
-```
-
-7. Lancez le serveur de développement :
-
-```bash
+touch database/database.sqlite
+php artisan migrate --seed
+php artisan storage:link
+npm run build
 php artisan serve
 ```
 
-Votre application devrait maintenant être accessible à l'adresse [http://localhost:8000](http://localhost:8000).
+Le site répond sur <http://localhost:8000>. Deux comptes sont créés, avec le mot de passe `demo-password` :
 
-## Tests
+| Compte | Rôle |
+| --- | --- |
+| `editor@example.com` | Éditeur |
+| `contributor@example.com` | Contributeur |
 
-Exécutez les tests unitaires avec PHPUnit :
+Pour changer le rôle d'un compte : `php artisan user:role adresse@example.com editor`.
+Pour envoyer les e-mails en attente : `php artisan queue:work`.
+
+## API
 
 ```bash
-php artisan test
+# Chercher dans le catalogue
+curl "http://localhost:8000/api/v1/stars?category=music" -H "Accept: application/json"
+
+# Obtenir un jeton
+curl -X POST http://localhost:8000/api/v1/tokens -H "Accept: application/json" \
+     -d "email=editor@example.com" -d "password=demo-password" -d "device_name=terminal"
+
+# Publier un profil
+curl -X PATCH http://localhost:8000/api/v1/stars/priya-raman/status -H "Accept: application/json" \
+     -H "Authorization: Bearer JETON" -d "status=published"
 ```
 
-## Routes Utiles
+## Qualité
 
-- **Authentification :**
-    - Login : `POST /login`
-    - Register : `POST /register`
-    - Logout : `POST /logout`
+| Contrôle | Commande |
+| --- | --- |
+| Tests | `php artisan test` |
+| Analyse statique (Larastan, niveau 9) | `vendor/bin/phpstan analyse` |
+| Style PHP | `vendor/bin/pint --test` |
+| Style et règles Vue | `npm run lint` et `npm run format:check` |
+| Types TypeScript et build | `npm run build` |
 
-- **CRUD Stars :**
-    - Lister toutes les stars : `GET /api/stars`
-    - Afficher une star : `GET /api/stars/{id}`
-    - Créer une nouvelle star : `POST /api/stars`
-    - Mettre à jour une star : `PUT /api/stars/{id}`
-    - Supprimer une star : `DELETE /api/stars/{id}`
+L'intégration continue lance tous ces contrôles sur PHP 8.3 et 8.4, exige 90 % de couverture, vérifie les failles connues des dépendances et démarre l'image Docker de la démo.
 
-## Utilisation de l'API
+## Démo gratuite sur Render
 
-### Lister toutes les stars
+`render.yaml` décrit un service web gratuit, construit avec le `Dockerfile`. Dans Render, choisissez **New > Blueprint**, puis ce dépôt.
 
-```bash
-curl -X GET http://localhost:8000/api/stars -H "Accept: application/json"
-```
+La démo n'a pas de base externe : à chaque démarrage, elle recrée sa base SQLite et ses profils. L'offre gratuite met le service en veille après 15 minutes sans visite, et la première visite suivante attend environ une minute.
 
-### Afficher une star
+Pour l'essayer en local :
 
 ```bash
-curl -X GET http://localhost:8000/api/stars/{id} -H "Accept: application/json"
-```
-
-### Créer une nouvelle star
-
-```bash
-curl -X POST http://localhost:8000/api/stars \
-     -H "Content-Type: application/json" \
-     -H "Accept: application/json" \
-     -d '{"name":"Nom de la Star", "image":"URL de l'image", "description":"Description de la star"}'
-```
-
-### Mettre à jour une star
-
-```bash
-curl -X PUT http://localhost:8000/api/stars/{id} \
-     -H "Content-Type: application/json" \
-     -H "Accept: application/json" \
-     -d '{"name":"Nouveau Nom", "image":"Nouvelle URL de l'image", "description":"Nouvelle description"}'
-```
-
-### Supprimer une star
-
-```bash
-curl -X DELETE http://localhost:8000/api/stars/{id} -H "Accept: application/json"
+docker build -t projet-stars .
+docker run --rm -p 8080:8080 -e DEMO_MODE=true projet-stars
 ```
 
 ## Licence
 
-Ce projet est sous licence MIT. Voir le fichier LICENSE pour plus de détails.
+[MIT](LICENSE)

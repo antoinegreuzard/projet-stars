@@ -1,0 +1,155 @@
+<script setup lang="ts">
+import AppButton from '@/Components/AppButton.vue'
+import PageLinks from '@/Components/PageLinks.vue'
+import StarPoster from '@/Components/StarPoster.vue'
+import StatusBadge from '@/Components/StatusBadge.vue'
+import { categoryLabels, statusLabels } from '@/labels'
+import AppLayout from '@/Layouts/AppLayout.vue'
+import type { Paginated, Star, Status } from '@/types'
+import { Head, Link, router, usePage } from '@inertiajs/vue3'
+import { computed, ref } from 'vue'
+
+const props = defineProps<{
+    stars: Paginated<Star>
+    filters: { search: string; status: Status | null }
+    counts: { status: Status; total: number }[]
+}>()
+
+const search = ref(props.filters.search)
+const isEditor = computed(() => usePage().props.auth.user?.role === 'editor')
+const tabs = computed(() => [
+    {
+        status: null,
+        label: 'All',
+        total: props.counts.reduce((sum, { total }) => sum + total, 0)
+    },
+    ...props.counts.map(({ status, total }) => ({
+        status,
+        label: statusLabels[status],
+        total
+    }))
+])
+
+const tabUrl = (status: Status | null) =>
+    route('dashboard', {
+        _query: {
+            ...(status && { status }),
+            ...(props.filters.search && { search: props.filters.search })
+        }
+    })
+
+const submitSearch = () =>
+    router.get(
+        route('dashboard'),
+        {
+            search: search.value || undefined,
+            status: props.filters.status ?? undefined
+        },
+        { preserveState: true, replace: true }
+    )
+
+const date = new Intl.DateTimeFormat('en-GB', {
+    dateStyle: 'medium',
+    timeZone: 'UTC'
+})
+</script>
+
+<template>
+    <AppLayout>
+        <Head title="Dashboard" />
+
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="text-4xl">
+                    {{ isEditor ? 'All profiles' : 'Your profiles' }}
+                </h1>
+                <p class="mt-3 max-w-prose text-velvet-soft">
+                    {{
+                        isEditor
+                            ? 'Check the profiles sent for review, then publish them or return them to draft.'
+                            : 'Write a draft, then send it for review. An editor publishes it.'
+                    }}
+                </p>
+            </div>
+            <AppButton :href="route('dashboard.stars.create')"
+                >Add a star</AppButton
+            >
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+            <nav aria-label="Status" class="flex flex-wrap gap-2">
+                <Link
+                    v-for="tab in tabs"
+                    :key="tab.label"
+                    :href="tabUrl(tab.status)"
+                    :aria-current="
+                        tab.status === filters.status ? 'page' : undefined
+                    "
+                    class="rounded-md px-3 py-2 font-medium hover:bg-wing aria-[current=page]:bg-velvet aria-[current=page]:text-white"
+                    >{{ tab.label }}
+                    <span class="tabular-nums opacity-75">{{
+                        tab.total
+                    }}</span></Link
+                >
+            </nav>
+            <form
+                role="search"
+                class="flex gap-2"
+                @submit.prevent="submitSearch"
+            >
+                <input
+                    v-model="search"
+                    type="search"
+                    maxlength="100"
+                    aria-label="Search by name"
+                    placeholder="Search by name"
+                    class="control"
+                />
+                <AppButton type="submit" variant="secondary">Search</AppButton>
+            </form>
+        </div>
+
+        <ul
+            v-if="stars.data.length"
+            class="mt-6 divide-y divide-line border-y border-line"
+        >
+            <li v-for="star in stars.data" :key="star.id">
+                <Link
+                    :href="route('dashboard.stars.edit', star.slug)"
+                    class="grid grid-cols-[3rem_1fr_auto] items-center gap-4 py-3 hover:bg-wing sm:grid-cols-[3rem_1fr_8rem_9rem_7rem] sm:px-3"
+                >
+                    <StarPoster :star="star" />
+                    <span class="text-lg font-semibold"
+                        >{{ star.first_name }} {{ star.name }}</span
+                    >
+                    <span class="hidden sm:block">{{
+                        categoryLabels[star.category]
+                    }}</span>
+                    <span class="hidden text-velvet-soft sm:block">{{
+                        date.format(new Date(star.updated_at))
+                    }}</span>
+                    <span class="text-right"
+                        ><StatusBadge :status="star.status"
+                    /></span>
+                </Link>
+            </li>
+        </ul>
+        <div v-else class="mt-6 rounded-lg bg-wing p-8">
+            <p class="text-lg font-medium">No profile here.</p>
+            <Link
+                v-if="filters.search || filters.status"
+                :href="route('dashboard')"
+                class="text-link mt-2 inline-block"
+                >Show all profiles</Link
+            >
+            <Link
+                v-else
+                :href="route('dashboard.stars.create')"
+                class="text-link mt-2 inline-block"
+                >Add your first star</Link
+            >
+        </div>
+
+        <PageLinks :page="stars" class="mt-8" />
+    </AppLayout>
+</template>

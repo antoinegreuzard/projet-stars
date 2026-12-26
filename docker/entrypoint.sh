@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+
+# Render gives the public address of the service at run time.
+export APP_URL="${APP_URL:-${RENDER_EXTERNAL_URL:-http://localhost:8080}}"
+
+if [ "$DEMO_MODE" = "true" ]; then
+    # The demo keeps nothing: each start gets a new key and the original content.
+    export APP_KEY="${APP_KEY:-$(php artisan key:generate --show)}"
+    touch database/database.sqlite
+    php artisan migrate:fresh --seed --force
+else
+    php artisan migrate --force
+fi
+
+php artisan optimize
+
+exec "$@"

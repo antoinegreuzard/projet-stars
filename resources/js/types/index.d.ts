@@ -1,26 +1,66 @@
 import { type Config } from 'ziggy-js'
 
+export type Category =
+    'film' | 'music' | 'sport' | 'stage' | 'television' | 'other'
+
+export type Status = 'draft' | 'in_review' | 'published'
+
 export interface User {
     id: number
     name: string
     email: string
-    email_verified_at: string
+    email_verified_at: string | null
+    role: 'contributor' | 'editor'
 }
 
 export interface Star {
-    id?: number
-    name: string
+    id: number
+    slug: string
     first_name: string
-    image: string
-    description: string
-    newImage?: File
+    name: string
+    category: Category
+    status: Status
+    description: string | null
+    image: string | null
+    published_at: string | null
+    updated_at: string
+}
+
+export interface Activity {
+    id: number
+    type: 'created' | 'updated' | 'status_changed'
+    details: { fields?: string; from?: Status; to?: Status }
+    user: string | null
+    created_at: string
+}
+
+export interface CategoryOption {
+    value: Category
+    label: string
+}
+
+export interface Paginated<T> {
+    data: T[]
+    links: { prev: string | null; next: string | null }
+    meta: {
+        current_page: number
+        last_page: number
+        total: number
+    }
+}
+
+export interface Demo {
+    password: string
+    accounts: { editor: string; contributor: string }
 }
 
 export type PageProps<
     T extends Record<string, unknown> = Record<string, unknown>
 > = T & {
     auth: {
-        user: User
+        user: User | null
     }
+    demo: Demo | null
+    success: string | null
     ziggy: Config & { location: string }
 }

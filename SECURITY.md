@@ -1,21 +1,5 @@
-# Security Policy
+# Sécurité
 
-## Supported Versions
+Seule la branche `main` reçoit des correctifs.
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
-
-## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Pour signaler une faille, utilisez le [signalement privé de GitHub](https://github.com/antoinegreuzard/projet-stars/security/advisories/new) plutôt qu'une issue publique. Décrivez le problème, les étapes pour le reproduire et son effet possible.

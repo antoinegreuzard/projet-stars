@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Actions\Stars\CreateStar;
+use App\Actions\Stars\DeleteStar;
+use App\Actions\Stars\UpdateStar;
+use App\Enums\StarCategory;
+use App\Enums\StarStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Stars\ListStarsRequest;
+use App\Http\Requests\Stars\SaveStarRequest;
+use App\Http\Resources\StarActivityResource;
+use App\Http\Resources\StarResource;
+use App\Models\Star;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class StarController extends Controller
+{
+    public function index(ListStarsRequest $request, #[CurrentUser] User $user): Response
+    {
+        $filters = $request->toFilters();
+        $counts = Star::query()
+            ->manageableBy($user)
+            ->toBase()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return Inertia::render('Dashboard/Index', [
+            'stars' => StarResource::collection(
+                Star::query()->manageableBy($user)->filter($filters)->paginate($filters->perPage)->withQueryString()
+            ),
+            'filters' => [
+                'search' => $filters->search ?? '',
+                'status' => $filters->status,
+            ],
+            'counts' => array_map(
+                fn (StarStatus $status): array => ['status' => $status, 'total' => $counts->get($status->value, 0)],
+                StarStatus::cases(),
+            ),
+        ]);
+    }
+
+    public function create(): Response
+    {
+        Gate::authorize('create', Star::class);
+
+        return Inertia::render('Dashboard/Edit', [
+            'star' => null,
+            'categories' => StarCategory::options(),
+            'activities' => [],
+            'can' => ['update' => true, 'delete' => false, 'transitions' => []],
+        ]);
+    }
+
+    public function store(SaveStarRequest $request, #[CurrentUser] User $user, CreateStar $create): RedirectResponse
+    {
+        Gate::authorize('create', Star::class);
+
+        $star = $create($user, $request->toData());
+
+        return to_route('dashboard.stars.edit', $star)->with('success', 'Draft saved.');
+    }
+
+    public function edit(Star $star, #[CurrentUser] User $user): Response
+    {
+        Gate::authorize('manage', $star);
+
+        return Inertia::render('Dashboard/Edit', [
+            'star' => new StarResource($star),
+            'categories' => StarCategory::options(),
+            'activities' => StarActivityResource::collection(
+                $star->activities()->with('user')->latest('id')->limit(20)->get()
+            ),
+            'can' => [
+                'update' => $user->can('update', $star),
+                'delete' => $user->can('delete', $star),
+                'transitions' => array_values(array_filter(
+                    StarStatus::cases(),
+                    fn (StarStatus $target): bool => $star->status->canBecome($target)
+                        && $user->can('changeStatus', [$star, $target]),
+                )),
+            ],
+        ]);
+    }
+
+    public function update(
+        SaveStarRequest $request,
+        Star $star,
+        #[CurrentUser] User $user,
+        UpdateStar $update,
+    ): RedirectResponse {
+        Gate::authorize('update', $star);
+
+        $update($user, $star, $request->toData());
+
+        return to_route('dashboard.stars.edit', $star)->with('success', 'Changes saved.');
+    }
+
+    public function destroy(Star $star, DeleteStar $delete): RedirectResponse
+    {
+        Gate::authorize('delete', $star);
+
+        $delete($star);
+
+        return to_route('dashboard')->with('success', "{$star->full_name} deleted.");
+    }
+}

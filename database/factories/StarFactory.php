@@ -2,30 +2,45 @@
 
 namespace Database\Factories;
 
+use App\Enums\StarCategory;
+use App\Enums\StarStatus;
 use App\Models\Star;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
+/**
+ * @extends Factory<Star>
+ */
 class StarFactory extends Factory
 {
     /**
-     * The name of the factory's corresponding model.
-     *
-     * @var string
-     */
-    protected $model = Star::class;
-
-    /**
-     * Define the model's default state.
-     *
-     * @return array
+     * @return array<string, mixed>
      */
     public function definition(): array
     {
+        $firstName = fake()->firstName();
+        $name = fake()->lastName();
+
         return [
-            'name' => $this->faker->name,
-            'first_name' => $this->faker->firstName,
-            'image' => $this->faker->imageUrl(640, 480, 'people'),
-            'description' => $this->faker->paragraph,
+            'user_id' => User::factory(),
+            'first_name' => $firstName,
+            'name' => $name,
+            'slug' => Str::slug("{$firstName} {$name}").'-'.Str::lower(Str::random(6)),
+            'category' => fake()->randomElement(StarCategory::cases()),
+            'description' => fake()->paragraph(),
+            'image' => null,
+            'status' => StarStatus::Draft,
         ];
+    }
+
+    public function inReview(): static
+    {
+        return $this->state(['status' => StarStatus::InReview]);
+    }
+
+    public function published(): static
+    {
+        return $this->state(['status' => StarStatus::Published, 'published_at' => now()]);
     }
 }

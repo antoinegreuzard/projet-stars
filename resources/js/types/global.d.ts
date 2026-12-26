@@ -1,14 +1,9 @@
-import { PageProps as InertiaPageProps } from '@inertiajs/core'
-import { type AxiosInstance } from 'axios'
+import { type PageProps as InertiaPageProps } from '@inertiajs/core'
 import { route as ziggyRoute } from 'ziggy-js'
 
-import { PageProps as AppPageProps } from '.'
+import { type PageProps as AppPageProps } from '.'
 
 declare global {
-    interface Window {
-        axios: AxiosInstance
-    }
-
     let route: typeof ziggyRoute
 }
 

@@ -1,0 +1,87 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\StarCategory;
+use App\Models\Star;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
+use Tests\TestCase;
+
+class CatalogueTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_it_only_lists_published_stars(): void
+    {
+        $published = Star::factory()->published()->create();
+        Star::factory()->create();
+        Star::factory()->inReview()->create();
+
+        $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Stars/Index')
+            ->has('stars.data', 1)
+            ->where('stars.data.0.id', $published->id));
+    }
+
+    public function test_the_status_filter_does_not_reveal_drafts(): void
+    {
+        Star::factory()->create();
+
+        $this->get('/?status=draft')->assertInertia(fn (Assert $page) => $page->has('stars.data', 0));
+    }
+
+    public function test_search_matches_every_word_in_any_order(): void
+    {
+        Star::factory()->published()->create(['first_name' => 'Nora', 'name' => 'Valmont']);
+        Star::factory()->published()->create(['first_name' => 'Nora', 'name' => 'Weber']);
+
+        $this->get('/?search=valm+nora')->assertInertia(fn (Assert $page) => $page
+            ->has('stars.data', 1)
+            ->where('stars.data.0.name', 'Valmont'));
+    }
+
+    public function test_it_filters_by_category(): void
+    {
+        Star::factory()->published()->create(['category' => StarCategory::Film]);
+        Star::factory()->published()->create(['category' => StarCategory::Sport]);
+
+        $this->get('/?category=sport')->assertInertia(fn (Assert $page) => $page
+            ->has('stars.data', 1)
+            ->where('stars.data.0.category', 'sport'));
+    }
+
+    public function test_a_published_star_has_a_public_page(): void
+    {
+        $star = Star::factory()->published()->create(['category' => StarCategory::Film]);
+        $related = Star::factory()->published()->create(['category' => StarCategory::Film]);
+        Star::factory()->create(['category' => StarCategory::Film]);
+
+        $this->get("/stars/{$star->slug}")->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Stars/Show')
+            ->where('star.slug', $star->slug)
+            ->has('related', 1)
+            ->where('related.0.id', $related->id));
+    }
+
+    public function test_a_draft_is_visible_to_its_author_and_to_editors_only(): void
+    {
+        $star = Star::factory()->create();
+        $url = "/stars/{$star->slug}";
+
+        $this->get($url)->assertForbidden()->assertInertia(fn (Assert $page) => $page
+            ->component('Error')
+            ->where('status', 403));
+        $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
+        $this->actingAs($star->author)->get($url)->assertOk();
+        $this->actingAs(User::factory()->editor()->create())->get($url)->assertOk();
+    }
+
+    public function test_an_unknown_star_shows_the_not_found_page(): void
+    {
+        $this->get('/stars/nobody')->assertNotFound()->assertInertia(fn (Assert $page) => $page
+            ->component('Error')
+            ->where('status', 404));
+    }
+}

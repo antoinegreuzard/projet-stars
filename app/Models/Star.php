@@ -2,32 +2,81 @@
 
 namespace App\Models;
 
+use App\Builders\StarBuilder;
+use App\Enums\StarCategory;
+use App\Enums\StarStatus;
+use Database\Factories\StarFactory;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use OpenApi\Attributes as OA;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
-#[OA\Schema(
-    schema: 'Star',
-    required: ['name', 'first_name'],
-    properties: [
-        new OA\Property(property: 'id', type: 'integer', format: 'int64'),
-        new OA\Property(property: 'name', type: 'string'),
-        new OA\Property(property: 'first_name', type: 'string'),
-        new OA\Property(property: 'image', type: 'string', format: 'uri', nullable: true),
-        new OA\Property(property: 'description', type: 'string', nullable: true),
-        new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
-        new OA\Property(property: 'updated_at', type: 'string', format: 'date-time'),
-    ],
-    type: 'object'
-)]
+/**
+ * @property int $id
+ * @property int|null $user_id
+ * @property string $slug
+ * @property string $name
+ * @property string $first_name
+ * @property string|null $image
+ * @property string|null $description
+ * @property StarCategory $category
+ * @property StarStatus $status
+ * @property Carbon|null $published_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read string $full_name
+ * @property-read User|null $author
+ */
+#[UseEloquentBuilder(StarBuilder::class)]
 class Star extends Model
 {
+    /** @use HasFactory<StarFactory> */
     use HasFactory;
 
     protected $fillable = [
         'name',
         'first_name',
-        'image',
+        'category',
         'description',
+        'image',
     ];
+
+    protected $attributes = [
+        'status' => StarStatus::Draft->value,
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'category' => StarCategory::class,
+            'status' => StarStatus::class,
+            'published_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * @return HasMany<StarActivity, $this>
+     */
+    public function activities(): HasMany
+    {
+        return $this->hasMany(StarActivity::class);
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        return "{$this->first_name} {$this->name}";
+    }
 }
