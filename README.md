@@ -6,7 +6,7 @@ Un annuaire de stars avec sa rédaction : un site public pour chercher un profil
 
 Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présentées sont fictives, sauf l'auteur du projet.
 
-**[Essayer la démo](https://projet-stars.onrender.com)**, avec un compte contributeur ou éditeur en un clic. Le premier chargement peut prendre une minute.
+**[Essayer la démo](https://stars.antoinegreuzard.fr)**, avec un compte contributeur ou éditeur en un clic. Le premier chargement peut prendre une minute.
 
 ![Le catalogue public, avec la recherche et les filtres par catégorie](docs/catalogue.png)
 
@@ -111,7 +111,7 @@ L'intégration continue lance tous ces contrôles sur PHP 8.3, 8.4 et 8.5, exige
 
 ## Démo gratuite sur Render
 
-La démo en ligne est sur <https://projet-stars.onrender.com>.
+La démo en ligne est sur <https://stars.antoinegreuzard.fr>.
 
 `render.yaml` décrit ce service web gratuit, construit avec le `Dockerfile`. Pour déployer votre copie, choisissez dans Render **New > Blueprint**, puis ce dépôt.
 
