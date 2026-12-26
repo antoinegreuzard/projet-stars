@@ -31,12 +31,14 @@ class DatabaseSeeder extends Seeder
         foreach (self::STARS as [$firstName, $name, $category, $status, $description]) {
             $star = $create($contributor, new StarData($firstName, $name, $category, $description, $this->portrait("$firstName $name")));
 
-            if ($status !== StarStatus::Draft) {
-                $changeStatus($contributor, $star, StarStatus::InReview);
-            }
+            $changeStatus($contributor, $star, StarStatus::InReview);
 
             if ($status === StarStatus::Published) {
                 $changeStatus($editor, $star, StarStatus::Published);
+            }
+
+            if ($status === StarStatus::Draft) {
+                $changeStatus($editor, $star, StarStatus::Draft, self::COMMENT);
             }
         }
     }
@@ -67,6 +69,8 @@ class DatabaseSeeder extends Seeder
 
         return $user;
     }
+
+    private const string COMMENT = 'Lovely idea. Could you add the name of the documentary and the year it came out?';
 
     /**
      * @var list<array{string, string, StarCategory, StarStatus, string}>

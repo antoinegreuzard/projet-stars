@@ -284,6 +284,12 @@
                                             "in_review",
                                             "published"
                                         ]
+                                    },
+                                    "comment": {
+                                        "type": "string",
+                                        "description": "Why the profile returns to draft. Refused with another status.",
+                                        "nullable": true,
+                                        "maxLength": 2000
                                     }
                                 }
                             }
@@ -306,6 +312,9 @@
                     },
                     "409": {
                         "description": "The workflow does not allow this change"
+                    },
+                    "422": {
+                        "description": "Invalid status or comment"
                     }
                 },
                 "security": [

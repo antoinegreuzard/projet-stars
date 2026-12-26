@@ -29,7 +29,12 @@ export interface Star {
 export interface Activity {
     id: number
     type: 'created' | 'updated' | 'status_changed'
-    details: { fields?: string; from?: Status; to?: Status }
+    details: {
+        fields?: string
+        from?: Status
+        to?: Status
+        comment?: string
+    }
     user: string | null
     created_at: string
 }
