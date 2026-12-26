@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { formatDate, t } from '@/i18n'
 import AppButton from '@/Components/AppButton.vue'
 import PageLinks from '@/Components/PageLinks.vue'
 import StarPoster from '@/Components/StarPoster.vue'
 import StatusBadge from '@/Components/StatusBadge.vue'
-import { categoryLabels, statusLabels } from '@/labels'
+import { categoryLabel, statusLabel } from '@/labels'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import type { Paginated, Star, Status } from '@/types'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
@@ -20,12 +21,12 @@ const isEditor = computed(() => usePage().props.auth.user?.role === 'editor')
 const tabs = computed(() => [
     {
         status: null,
-        label: 'All',
+        label: t('All'),
         total: props.counts.reduce((sum, { total }) => sum + total, 0)
     },
     ...props.counts.map(({ status, total }) => ({
         status,
-        label: statusLabels[status],
+        label: statusLabel(status),
         total
     }))
 ])
@@ -47,40 +48,39 @@ const submitSearch = () =>
         },
         { preserveState: true, replace: true }
     )
-
-const date = new Intl.DateTimeFormat('en-GB', {
-    dateStyle: 'medium',
-    timeZone: 'UTC'
-})
 </script>
 
 <template>
     <AppLayout>
-        <Head title="Dashboard" />
+        <Head :title="t('Dashboard')" />
 
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <h1 class="text-4xl">
-                    {{ isEditor ? 'All profiles' : 'Your profiles' }}
+                    {{ isEditor ? t('All profiles') : t('Your profiles') }}
                 </h1>
                 <p class="mt-3 max-w-prose text-velvet-soft">
                     {{
                         isEditor
-                            ? 'Check the profiles sent for review, then publish them or return them to draft.'
-                            : 'Write a draft, then send it for review. An editor publishes it.'
+                            ? t(
+                                  'Check the profiles sent for review, then publish them or return them to draft.'
+                              )
+                            : t(
+                                  'Write a draft, then send it for review. An editor publishes it.'
+                              )
                     }}
                 </p>
             </div>
-            <AppButton :href="route('dashboard.stars.create')"
-                >Add a star</AppButton
-            >
+            <AppButton :href="route('dashboard.stars.create')">{{
+                t('Add a star')
+            }}</AppButton>
         </div>
 
         <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
-            <nav aria-label="Status" class="flex flex-wrap gap-2">
+            <nav :aria-label="t('Status')" class="flex flex-wrap gap-2">
                 <Link
                     v-for="tab in tabs"
-                    :key="tab.label"
+                    :key="tab.status ?? 'all'"
                     :href="tabUrl(tab.status)"
                     :aria-current="
                         tab.status === filters.status ? 'page' : undefined
@@ -101,11 +101,13 @@ const date = new Intl.DateTimeFormat('en-GB', {
                     v-model="search"
                     type="search"
                     maxlength="100"
-                    aria-label="Search by name"
-                    placeholder="Search by name"
+                    :aria-label="t('Search by name')"
+                    :placeholder="t('Search by name')"
                     class="control"
                 />
-                <AppButton type="submit" variant="secondary">Search</AppButton>
+                <AppButton type="submit" variant="secondary">{{
+                    t('Search')
+                }}</AppButton>
             </form>
         </div>
 
@@ -123,10 +125,10 @@ const date = new Intl.DateTimeFormat('en-GB', {
                         >{{ star.first_name }} {{ star.name }}</span
                     >
                     <span class="hidden sm:block">{{
-                        categoryLabels[star.category]
+                        categoryLabel(star.category)
                     }}</span>
                     <span class="hidden text-velvet-soft sm:block">{{
-                        date.format(new Date(star.updated_at))
+                        formatDate(star.updated_at)
                     }}</span>
                     <span class="text-right"
                         ><StatusBadge :status="star.status"
@@ -135,18 +137,18 @@ const date = new Intl.DateTimeFormat('en-GB', {
             </li>
         </ul>
         <div v-else class="mt-6 rounded-lg bg-wing p-8">
-            <p class="text-lg font-medium">No profile here.</p>
+            <p class="text-lg font-medium">{{ t('No profile here.') }}</p>
             <Link
                 v-if="filters.search || filters.status"
                 :href="route('dashboard')"
                 class="text-link mt-2 inline-block"
-                >Show all profiles</Link
+                >{{ t('Show all profiles') }}</Link
             >
             <Link
                 v-else
                 :href="route('dashboard.stars.create')"
                 class="text-link mt-2 inline-block"
-                >Add your first star</Link
+                >{{ t('Add your first star') }}</Link
             >
         </div>
 

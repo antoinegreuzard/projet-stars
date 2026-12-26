@@ -24,7 +24,7 @@ Build the assets once before running the tests: the pages need the Vite manifest
 - `app/Enums`: `StarStatus::canBecome()` is the only definition of the publishing workflow.
 - `app/Policies`: who may do what. Actions that change an existing star lock its row, then check the policy on it.
 - `app/Builders`: catalogue queries.
-- `resources/js`: typed Vue pages and components. Labels live in `labels.ts`, colours in `resources/css/app.css`.
+- `resources/js`: typed Vue pages and components. Labels live in `labels.ts`, translations in `i18n.ts`, colours in `resources/css/app.css`.
 
 ## Rules
 
@@ -38,7 +38,8 @@ Build the assets once before running the tests: the pages need the Vite manifest
 
 ## Conventions
 
-- The interface, code and comments are in English. The README and pull requests are in French.
+- Code and comments are in English. The README and pull requests are in French.
+- The interface is in English and French. Write the English text in `t()` or `__()`, and its translation in `lang/fr.json`: the build fails on a missing one in Vue. The API answers in English only.
 - Fix the cause of a PHPStan or ESLint error: no ignore comment, no baseline.
 - A change in behaviour comes with a test. Do not skip or weaken a test to make it pass.
 - A migration that has reached `main` is never edited: add a new one.

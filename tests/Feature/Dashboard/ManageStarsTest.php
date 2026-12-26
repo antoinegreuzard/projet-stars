@@ -143,6 +143,22 @@ class ManageStarsTest extends TestCase
             ->where('can.transitions', ['in_review']));
     }
 
+    public function test_a_biography_can_be_written_in_two_languages(): void
+    {
+        $star = Star::factory()->create([...self::VALID, 'description' => 'Plays detectives.']);
+
+        $this->actingAs($star->author)->put("/dashboard/stars/{$star->slug}", [
+            ...self::VALID,
+            'description' => 'Plays detectives.',
+            'description_fr' => 'Interprète des détectives.',
+        ])->assertRedirect();
+
+        $this->assertSame(['fields' => 'description_fr'], $star->activities()->sole()->details);
+        $this->get("/stars/{$star->slug}")->assertInertia(fn (Assert $page) => $page
+            ->where('star.description', 'Plays detectives.')
+            ->where('star.description_fr', 'Interprète des détectives.'));
+    }
+
     public function test_a_contributor_only_edits_their_own_drafts(): void
     {
         $user = User::factory()->create();

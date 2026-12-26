@@ -2,6 +2,9 @@
 
 namespace Tests\Feature\Api;
 
+use App\Actions\Stars\UpdateStar;
+use App\Data\StarData;
+use App\Enums\StarCategory;
 use App\Models\Star;
 use App\Models\User;
 use App\Rules\SafeImageDimensions;
@@ -150,6 +153,30 @@ class StarApiTest extends TestCase
         $this->patchJson($url, ['status' => 'draft', 'comment' => 'Add a date.'])->assertOk()->assertJsonMissingPath('comment');
 
         $this->assertSame('Add a date.', $star->activities()->sole()->details['comment']);
+    }
+
+    public function test_an_update_keeps_the_french_biography_unless_it_is_sent(): void
+    {
+        $star = Star::factory()->create(['description_fr' => 'Interprète des détectives.']);
+        Sanctum::actingAs(User::factory()->editor()->create());
+
+        $this->putJson("/api/v1/stars/{$star->slug}", self::VALID)
+            ->assertOk()
+            ->assertJsonPath('description', null)
+            ->assertJsonPath('description_fr', 'Interprète des détectives.');
+        $this->putJson("/api/v1/stars/{$star->slug}", [...self::VALID, 'description_fr' => null])
+            ->assertOk()
+            ->assertJsonPath('description_fr', null);
+    }
+
+    public function test_an_update_keeps_a_french_biography_saved_in_the_meantime(): void
+    {
+        $star = Star::factory()->create();
+        Star::query()->whereKey($star->id)->update(['description_fr' => 'Interprète des détectives.']);
+
+        app(UpdateStar::class)($star->author, $star, new StarData('Nora', 'Valmont', StarCategory::Film, keepDescriptionFr: true));
+
+        $this->assertSame('Interprète des détectives.', $star->refresh()->description_fr);
     }
 
     public function test_a_contributor_cannot_touch_the_stars_of_others(): void

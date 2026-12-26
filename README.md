@@ -16,6 +16,7 @@ Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présenté
 - **Circuit de relecture** : un profil passe de brouillon à relecture, puis à publié. Un contributeur ne modifie que ses propres brouillons, un éditeur peut tout relire et publier.
 - **Historique** : chaque profil garde la trace de qui l'a créé, modifié ou publié, et quand.
 - **Notification** : l'auteur reçoit un e-mail, envoyé par la file d'attente, quand un éditeur publie son profil.
+- **Français et anglais** : le site suit la langue du navigateur, et un bouton permet d'en changer. Chaque profil accepte une biographie par langue, et les e-mails suivent le choix du lecteur.
 - **API REST versionnée** : les mêmes règles que le site, des jetons Sanctum et une documentation OpenAPI sur `/api/documentation`.
 - **Mode démo** : deux comptes en un clic, sans inscription ni envoi d'image.
 
@@ -39,6 +40,7 @@ API v1 ───────┘
 | `app/Policies` | Qui peut voir, modifier ou publier un profil |
 | `app/Builders` | Les requêtes du catalogue, réutilisées par le site et l'API |
 | `resources/js` | Pages et composants Vue typés |
+| `lang` | Les textes français, partagés par Laravel et Vue |
 
 Quelques choix :
 
@@ -106,7 +108,7 @@ L'intégration continue lance tous ces contrôles sur PHP 8.3, 8.4 et 8.5, exige
 - [`AGENTS.md`](AGENTS.md) donne aux agents les commandes, l'architecture et les règles du projet. `CLAUDE.md` le reprend pour Claude Code.
 - `.claude/agents` contient deux agents de relecture, un pour le code PHP et un pour l'interface.
 - Les évolutions importantes suivent [Spec Kit](https://github.com/github/spec-kit) : `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, puis `/speckit-implement`. Les principes du projet sont dans [sa constitution](.specify/memory/constitution.md).
-- [`specs/`](specs) décrit le fonctionnement actuel : [catalogue](specs/001-public-catalogue/spec.md), [comptes et rôles](specs/002-accounts-and-roles/spec.md), [publication](specs/003-publishing-workflow/spec.md), [API](specs/004-rest-api/spec.md), [démo](specs/005-public-demo/spec.md) et [commentaires de relecture](specs/006-review-comments/spec.md). Chaque évolution part de là.
+- [`specs/`](specs) décrit le fonctionnement actuel : [catalogue](specs/001-public-catalogue/spec.md), [comptes et rôles](specs/002-accounts-and-roles/spec.md), [publication](specs/003-publishing-workflow/spec.md), [API](specs/004-rest-api/spec.md), [démo](specs/005-public-demo/spec.md), [commentaires de relecture](specs/006-review-comments/spec.md) et [langues](specs/007-french-and-english/spec.md). Chaque évolution part de là.
 
 ## Démo gratuite sur Render
 

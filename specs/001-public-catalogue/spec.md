@@ -77,4 +77,4 @@ A visitor reads the description of a star and discovers others from the same cat
 ## Assumptions
 
 - The search covers names, not descriptions.
-- The interface is in English.
+- The interface is in French and in English, as described in [007](../007-french-and-english/spec.md).

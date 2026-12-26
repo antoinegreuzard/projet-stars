@@ -36,6 +36,6 @@ class PasswordResetLinkController extends Controller
 
         defer(static fn () => Password::sendResetLink(['email' => $email]));
 
-        return back()->with('status', 'If an account matches that email, we will send a password reset link.');
+        return back()->with('status', __('If an account matches that email, we will send a password reset link.'));
     }
 }

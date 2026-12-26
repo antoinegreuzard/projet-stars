@@ -3,6 +3,7 @@
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\Dashboard\StarController;
 use App\Http\Controllers\Dashboard\StarStatusController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StarPortraitController;
 use App\Http\Middleware\UseSanctumGuard;
@@ -13,6 +14,7 @@ Route::get('/stars/{star:slug}/portrait', StarPortraitController::class)
     ->middleware(UseSanctumGuard::class)
     ->name('stars.portrait');
 Route::get('/stars/{star:slug}', [CatalogueController::class, 'show'])->name('stars.show');
+Route::put('/language', LanguageController::class)->name('language');
 
 Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function (): void {
     Route::get('/', [StarController::class, 'index'])->name('dashboard');
@@ -36,3 +38,6 @@ Route::middleware('auth')->group(function (): void {
 });
 
 require __DIR__.'/auth.php';
+
+// Unknown addresses go through the web middleware, so that the error page has its language and its menu.
+Route::fallback(fn () => abort(404))->where('fallbackPlaceholder', '(?!api/).*');

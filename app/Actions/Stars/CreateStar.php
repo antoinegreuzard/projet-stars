@@ -46,6 +46,7 @@ class CreateStar
                     'name' => $data->name,
                     'category' => $data->category,
                     'description' => $data->description,
+                    'description_fr' => $data->descriptionFr,
                     'image' => $storedImage,
                 ]);
                 $star->image_bytes = $imageBytes;

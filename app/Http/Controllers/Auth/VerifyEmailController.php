@@ -28,13 +28,13 @@ class VerifyEmailController extends Controller
         if ($currentUser === null) {
             if ($user->hasVerifiedEmail()) {
                 return redirect(route('login', absolute: false))
-                    ->with('status', 'Email verified. You can now log in.');
+                    ->with('status', __('Email verified. You can now log in.'));
             }
 
             $request->session()->put(LoginRequest::CONFIRMING_USER, $user->id);
 
             return redirect()->guest(route('login', absolute: false))
-                ->with('status', 'Log in to confirm your email address.');
+                ->with('status', __('Log in to confirm your email address.'));
         }
 
         $request->session()->forget(LoginRequest::CONFIRMING_USER);

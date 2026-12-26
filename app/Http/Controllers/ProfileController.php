@@ -43,7 +43,7 @@ class ProfileController extends Controller
             $user->sendEmailVerificationNotification();
         }
 
-        return Redirect::route('profile.edit')->with('success', 'Details saved.');
+        return Redirect::route('profile.edit')->with('success', __('Details saved.'));
     }
 
     /**

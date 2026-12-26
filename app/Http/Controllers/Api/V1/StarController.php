@@ -28,7 +28,8 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'first_name', type: 'string', maxLength: 255),
         new OA\Property(property: 'name', type: 'string', maxLength: 255),
         new OA\Property(property: 'category', type: 'string', enum: ['film', 'music', 'sport', 'stage', 'television', 'other']),
-        new OA\Property(property: 'description', type: 'string', maxLength: 5000, nullable: true),
+        new OA\Property(property: 'description', description: 'Biography in English', type: 'string', maxLength: 5000, nullable: true),
+        new OA\Property(property: 'description_fr', description: 'Biography in French. An update without this field keeps it.', type: 'string', maxLength: 5000, nullable: true),
         new OA\Property(
             property: 'image',
             description: '2 MB, 4,096 px per side and 12 megapixels at most',

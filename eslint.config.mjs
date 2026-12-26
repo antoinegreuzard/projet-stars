@@ -19,7 +19,26 @@ export default defineConfig([
         rules: {
             // vue-tsc already reports unknown names, types included.
             'no-undef': 'off',
-            'vue/multi-word-component-names': 'off'
+            'vue/multi-word-component-names': 'off',
+            // Every text goes through t(), so that it exists in both languages.
+            'vue/no-bare-strings-in-template': [
+                'error',
+                {
+                    allowlist: ['Projet Stars', 'UTC'],
+                    attributes: {
+                        '/.+/': [
+                            'title',
+                            'intro',
+                            'label',
+                            'hint',
+                            'confirm',
+                            'placeholder',
+                            'aria-label',
+                            'alt'
+                        ]
+                    }
+                }
+            ]
         }
     }
 ])

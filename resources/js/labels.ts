@@ -1,6 +1,7 @@
+import { type Message, t } from '@/i18n'
 import type { Activity, Category, Status } from '@/types'
 
-export const categoryLabels: Record<Category, string> = {
+const categories: Record<Category, Message> = {
     film: 'Film',
     music: 'Music',
     sport: 'Sport',
@@ -9,38 +10,43 @@ export const categoryLabels: Record<Category, string> = {
     other: 'Other'
 }
 
-export const statusLabels: Record<Status, string> = {
+const statuses: Record<Status, Message> = {
     draft: 'Draft',
     in_review: 'In review',
     published: 'Published'
 }
 
-/** The name of the button that moves a profile from one status to another. */
-export const transitionLabel = (from: Status, to: Status): string => {
-    if (to === 'published') return 'Publish'
-    if (to === 'in_review') return 'Send for review'
-    return from === 'published' ? 'Unpublish' : 'Return to draft'
-}
-
-const fieldLabels: Record<string, string> = {
+const fields: Record<string, Message> = {
     first_name: 'first name',
     name: 'last name',
     category: 'category',
-    description: 'description',
+    description: 'English biography',
+    description_fr: 'French biography',
     image: 'portrait'
 }
 
+export const categoryLabel = (category: Category) => t(categories[category])
+
+export const statusLabel = (status: Status) => t(statuses[status])
+
+/** The name of the button that moves a profile from one status to another. */
+export const transitionLabel = (from: Status, to: Status): string => {
+    if (to === 'published') return t('Publish')
+    if (to === 'in_review') return t('Send for review')
+    return from === 'published' ? t('Unpublish') : t('Return to draft')
+}
+
 export const activityLabel = ({ type, details }: Activity): string => {
-    if (type === 'created') return 'created the profile'
+    if (type === 'created') return t('created the profile')
 
     if (type === 'status_changed' && details.to) {
-        return `moved it to “${statusLabels[details.to]}”`
+        return t('moved it to “:status”', { status: statusLabel(details.to) })
     }
 
-    const fields = (details.fields ?? '')
+    const changed = (details.fields ?? '')
         .split(', ')
-        .map(field => fieldLabels[field] ?? field)
+        .map(field => (field in fields ? t(fields[field]) : field))
         .join(', ')
 
-    return `changed the ${fields}`
+    return t('changed the :fields', { fields: changed })
 }

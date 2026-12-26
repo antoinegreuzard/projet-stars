@@ -25,10 +25,12 @@ class StarReturned extends Notification implements ShouldQueue
 
     public function toMail(): MailMessage
     {
+        $name = ['name' => $this->star->full_name];
+
         return (new MailMessage)
-            ->subject("{$this->star->full_name} is back to draft")
-            ->line("An editor has returned your profile of {$this->star->full_name} to draft.")
-            ->lines($this->comment === null ? [] : ['Their comment:', ...Str::of($this->comment)->split('/\R+/')])
-            ->action('Open the draft', route('dashboard.stars.edit', $this->star));
+            ->subject(__(':name is back to draft', $name))
+            ->line(__('An editor has returned your profile of :name to draft.', $name))
+            ->lines($this->comment === null ? [] : [__('Their comment:'), ...Str::of($this->comment)->split('/\R+/')])
+            ->action(__('Open the draft'), route('dashboard.stars.edit', $this->star));
     }
 }

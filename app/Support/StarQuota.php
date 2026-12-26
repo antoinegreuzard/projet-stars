@@ -18,24 +18,24 @@ final class StarQuota
         $authorProfiles = Star::query()->where('user_id', $author->id)->count();
 
         if ($totalProfiles >= config()->integer('stars.profile_limits.total')) {
-            throw ValidationException::withMessages(['name' => 'Profile storage is full. Please try again later.']);
+            throw ValidationException::withMessages(['name' => __('Profile storage is full. Please try again later.')]);
         }
 
         if ($authorProfiles >= config()->integer('stars.profile_limits.per_user')) {
-            throw ValidationException::withMessages(['name' => 'You have reached the profile limit.']);
+            throw ValidationException::withMessages(['name' => __('You have reached the profile limit.')]);
         }
 
         $this->assertImageCapacity(
             (int) Star::query()->sum('image_bytes'),
             $imageBytes,
             config()->integer('stars.image_limits.total_bytes'),
-            'Portrait storage is full. Please try again later.',
+            __('Portrait storage is full. Please try again later.'),
         );
         $this->assertImageCapacity(
             (int) Star::query()->where('user_id', $author->id)->sum('image_bytes'),
             $imageBytes,
             config()->integer('stars.image_limits.per_user_bytes'),
-            'You have reached your portrait storage limit.',
+            __('You have reached your portrait storage limit.'),
         );
     }
 
@@ -47,13 +47,13 @@ final class StarQuota
             (int) Star::query()->whereKeyNot($star->id)->sum('image_bytes'),
             $imageBytes,
             config()->integer('stars.image_limits.total_bytes'),
-            'Portrait storage is full. Please try again later.',
+            __('Portrait storage is full. Please try again later.'),
         );
         $this->assertImageCapacity(
             (int) Star::query()->where('user_id', $author->id)->whereKeyNot($star->id)->sum('image_bytes'),
             $imageBytes,
             config()->integer('stars.image_limits.per_user_bytes'),
-            'You have reached your portrait storage limit.',
+            __('You have reached your portrait storage limit.'),
         );
     }
 

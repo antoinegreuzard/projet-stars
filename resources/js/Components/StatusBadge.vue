@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { statusLabels } from '@/labels'
+import { statusLabel } from '@/labels'
 import type { Status } from '@/types'
 
 defineProps<{ status: Status }>()
@@ -15,6 +15,6 @@ const styles: Record<Status, string> = {
     <span
         class="inline-block rounded-full px-3 py-1 text-sm font-medium whitespace-nowrap text-velvet"
         :class="styles[status]"
-        >{{ statusLabels[status] }}</span
+        >{{ statusLabel(status) }}</span
     >
 </template>

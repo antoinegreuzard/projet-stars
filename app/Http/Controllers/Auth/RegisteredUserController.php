@@ -38,11 +38,12 @@ class RegisteredUserController extends Controller
         $name = $request->string('name')->toString();
         $email = $request->string('email')->toString();
         $password = Hash::make($request->string('password')->toString());
+        $locale = app()->getLocale();
 
-        defer(static function () use ($name, $email, $password): void {
+        defer(static function () use ($name, $email, $password, $locale): void {
             $user = User::query()->firstOrCreate(
                 ['email' => $email],
-                ['name' => $name, 'password' => $password]
+                ['name' => $name, 'password' => $password, 'locale' => $locale]
             );
 
             if ($user->wasRecentlyCreated) {
@@ -53,6 +54,6 @@ class RegisteredUserController extends Controller
         });
 
         return redirect(route('login', absolute: false))
-            ->with('status', 'If the details can be used, check the submitted email for the next step.');
+            ->with('status', __('If the details can be used, check the submitted email for the next step.'));
     }
 }

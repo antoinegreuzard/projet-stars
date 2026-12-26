@@ -30,6 +30,6 @@ class PasswordController extends Controller
             $user->tokens()->delete();
         });
 
-        return back()->with('success', 'Password saved.');
+        return back()->with('success', __('Password saved.'));
     }
 }
