@@ -49,6 +49,7 @@ A person changes their name, email address or password, or deletes their account
 
 1. **Given** a new email address, **When** the person saves it, **Then** they have to confirm it.
 2. **Given** the correct password, **When** the person deletes their account, **Then** it disappears. The profiles they wrote stay, without an author.
+3. **Given** existing API tokens, **When** the person changes or resets their password, **Then** every API token is revoked.
 
 ### Edge Cases
 
@@ -66,6 +67,7 @@ A person changes their name, email address or password, or deletes their account
 - **FR-005**: Repeated sign-in failures MUST be slowed down.
 - **FR-006**: Deleting an account MUST keep its profiles and their history.
 - **FR-007**: Password-reset links MUST use the configured application origin, never request host headers.
+- **FR-007**: Changing or resetting a password MUST revoke every API token belonging to the account.
 
 ### Rights
 
