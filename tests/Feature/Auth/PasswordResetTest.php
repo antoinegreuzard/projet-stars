@@ -5,6 +5,7 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -52,6 +53,8 @@ class PasswordResetTest extends TestCase
         Notification::fake();
 
         $user = User::factory()->create();
+        $apiToken = $user->createToken('Laptop')->plainTextToken;
+        $user->createToken('Phone');
 
         $this->post('/forgot-password', ['email' => $user->email]);
 
@@ -59,13 +62,32 @@ class PasswordResetTest extends TestCase
             $response = $this->post('/reset-password', [
                 'token' => $notification->token,
                 'email' => $user->email,
-                'password' => 'password',
-                'password_confirmation' => 'password',
+                'password' => 'new-password',
+                'password_confirmation' => 'new-password',
             ]);
 
             $response->assertSessionHasNoErrors();
 
             return true;
         });
+
+        $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
+        $this->assertDatabaseEmpty('personal_access_tokens');
+        $this->withToken($apiToken)->deleteJson('/api/v1/tokens/current')->assertUnauthorized();
+    }
+
+    public function test_invalid_reset_token_does_not_revoke_api_tokens(): void
+    {
+        $user = User::factory()->create();
+        $user->createToken('Laptop');
+
+        $this->post('/reset-password', [
+            'token' => 'invalid-token',
+            'email' => $user->email,
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertDatabaseCount('personal_access_tokens', 1);
     }
 }
