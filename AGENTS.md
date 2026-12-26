@@ -52,3 +52,5 @@ Run Pint, PHPStan, the tests, and for front-end changes the lint, format and bui
 ## New features
 
 Larger features go through [Spec Kit](https://github.com/github/spec-kit): `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, then `/speckit-implement`. The project's principles are in `.specify/memory/constitution.md`. A small fix does not need a specification.
+
+`specs/` describes how the application behaves today. Read the matching specification before changing a behaviour, and update it in the same pull request.

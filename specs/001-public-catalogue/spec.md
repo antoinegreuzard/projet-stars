@@ -1,0 +1,77 @@
+# Feature Specification: Public catalogue
+
+**Feature Branch**: `main` (written after the fact)
+
+**Created**: 2026-12-26
+
+**Status**: Implemented
+
+**Input**: Describe the existing behaviour, as the base for the next changes.
+
+## User Scenarios & Testing
+
+### User Story 1 - Find a star (Priority: P1)
+
+A visitor looks for someone by name, narrows the list by category and opens a profile, without an account.
+
+**Why this priority**: It is what the public comes for. The rest of the site feeds it.
+
+**Independent Test**: `tests/Feature/CatalogueTest.php`
+
+**Acceptance Scenarios**:
+
+1. **Given** published and unpublished profiles, **When** a visitor opens the home page, **Then** only the published ones are listed.
+2. **Given** a star named "Mei Tanaka-Roux", **When** the visitor types "tanaka mei", **Then** the profile is found: every word must match the first or last name, in any order.
+3. **Given** a category, **When** the visitor selects it, **Then** only its stars remain, and the search still applies.
+4. **Given** a search, **When** the visitor copies the address, **Then** it opens the same results elsewhere.
+5. **Given** no result, **When** the list is empty, **Then** the page says so and offers to clear the search.
+
+### User Story 2 - Read a profile (Priority: P1)
+
+A visitor reads the description of a star and discovers others from the same category.
+
+**Why this priority**: A search without a profile page has no result to give.
+
+**Independent Test**: `tests/Feature/CatalogueTest.php`
+
+**Acceptance Scenarios**:
+
+1. **Given** a published profile, **When** the visitor opens its address, **Then** the name, category, portrait and description are shown, with up to four other published stars of the category.
+2. **Given** a profile without a portrait, **When** it is displayed, **Then** a poster drawn from its initials and category colour takes its place.
+3. **Given** an unknown address, **When** the visitor opens it, **Then** a "not found" page offers a way back.
+
+### Edge Cases
+
+- A visitor adds a status filter to the address: drafts stay hidden.
+- A visitor opens a profile just after typing: the pending search does not bring them back to the list.
+- Someone opens the address of a draft: only its author and editors can see it.
+
+## Requirements
+
+### Functional Requirements
+
+- **FR-001**: The catalogue MUST list published profiles only, whatever the parameters in the address.
+- **FR-002**: Visitors MUST be able to search by first and last name, up to 100 characters.
+- **FR-003**: Visitors MUST be able to filter by one category: film, music, sport, stage, television or other.
+- **FR-004**: Visitors MUST be able to sort by name, the default, or by newest first.
+- **FR-005**: The list MUST show 12 profiles per page by default, and 50 at most.
+- **FR-006**: The search, category, sort order and page MUST be in the address.
+- **FR-007**: Results MUST update while typing, without reloading the page.
+- **FR-008**: The address of a profile MUST never change once created.
+
+### Key Entities
+
+- **Star**: first name, last name, category, description, portrait, status, publication date and a readable, unique address.
+
+## Success Criteria
+
+### Measurable Outcomes
+
+- **SC-001**: A visitor reaches a profile in two actions: a search, then a click.
+- **SC-002**: No unpublished profile appears in the catalogue, in any combination of filters.
+- **SC-003**: The catalogue can be used with a keyboard only and on a 390 px wide screen.
+
+## Assumptions
+
+- The search covers names, not descriptions.
+- The interface is in English.

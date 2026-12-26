@@ -6,7 +6,7 @@ Un annuaire de stars avec sa rédaction : un site public pour chercher un profil
 
 Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présentées sont fictives, sauf l'auteur du projet.
 
-**[Essayer la démo](https://projet-stars.onrender.com)**, avec un compte contributeur ou éditeur en un clic. Le premier chargement peut prendre une minute.
+**[Essayer la démo](https://stars.antoinegreuzard.fr)**, avec un compte contributeur ou éditeur en un clic. Le premier chargement peut prendre une minute.
 
 ![Le catalogue public, avec la recherche et les filtres par catégorie](docs/catalogue.png)
 
@@ -107,12 +107,13 @@ L'intégration continue lance tous ces contrôles sur PHP 8.3, 8.4 et 8.5, exige
 - [`AGENTS.md`](AGENTS.md) donne aux agents les commandes, l'architecture et les règles du projet. `CLAUDE.md` le reprend pour Claude Code.
 - `.claude/agents` contient deux agents de relecture, un pour le code PHP et un pour l'interface.
 - Les évolutions importantes suivent [Spec Kit](https://github.com/github/spec-kit) : `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, puis `/speckit-implement`. Les principes du projet sont dans [sa constitution](.specify/memory/constitution.md).
+- [`specs/`](specs) décrit le fonctionnement actuel : [catalogue](specs/001-public-catalogue/spec.md), [comptes et rôles](specs/002-accounts-and-roles/spec.md), [publication](specs/003-publishing-workflow/spec.md), [API](specs/004-rest-api/spec.md) et [démo](specs/005-public-demo/spec.md). Chaque évolution part de là.
 
 ## Démo gratuite sur Render
 
-La démo en ligne est sur <https://projet-stars.onrender.com>.
+La démo en ligne est sur <https://stars.antoinegreuzard.fr>.
 
-`render.yaml` décrit ce service web gratuit, construit avec le `Dockerfile`. Pour déployer votre copie, choisissez dans Render **New > Blueprint**, puis ce dépôt.
+`render.yaml` décrit ce service web gratuit, construit avec le `Dockerfile`. Pour déployer votre copie, retirez de ce fichier `domains` et `APP_URL`, puis choisissez **New > Blueprint** dans Render.
 
 Render suit le dépôt GitHub : chaque changement de `main` est déployé une fois l'intégration continue réussie, et chaque pull request reçoit une démo temporaire. Les liens sont dans les déploiements GitHub.
 
