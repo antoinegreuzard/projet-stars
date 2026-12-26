@@ -14,5 +14,6 @@
 </head>
 <body class="font-sans antialiased">
 @inertia
+@includeWhen(in_array($page['component'], ['Stars/Index', 'Stars/Show', 'Dashboard/Index'], true), 'first-load')
 </body>
 </html>

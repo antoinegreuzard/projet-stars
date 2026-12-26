@@ -12,6 +12,7 @@ A directory of fictional stars: a public catalogue, a dashboard where contributo
 | PHP style | `vendor/bin/pint` |
 | Static analysis (level 9) | `vendor/bin/phpstan analyse --memory-limit=1G` |
 | Front-end lint and format | `npm run lint` and `npm run format` |
+| Front-end tests | `npm test` |
 | Type check and build | `npm run build` |
 | API documentation | `php artisan l5-swagger:generate` |
 
@@ -48,7 +49,7 @@ Build the assets once before running the tests: the pages need the Vite manifest
 
 ## Before you finish
 
-Run Pint, PHPStan, the tests, and for front-end changes the lint, format and build commands. Report what you ran and what failed.
+Run Pint, PHPStan, the tests, and for front-end changes the lint, format, test and build commands. Report what you ran and what failed.
 
 ## New features
 

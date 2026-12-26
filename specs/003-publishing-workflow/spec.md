@@ -76,6 +76,7 @@ An author or an editor reads the history of a profile.
 - **FR-010**: Deleting a profile MUST ask for confirmation.
 - **FR-011**: Profile counts and portrait bytes MUST stay within the configured per-author and service-wide limits.
 - **FR-012**: Site and API mutations MUST be rate limited by both account and IP address.
+- **FR-013**: While the dashboard list takes more than 200 ms to arrive, placeholders MUST take the place of the profiles listed, if any, without moving the page.
 
 ### Key Entities
 

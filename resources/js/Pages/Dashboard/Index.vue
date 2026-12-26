@@ -4,6 +4,7 @@ import AppButton from '@/Components/AppButton.vue'
 import PageLinks from '@/Components/PageLinks.vue'
 import StarPoster from '@/Components/StarPoster.vue'
 import StatusBadge from '@/Components/StatusBadge.vue'
+import { useListLoading } from '@/composables/useListLoading'
 import { categoryLabel, statusLabel } from '@/labels'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import type { Paginated, Star, Status } from '@/types'
@@ -16,6 +17,7 @@ const props = defineProps<{
     counts: { status: Status; total: number }[]
 }>()
 
+const loading = useListLoading()
 const search = ref(props.filters.search)
 const isEditor = computed(() => usePage().props.auth.user?.role === 'editor')
 const tabs = computed(() => [
@@ -112,7 +114,34 @@ const submitSearch = () =>
         </div>
 
         <ul
-            v-if="stars.data.length"
+            v-if="loading && stars.data.length"
+            aria-hidden="true"
+            class="mt-6 divide-y divide-line border-y border-line"
+        >
+            <!-- The texts stay, unseen, so that each row keeps its height even when a name wraps. -->
+            <li
+                v-for="star in stars.data"
+                :key="star.id"
+                class="grid grid-cols-[3rem_1fr_auto] items-center gap-4 py-3 sm:grid-cols-[3rem_1fr_8rem_9rem_7rem] sm:px-3"
+            >
+                <div class="skeleton aspect-4/5 w-full" />
+                <span class="text-lg font-semibold"
+                    ><span class="skeleton text-transparent select-none"
+                        >{{ star.first_name }} {{ star.name }}</span
+                    ></span
+                >
+                <div class="skeleton hidden h-4 w-20 sm:block" />
+                <div class="skeleton hidden h-4 w-24 sm:block" />
+                <span class="text-right"
+                    ><span class="skeleton inline-block rounded-full"
+                        ><StatusBadge
+                            :status="star.status"
+                            class="invisible" /></span
+                ></span>
+            </li>
+        </ul>
+        <ul
+            v-else-if="stars.data.length"
             class="mt-6 divide-y divide-line border-y border-line"
         >
             <li v-for="star in stars.data" :key="star.id">

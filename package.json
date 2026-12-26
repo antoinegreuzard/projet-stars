@@ -5,6 +5,7 @@
     "scripts": {
         "dev": "vite",
         "build": "vue-tsc && vite build && vite build --ssr",
+        "test": "node --test \"tests/js/**/*.test.ts\"",
         "lint": "eslint resources/",
         "lint:fix": "eslint resources/ --fix",
         "format": "prettier --write \"resources/**/*.{vue,css,ts}\"",

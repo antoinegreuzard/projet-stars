@@ -28,6 +28,16 @@ class CatalogueTest extends TestCase
             ->where('stars.data.0.id', $published->id));
     }
 
+    public function test_the_first_load_shows_as_many_placeholders_as_stars(): void
+    {
+        Star::factory()->published()->count(3)->create();
+
+        $html = (string) $this->get('/')->assertOk()->getContent();
+
+        $this->assertSame(3, substr_count($html, 'skeleton aspect-4/5'));
+        $this->get('/login')->assertOk()->assertDontSee('first-load');
+    }
+
     public function test_the_status_filter_does_not_reveal_drafts(): void
     {
         Star::factory()->create();

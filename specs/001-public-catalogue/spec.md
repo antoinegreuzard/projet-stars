@@ -61,6 +61,8 @@ A visitor reads the description of a star and discovers others from the same cat
 - **FR-007**: Results MUST update while typing, without reloading the page.
 - **FR-008**: The address of a profile MUST never change once created.
 - **FR-009**: A portrait MUST only be served to someone who can view its profile at that moment.
+- **FR-010**: While results take more than 200 ms to arrive, placeholders MUST take the place of the profiles listed, if any, without moving the page.
+- **FR-011**: On the first visit, placeholders MUST show until the scripts have drawn the catalogue, a profile or the dashboard.
 
 ### Key Entities
 

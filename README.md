@@ -99,9 +99,10 @@ curl -X PATCH http://localhost:8000/api/v1/stars/priya-raman/status -H "Accept: 
 | Analyse statique (Larastan, niveau 9) | `vendor/bin/phpstan analyse` |
 | Style PHP | `vendor/bin/pint --test` |
 | Style et règles Vue | `npm run lint` et `npm run format:check` |
+| Tests de l'interface | `npm test` |
 | Types TypeScript et build | `npm run build` |
 
-L'intégration continue lance tous ces contrôles sur PHP 8.4 et 8.5, exige 90 % de couverture, vérifie les failles connues des dépendances et démarre l'image Docker de la démo.
+L'intégration continue lance tous ces contrôles sur PHP 8.4 et 8.5 (et sur PHP 8.6, à titre indicatif), exige 90 % de couverture, vérifie les failles connues des dépendances et démarre l'image Docker de la démo.
 
 ## Travailler avec des agents de code
 
