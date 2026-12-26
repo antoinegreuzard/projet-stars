@@ -56,6 +56,7 @@ An author or an editor reads the history of a profile.
 
 - Two people act on a profile at the same time: the rules are checked again on its current state, and the second action is refused if it no longer applies.
 - Two profiles have the same name: the second address gets a random ending, even when both are created at the same moment.
+- Concurrent creations cannot reserve more profile or portrait storage than the configured limits.
 - An editor publishes their own profile: they do not receive an email.
 - A portrait is replaced or its profile deleted: the old file is deleted.
 
@@ -73,6 +74,8 @@ An author or an editor reads the history of a profile.
 - **FR-008**: The author MUST be told by email when someone else publishes their profile.
 - **FR-009**: Unpublishing MUST clear the publication date.
 - **FR-010**: Deleting a profile MUST ask for confirmation.
+- **FR-011**: Profile counts and portrait bytes MUST stay within the configured per-author and service-wide limits.
+- **FR-012**: Site and API mutations MUST be rate limited by both account and IP address.
 
 ### Key Entities
 

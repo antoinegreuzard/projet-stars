@@ -56,6 +56,7 @@ A developer reads the documentation and tries a call from the browser.
 - A right is missing: error 403.
 - A status change outside the workflow: error 409.
 - Six token requests within a minute: the next one receives an error 429.
+- Repeated profile mutations from one account or IP address receive an error 429.
 
 ## Requirements
 
@@ -69,6 +70,7 @@ A developer reads the documentation and tries a call from the browser.
 - **FR-006**: Token requests MUST be limited to 6 per minute.
 - **FR-007**: Answers under `/api/v1` MUST stay compatible. A breaking change needs a new version.
 - **FR-008**: The documentation MUST be regenerated with every change to the API.
+- **FR-009**: Profile mutations MUST share the site's account and IP rate limits.
 
 ### Key Entities
 

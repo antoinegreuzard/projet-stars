@@ -19,5 +19,12 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(60)
             ->by($request->user()->id ?? $request->ip()));
+
+        RateLimiter::for('star-mutations', fn (Request $request): array => [
+            Limit::perMinute((int) config('stars.mutation_rate_limits.per_user'))
+                ->by('star-mutations:user:'.(string) ($request->user()?->getAuthIdentifier() ?? 'guest')),
+            Limit::perMinute((int) config('stars.mutation_rate_limits.per_ip'))
+                ->by('star-mutations:ip:'.($request->ip() ?? 'unknown')),
+        ]);
     }
 }
