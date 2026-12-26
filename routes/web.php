@@ -4,9 +4,14 @@ use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\Dashboard\StarController;
 use App\Http\Controllers\Dashboard\StarStatusController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StarPortraitController;
+use App\Http\Middleware\UseSanctumGuard;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogueController::class, 'index'])->name('home');
+Route::get('/stars/{star:slug}/portrait', StarPortraitController::class)
+    ->middleware(UseSanctumGuard::class)
+    ->name('stars.portrait');
 Route::get('/stars/{star:slug}', [CatalogueController::class, 'show'])->name('stars.show');
 
 Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function (): void {

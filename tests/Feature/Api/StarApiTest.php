@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Rules\SafeImageDimensions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -51,6 +52,19 @@ class StarApiTest extends TestCase
         $this->withToken($token($draft->author))->getJson("/api/v1/stars/{$draft->slug}")->assertOk();
         $this->app['auth']->forgetGuards();
         $this->withToken($token(User::factory()->create()))->getJson("/api/v1/stars/{$draft->slug}")->assertNotFound();
+    }
+
+    public function test_a_token_gives_its_owner_access_to_a_draft_portrait(): void
+    {
+        Storage::fake('public');
+        $image = UploadedFile::fake()->image('nora.jpg')->store('stars', 'public');
+        $draft = Star::factory()->create(['image' => $image]);
+        $token = fn (User $user): string => $user->createToken('test')->plainTextToken;
+        $portraitUrl = route('stars.portrait', $draft);
+
+        $this->withToken($token($draft->author))->get($portraitUrl)->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token(User::factory()->create()))->get($portraitUrl)->assertNotFound();
     }
 
     public function test_long_names_fit_in_the_slug(): void
