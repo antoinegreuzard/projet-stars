@@ -15,9 +15,11 @@ Route::prefix('v1')->name('api.v1.')->middleware(UseSanctumGuard::class)->group(
     Route::middleware(['auth:sanctum', 'verified'])->group(function (): void {
         Route::delete('tokens/current', [TokenController::class, 'destroy'])->name('tokens.destroy');
 
-        Route::post('stars', [StarController::class, 'store'])->name('stars.store');
-        Route::put('stars/{star:slug}', [StarController::class, 'update'])->name('stars.update');
-        Route::delete('stars/{star:slug}', [StarController::class, 'destroy'])->name('stars.destroy');
-        Route::patch('stars/{star:slug}/status', StarStatusController::class)->name('stars.status');
+        Route::middleware('throttle:star-mutations')->group(function (): void {
+            Route::post('stars', [StarController::class, 'store'])->name('stars.store');
+            Route::put('stars/{star:slug}', [StarController::class, 'update'])->name('stars.update');
+            Route::delete('stars/{star:slug}', [StarController::class, 'destroy'])->name('stars.destroy');
+            Route::patch('stars/{star:slug}/status', StarStatusController::class)->name('stars.status');
+        });
     });
 });

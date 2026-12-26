@@ -93,6 +93,13 @@ const submit = () => {
                     >{{ t('I forgot my password') }}</Link
                 >
             </div>
+            <p v-if="canResetPassword && !page.props.demo">
+                {{
+                    t(
+                        'Just signed up? Open the link we sent you first. If you cannot find it, choose a new password: that confirms your address too.'
+                    )
+                }}
+            </p>
         </form>
     </AuthLayout>
 </template>

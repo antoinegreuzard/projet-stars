@@ -20,7 +20,7 @@ const form = useForm({})
         :status="
             status === 'verification-link-sent'
                 ? t('We sent you a new link.')
-                : undefined
+                : status
         "
     >
         <form

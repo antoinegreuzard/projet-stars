@@ -87,7 +87,8 @@ class LanguageTest extends TestCase
             'email' => 'sacha@example.com',
             'password' => 'a-long-password',
             'password_confirmation' => 'a-long-password',
-        ]);
+        ])
+            ->assertSessionHas('status', 'Si ces informations conviennent, la suite vous attend dans votre boîte de réception.');
 
         $this->assertSame(Language::French, User::query()->sole()->locale);
     }
@@ -100,6 +101,27 @@ class LanguageTest extends TestCase
             ->assertSessionHasErrors(['first_name' => "Le champ «\u{a0}prénom\u{a0}» est obligatoire."]);
         $this->post('/dashboard/stars', ['first_name' => 'Nora', 'name' => 'Valmont', 'category' => 'film'])
             ->assertSessionHas('success', 'Brouillon enregistré.');
+    }
+
+    public function test_the_waiting_time_for_a_new_link_is_translated(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $user->sendEmailVerificationNotification();
+
+        $this->withCookie('language', 'fr')->actingAs($user)->post('/email/verification-notification')
+            ->assertSessionHas('status', 'Nous avons envoyé un lien à cette adresse il y a moins d’une heure. Vous pourrez en demander un autre dans 60 minutes.');
+    }
+
+    public function test_limits_are_translated_on_the_site_and_not_in_the_api(): void
+    {
+        config(['stars.profile_limits.per_user' => 0]);
+        $star = ['first_name' => 'Nora', 'name' => 'Valmont', 'category' => 'film'];
+        $this->withCookie('language', 'fr')->actingAs(User::factory()->create());
+
+        $this->postJson('/api/v1/stars', $star, ['Accept-Language' => 'fr'])
+            ->assertJsonPath('errors.name.0', 'You have reached the profile limit.');
+        $this->post('/dashboard/stars', $star)
+            ->assertSessionHasErrors(['name' => 'Vous avez atteint le nombre maximal de profils.']);
     }
 
     public function test_a_partial_reload_gives_the_current_language(): void

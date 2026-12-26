@@ -7,10 +7,12 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Inertia\Inertia;
 use Inertia\Response;
+
+use function Illuminate\Support\defer;
 
 class RegisteredUserController extends Controller
 {
@@ -29,21 +31,29 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
+            'email' => 'required|string|lowercase|email|max:255',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $user = User::create([
-            'name' => $request->string('name')->toString(),
-            'email' => $request->string('email')->toString(),
-            'password' => $request->string('password')->toString(),
-            'locale' => app()->getLocale(),
-        ]);
+        $name = $request->string('name')->toString();
+        $email = $request->string('email')->toString();
+        $password = Hash::make($request->string('password')->toString());
+        $locale = app()->getLocale();
 
-        event(new Registered($user));
+        defer(static function () use ($name, $email, $password, $locale): void {
+            $user = User::query()->firstOrCreate(
+                ['email' => $email],
+                ['name' => $name, 'password' => $password, 'locale' => $locale]
+            );
 
-        Auth::login($user);
+            if ($user->wasRecentlyCreated) {
+                event(new Registered($user));
+            } elseif (! $user->hasVerifiedEmail()) {
+                $user->sendEmailVerificationNotification();
+            }
+        });
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect(route('login', absolute: false))
+            ->with('status', __('If the details can be used, check the submitted email for the next step.'));
     }
 }

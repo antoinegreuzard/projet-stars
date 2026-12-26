@@ -4,6 +4,7 @@ namespace App\Http\Requests\Stars;
 
 use App\Data\StarData;
 use App\Enums\StarCategory;
+use App\Rules\SafeImageDimensions;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
@@ -24,7 +25,9 @@ class SaveStarRequest extends FormRequest
             'category' => ['required', Rule::enum(StarCategory::class)],
             'description' => ['nullable', 'string', 'max:5000'],
             'description_fr' => ['nullable', 'string', 'max:5000'],
-            'image' => config()->boolean('demo.enabled') ? ['prohibited'] : ['nullable', 'image', 'max:2048'],
+            'image' => config()->boolean('demo.enabled')
+                ? ['prohibited']
+                : ['bail', 'nullable', 'image', 'max:2048', new SafeImageDimensions],
             'remove_image' => ['sometimes', 'boolean'],
         ];
     }
