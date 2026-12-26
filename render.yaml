@@ -7,6 +7,11 @@ services:
     region: frankfurt
     autoDeployTrigger: checksPass
     healthCheckPath: /up
+    domains:
+      - stars.antoinegreuzard.fr
+    # Each pull request gets its own temporary demo, linked from GitHub.
+    previews:
+      generation: automatic
     envVars:
       - key: APP_ENV
         value: production

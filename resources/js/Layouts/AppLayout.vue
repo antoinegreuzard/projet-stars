@@ -62,7 +62,11 @@ const page = usePage()
             <div
                 class="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-6 text-sm text-velvet-soft sm:px-6"
             >
-                <p>The people in this directory are fictional.</p>
+                <p>
+                    The people in this directory are fictional and their
+                    portraits AI-generated, except for Antoine Greuzard, who
+                    built it.
+                </p>
                 <div class="flex gap-6">
                     <a :href="route('l5-swagger.default.api')" class="text-link"
                         >API documentation</a

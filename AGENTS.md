@@ -34,7 +34,7 @@ Build the assets once before running the tests: the pages need the Vite manifest
 - Slugs never change once created: public links depend on them.
 - The API is public under `/api/v1`. Do not break its responses. After changing it, regenerate and commit the documentation.
 - Demo mode (`DEMO_MODE=true`) shares its accounts between visitors: it must keep blocking sign-ups, account changes and uploads.
-- No secret and no real person's data in the code, the seeds or the tests.
+- No secret and no real person's data in the code, the seeds or the tests. The one exception is the author's own profile, which the author asked for: do not add details to it.
 
 ## Conventions
 
