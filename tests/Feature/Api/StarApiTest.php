@@ -36,7 +36,7 @@ class StarApiTest extends TestCase
     {
         $draft = Star::factory()->create();
 
-        $this->getJson("/api/v1/stars/{$draft->slug}")->assertForbidden();
+        $this->getJson("/api/v1/stars/{$draft->slug}")->assertNotFound()->assertJsonStructure(['message']);
         $this->getJson('/api/v1/stars/nobody')->assertNotFound()->assertJsonStructure(['message']);
         $this->getJson('/api/v1/stars/'.Star::factory()->published()->create()->slug)->assertOk();
     }
@@ -48,7 +48,7 @@ class StarApiTest extends TestCase
 
         $this->withToken($token($draft->author))->getJson("/api/v1/stars/{$draft->slug}")->assertOk();
         $this->app['auth']->forgetGuards();
-        $this->withToken($token(User::factory()->create()))->getJson("/api/v1/stars/{$draft->slug}")->assertForbidden();
+        $this->withToken($token(User::factory()->create()))->getJson("/api/v1/stars/{$draft->slug}")->assertNotFound();
     }
 
     public function test_long_names_fit_in_the_slug(): void

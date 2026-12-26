@@ -44,7 +44,7 @@ A visitor reads the description of a star and discovers others from the same cat
 
 - A visitor adds a status filter to the address: drafts stay hidden.
 - A visitor opens a profile just after typing: the pending search does not bring them back to the list.
-- Someone opens the address of a draft: only its author and editors can see it.
+- Someone opens the address of a draft: its author and editors can see it; everyone else gets the same "not found" page as for an unknown address.
 
 ## Requirements
 

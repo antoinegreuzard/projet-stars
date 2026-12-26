@@ -159,11 +159,8 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "Not published"
-                    },
                     "404": {
-                        "description": "Not found"
+                        "description": "Not found or not visible"
                     }
                 }
             },
