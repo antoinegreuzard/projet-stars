@@ -51,7 +51,7 @@ Quelques choix :
 
 ## Installation
 
-Il faut PHP 8.4 ou plus récent (la démo tourne sur PHP 8.5), Composer et Node.js 22 ou plus récent. La base par défaut est SQLite.
+Il faut PHP 8.4 ou plus récent (la démo tourne sur PHP 8.5), Composer et Node.js 24 ou plus récent (`nvm use` lit la version dans `.nvmrc`). La base par défaut est SQLite.
 
 ```bash
 git clone https://github.com/antoinegreuzard/projet-stars.git

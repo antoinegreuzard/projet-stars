@@ -24,4 +24,5 @@ touch "$DB_DATABASE"
 php artisan migrate:fresh --seed --force
 cd public
 # What "artisan serve" runs, without a parent process that would leave it behind.
-exec php -q -S "127.0.0.1:$1" ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+# Laravel reads LARAVEL_STORAGE_PATH in $_ENV, which the usual php.ini leaves empty.
+exec php -d variables_order=EGPCS -q -S "127.0.0.1:$1" ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
