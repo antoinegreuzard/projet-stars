@@ -24,7 +24,6 @@ COPY --from=assets /app/public/build public/build
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint
 
 RUN php artisan package:discover \
-    && php artisan storage:link \
     && adduser -D -u 1000 app \
     && chown -R app:app storage bootstrap/cache database /config/caddy /data/caddy \
     && setcap -r /usr/local/bin/frankenphp
