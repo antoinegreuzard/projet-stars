@@ -29,7 +29,13 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'name', type: 'string', maxLength: 255),
         new OA\Property(property: 'category', type: 'string', enum: ['film', 'music', 'sport', 'stage', 'television', 'other']),
         new OA\Property(property: 'description', type: 'string', maxLength: 5000, nullable: true),
-        new OA\Property(property: 'image', description: '2 MB at most', type: 'string', format: 'binary', nullable: true),
+        new OA\Property(
+            property: 'image',
+            description: '2 MB, 4,096 px per side and 12 megapixels at most',
+            type: 'string',
+            format: 'binary',
+            nullable: true,
+        ),
     ],
     type: 'object'
 )]

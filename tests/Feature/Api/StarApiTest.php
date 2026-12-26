@@ -4,7 +4,9 @@ namespace Tests\Feature\Api;
 
 use App\Models\Star;
 use App\Models\User;
+use App\Rules\SafeImageDimensions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -74,6 +76,23 @@ class StarApiTest extends TestCase
 
         $this->postJson('/api/v1/stars', self::VALID)->assertCreated();
         $this->assertSame(2, $attempts);
+    }
+
+    public function test_portraits_over_the_pixel_limit_are_rejected(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $image = UploadedFile::fake()->image(
+            'too-many-pixels.jpg',
+            SafeImageDimensions::MAX_WIDTH,
+            intdiv(SafeImageDimensions::MAX_PIXELS, SafeImageDimensions::MAX_WIDTH) + 1,
+        );
+        $this->assertLessThanOrEqual(2048 * 1024, $image->getSize());
+
+        $this->post('/api/v1/stars', [...self::VALID, 'image' => $image], ['Accept' => 'application/json'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('image');
+
+        $this->assertDatabaseEmpty('stars');
     }
 
     public function test_writing_needs_a_token(): void

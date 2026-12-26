@@ -221,7 +221,8 @@ onBeforeUnmount(() => setImage(null))
                             "
                         >
                             {{
-                                form.errors.image ?? 'An image of 2 MB at most.'
+                                form.errors.image ??
+                                'An image up to 2 MB, 4,096 px per side and 12 megapixels.'
                             }}
                         </p>
                         <button
