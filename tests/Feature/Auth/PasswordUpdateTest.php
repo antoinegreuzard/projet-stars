@@ -18,6 +18,8 @@ class PasswordUpdateTest extends TestCase
     public function test_password_can_be_updated(): void
     {
         $user = User::factory()->create();
+        $user->createToken('Laptop');
+        $user->createToken('Phone');
 
         $response = $this
             ->actingAs($user)
@@ -33,11 +35,13 @@ class PasswordUpdateTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
+        $this->assertDatabaseEmpty('personal_access_tokens');
     }
 
     public function test_correct_password_must_be_provided_to_update_password(): void
     {
         $user = User::factory()->create();
+        $user->createToken('Laptop');
 
         $response = $this
             ->actingAs($user)
@@ -51,5 +55,7 @@ class PasswordUpdateTest extends TestCase
         $response
             ->assertSessionHasErrors('current_password')
             ->assertRedirect('/profile');
+
+        $this->assertDatabaseCount('personal_access_tokens', 1);
     }
 }

@@ -2,11 +2,13 @@
 
 use App\Http\Middleware\BlockInDemo;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SetLanguage;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -20,9 +22,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->throttleApi();
         $middleware->alias(['block-in-demo' => BlockInDemo::class]);
         $middleware->web(append: [
+            SetLanguage::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+
+        // The error page of an unknown profile needs the language and the shared data too.
+        $middleware->prependToPriorityList(SubstituteBindings::class, SetLanguage::class);
+        $middleware->prependToPriorityList(SubstituteBindings::class, HandleInertiaRequests::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

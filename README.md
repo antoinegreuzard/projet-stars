@@ -4,9 +4,9 @@
 
 Un annuaire de stars avec sa rédaction : un site public pour chercher un profil, un espace où les contributeurs écrivent et où les éditeurs publient, et une API REST documentée.
 
-Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présentées sont fictives.
+Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présentées sont fictives, sauf l'auteur du projet.
 
-**[Essayer la démo](https://projet-stars.onrender.com)**, avec un compte contributeur ou éditeur en un clic. Le premier chargement peut prendre une minute.
+**[Essayer la démo](https://stars.antoinegreuzard.fr)**, avec un compte contributeur ou éditeur en un clic. Le premier chargement peut prendre une minute.
 
 ![Le catalogue public, avec la recherche et les filtres par catégorie](docs/catalogue.png)
 
@@ -16,6 +16,7 @@ Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présenté
 - **Circuit de relecture** : un profil passe de brouillon à relecture, puis à publié. Un contributeur ne modifie que ses propres brouillons, un éditeur peut tout relire et publier.
 - **Historique** : chaque profil garde la trace de qui l'a créé, modifié ou publié, et quand.
 - **Notification** : l'auteur reçoit un e-mail, envoyé par la file d'attente, quand un éditeur publie son profil.
+- **Français et anglais** : le site suit la langue du navigateur, et un bouton permet d'en changer. Chaque profil accepte une biographie par langue, et les e-mails suivent le choix du lecteur.
 - **API REST versionnée** : les mêmes règles que le site, des jetons Sanctum et une documentation OpenAPI sur `/api/documentation`.
 - **Mode démo** : deux comptes en un clic, sans inscription ni envoi d'image.
 
@@ -39,6 +40,7 @@ API v1 ───────┘
 | `app/Policies` | Qui peut voir, modifier ou publier un profil |
 | `app/Builders` | Les requêtes du catalogue, réutilisées par le site et l'API |
 | `resources/js` | Pages et composants Vue typés |
+| `lang` | Les textes français, partagés par Laravel et Vue |
 
 Quelques choix :
 
@@ -49,7 +51,7 @@ Quelques choix :
 
 ## Installation
 
-Il faut PHP 8.3 ou plus récent, Composer et Node.js 22 ou plus récent. La base par défaut est SQLite.
+Il faut PHP 8.4 ou plus récent (la démo tourne sur PHP 8.5), Composer et Node.js 22 ou plus récent. La base par défaut est SQLite.
 
 ```bash
 git clone https://github.com/antoinegreuzard/projet-stars.git
@@ -60,7 +62,6 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed
-php artisan storage:link
 npm run build
 php artisan serve
 ```
@@ -100,19 +101,22 @@ curl -X PATCH http://localhost:8000/api/v1/stars/priya-raman/status -H "Accept: 
 | Style et règles Vue | `npm run lint` et `npm run format:check` |
 | Types TypeScript et build | `npm run build` |
 
-L'intégration continue lance tous ces contrôles sur PHP 8.3 et 8.4, exige 90 % de couverture, vérifie les failles connues des dépendances et démarre l'image Docker de la démo.
+L'intégration continue lance tous ces contrôles sur PHP 8.4 et 8.5, exige 90 % de couverture, vérifie les failles connues des dépendances et démarre l'image Docker de la démo.
 
 ## Travailler avec des agents de code
 
 - [`AGENTS.md`](AGENTS.md) donne aux agents les commandes, l'architecture et les règles du projet. `CLAUDE.md` le reprend pour Claude Code.
 - `.claude/agents` contient deux agents de relecture, un pour le code PHP et un pour l'interface.
 - Les évolutions importantes suivent [Spec Kit](https://github.com/github/spec-kit) : `/speckit-specify`, `/speckit-plan`, `/speckit-tasks`, puis `/speckit-implement`. Les principes du projet sont dans [sa constitution](.specify/memory/constitution.md).
+- [`specs/`](specs) décrit le fonctionnement actuel : [catalogue](specs/001-public-catalogue/spec.md), [comptes et rôles](specs/002-accounts-and-roles/spec.md), [publication](specs/003-publishing-workflow/spec.md), [API](specs/004-rest-api/spec.md), [démo](specs/005-public-demo/spec.md), [commentaires de relecture](specs/006-review-comments/spec.md) et [langues](specs/007-french-and-english/spec.md). Chaque évolution part de là.
 
 ## Démo gratuite sur Render
 
-La démo en ligne est sur <https://projet-stars.onrender.com>.
+La démo en ligne est sur <https://stars.antoinegreuzard.fr>.
 
-`render.yaml` décrit ce service web gratuit, construit avec le `Dockerfile`. Pour déployer votre copie, choisissez dans Render **New > Blueprint**, puis ce dépôt.
+`render.yaml` décrit ce service web gratuit, construit avec le `Dockerfile`. Pour déployer votre copie, retirez de ce fichier `domains` et `APP_URL`, puis choisissez **New > Blueprint** dans Render.
+
+Render suit le dépôt GitHub : chaque changement de `main` est déployé une fois l'intégration continue réussie, et chaque pull request reçoit une démo temporaire. Les liens sont dans les déploiements GitHub.
 
 La démo n'a pas de base externe : à chaque démarrage, elle recrée sa base SQLite et ses profils. L'offre gratuite met le service en veille après 15 minutes sans visite, et la première visite suivante attend environ une minute.
 
@@ -122,6 +126,10 @@ Pour l'essayer en local :
 docker build -t projet-stars .
 docker run --rm -p 8080:8080 -e DEMO_MODE=true projet-stars
 ```
+
+## Portraits
+
+Certaines stars fictives ont un portrait, les autres gardent une affiche dessinée à partir de leurs initiales. Ces portraits sont générés par IA avec Canva et portent la mention IPTC correspondante dans leurs métadonnées. Ils ne représentent aucune personne réelle. La photo d'Antoine Greuzard n'est pas couverte par la licence du projet.
 
 ## Licence
 

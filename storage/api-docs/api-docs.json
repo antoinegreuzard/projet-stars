@@ -122,6 +122,9 @@
                     },
                     "422": {
                         "description": "Invalid data"
+                    },
+                    "429": {
+                        "description": "Too many changes: the limits per account and per IP address are shared with the dashboard"
                     }
                 },
                 "security": [
@@ -159,11 +162,8 @@
                             }
                         }
                     },
-                    "403": {
-                        "description": "Not published"
-                    },
                     "404": {
-                        "description": "Not found"
+                        "description": "Not found or not visible"
                     }
                 }
             },
@@ -212,6 +212,9 @@
                     },
                     "422": {
                         "description": "Invalid data"
+                    },
+                    "429": {
+                        "description": "Too many changes: the limits per account and per IP address are shared with the dashboard"
                     }
                 },
                 "security": [
@@ -245,6 +248,9 @@
                     },
                     "403": {
                         "description": "Not allowed"
+                    },
+                    "429": {
+                        "description": "Too many changes: the limits per account and per IP address are shared with the dashboard"
                     }
                 },
                 "security": [
@@ -284,6 +290,12 @@
                                             "in_review",
                                             "published"
                                         ]
+                                    },
+                                    "comment": {
+                                        "type": "string",
+                                        "description": "Why the profile returns to draft. Refused with another status.",
+                                        "nullable": true,
+                                        "maxLength": 2000
                                     }
                                 }
                             }
@@ -306,6 +318,12 @@
                     },
                     "409": {
                         "description": "The workflow does not allow this change"
+                    },
+                    "422": {
+                        "description": "Invalid status or comment"
+                    },
+                    "429": {
+                        "description": "Too many changes: the limits per account and per IP address are shared with the dashboard"
                     }
                 },
                 "security": [
@@ -367,7 +385,7 @@
                         }
                     },
                     "422": {
-                        "description": "Wrong email or password"
+                        "description": "Wrong email or password, or a new account that has not confirmed its email address yet"
                     }
                 }
             }
@@ -418,13 +436,20 @@
                     },
                     "description": {
                         "type": "string",
+                        "description": "Biography in English",
+                        "nullable": true,
+                        "maxLength": 5000
+                    },
+                    "description_fr": {
+                        "type": "string",
+                        "description": "Biography in French. An update without this field keeps it.",
                         "nullable": true,
                         "maxLength": 5000
                     },
                     "image": {
                         "type": "string",
                         "format": "binary",
-                        "description": "2 MB at most",
+                        "description": "2 MB, 4,096 px per side and 12 megapixels at most",
                         "nullable": true
                     }
                 },
@@ -473,6 +498,12 @@
                     },
                     "description": {
                         "type": "string",
+                        "description": "Biography in English",
+                        "nullable": true
+                    },
+                    "description_fr": {
+                        "type": "string",
+                        "description": "Biography in French",
                         "nullable": true
                     },
                     "image": {

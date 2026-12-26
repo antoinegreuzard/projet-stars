@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { starCount, t } from '@/i18n'
+import { categoryLabel } from '@/labels'
 import PageLinks from '@/Components/PageLinks.vue'
 import StarPoster from '@/Components/StarPoster.vue'
 import AppLayout from '@/Layouts/AppLayout.vue'
-import type { Category, CategoryOption, Paginated, Star } from '@/types'
+import type { Category, Paginated, Star } from '@/types'
 import { Head, Link, router } from '@inertiajs/vue3'
 import { onBeforeUnmount, ref } from 'vue'
 
@@ -13,7 +15,7 @@ const props = defineProps<{
         category: Category | null
         sort: 'name' | 'newest'
     }
-    categories: CategoryOption[]
+    categories: Category[]
 }>()
 
 const search = ref(props.filters.search)
@@ -59,42 +61,41 @@ const clear = () => {
 
 <template>
     <AppLayout>
-        <Head title="Stars" />
+        <Head :title="t('Stars')" />
 
         <form role="search" @submit.prevent="apply">
-            <h1 class="text-4xl sm:text-6xl">Who are you looking for?</h1>
+            <h1 class="text-4xl sm:text-6xl">
+                {{ t('Who are you looking for?') }}
+            </h1>
             <div class="mt-6 flex flex-col gap-3 sm:flex-row">
                 <input
                     v-model="search"
                     type="search"
                     maxlength="100"
-                    aria-label="Search by name"
-                    placeholder="First name or last name"
+                    :aria-label="t('Search by name')"
+                    :placeholder="t('First name or last name')"
                     class="control flex-1 py-3 text-lg"
                     @input="applySoon"
                 />
                 <select
                     v-model="sort"
-                    aria-label="Sort"
+                    :aria-label="t('Sort')"
                     class="control py-3 text-lg sm:w-48"
                     @change="apply"
                 >
-                    <option value="name">By name</option>
-                    <option value="newest">Newest first</option>
+                    <option value="name">{{ t('By name') }}</option>
+                    <option value="newest">{{ t('Newest first') }}</option>
                 </select>
             </div>
             <fieldset class="mt-5 flex flex-wrap gap-2">
-                <legend class="sr-only">Category</legend>
+                <legend class="sr-only">{{ t('Category') }}</legend>
                 <label
-                    v-for="option in [
-                        { value: '' as const, label: 'Everyone' },
-                        ...categories
-                    ]"
-                    :key="option.value"
+                    v-for="option in ['' as const, ...categories]"
+                    :key="option"
                     class="cursor-pointer rounded-full px-4 py-2 font-medium ring-velvet ring-offset-2 has-checked:ring-2 has-focus-visible:ring-4"
                     :style="{
-                        background: option.value
-                            ? `var(--color-gel-${option.value})`
+                        background: option
+                            ? `var(--color-gel-${option})`
                             : 'var(--color-wing)'
                     }"
                 >
@@ -102,18 +103,17 @@ const clear = () => {
                         v-model="category"
                         type="radio"
                         name="category"
-                        :value="option.value"
+                        :value="option"
                         class="sr-only"
                         @change="apply"
                     />
-                    {{ option.label }}
+                    {{ option ? categoryLabel(option) : t('Everyone') }}
                 </label>
             </fieldset>
         </form>
 
         <p class="mt-10 text-velvet-soft" aria-live="polite">
-            {{ stars.meta.total }}
-            {{ stars.meta.total === 1 ? 'star' : 'stars' }}
+            {{ starCount(stars.meta.total) }}
         </p>
 
         <ul
@@ -138,9 +138,11 @@ const clear = () => {
             </li>
         </ul>
         <div v-else class="mt-4 rounded-lg bg-wing p-8">
-            <p class="text-lg font-medium">No star matches this search.</p>
+            <p class="text-lg font-medium">
+                {{ t('No star matches this search.') }}
+            </p>
             <button type="button" class="text-link mt-2" @click="clear">
-                Show everyone
+                {{ t('Show everyone') }}
             </button>
         </div>
 
