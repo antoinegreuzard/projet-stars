@@ -12,9 +12,27 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The rules of the main branch require the checks laravel-tests, phpcs and lint-format: keep these names.
 jobs:
-  php:
-    name: PHP ${{ matrix.php }}
+  phpcs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - name: Code style
+        run: vendor/bin/pint --test
+      - name: Static analysis
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: Dependency audit
+        run: composer audit
+
+  tests:
+    name: Tests on PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -27,20 +45,22 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: gd, mbstring, pdo_sqlite
           coverage: pcov
-      - run: composer validate --strict
       - run: composer install --prefer-dist --no-interaction --no-progress
       - run: cp .env.example .env && php artisan key:generate
-      - name: Code style
-        run: vendor/bin/pint --test
-      - name: Static analysis
-        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
-      - name: Tests and coverage
-        run: php artisan test --coverage --min=90
-      - name: Dependency audit
-        run: composer audit
+      - run: php artisan test --coverage --min=90
 
-  front-end:
-    name: Front end
+  # A skipped check counts as passed, so this one always runs and fails when the tests did not pass.
+  laravel-tests:
+    needs: [tests, docker]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$TESTS" = success && test "$DOCKER" = success
+        env:
+          TESTS: ${{ needs.tests.result }}
+          DOCKER: ${{ needs.docker.result }}
+
+  lint-format:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -76,11 +96,11 @@ jobs:
 
   merge-dependencies:
     name: Merge dependency updates
-    needs: [php, front-end, docker]
+    needs: [laravel-tests, phpcs, lint-format]
     if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'depfu[bot]'
     runs-on: ubuntu-latest
     steps:
-      - run: gh pr merge --squash --match-head-commit "$HEAD" "$PR"
+      - run: gh pr merge --auto --squash --match-head-commit "$HEAD" "$PR"
         env:
           PR: ${{ github.event.pull_request.html_url }}
           HEAD: ${{ github.event.pull_request.head.sha }}
