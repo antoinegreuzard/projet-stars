@@ -51,7 +51,7 @@ Quelques choix :
 
 ## Installation
 
-Il faut PHP 8.3 ou plus récent (la démo tourne sur PHP 8.5), Composer et Node.js 22 ou plus récent. La base par défaut est SQLite.
+Il faut PHP 8.4 ou plus récent (la démo tourne sur PHP 8.5), Composer et Node.js 22 ou plus récent. La base par défaut est SQLite.
 
 ```bash
 git clone https://github.com/antoinegreuzard/projet-stars.git
@@ -101,7 +101,7 @@ curl -X PATCH http://localhost:8000/api/v1/stars/priya-raman/status -H "Accept: 
 | Style et règles Vue | `npm run lint` et `npm run format:check` |
 | Types TypeScript et build | `npm run build` |
 
-L'intégration continue lance tous ces contrôles sur PHP 8.3, 8.4 et 8.5, exige 90 % de couverture, vérifie les failles connues des dépendances et démarre l'image Docker de la démo.
+L'intégration continue lance tous ces contrôles sur PHP 8.4 et 8.5, exige 90 % de couverture, vérifie les failles connues des dépendances et démarre l'image Docker de la démo.
 
 ## Travailler avec des agents de code
 
