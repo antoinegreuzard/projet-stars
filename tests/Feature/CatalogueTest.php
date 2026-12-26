@@ -70,10 +70,10 @@ class CatalogueTest extends TestCase
         $star = Star::factory()->create();
         $url = "/stars/{$star->slug}";
 
-        $this->get($url)->assertForbidden()->assertInertia(fn (Assert $page) => $page
+        $this->get($url)->assertNotFound()->assertInertia(fn (Assert $page) => $page
             ->component('Error')
-            ->where('status', 403));
-        $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
+            ->where('status', 404));
+        $this->actingAs(User::factory()->create())->get($url)->assertNotFound();
         $this->actingAs($star->author)->get($url)->assertOk();
         $this->actingAs(User::factory()->editor()->create())->get($url)->assertOk();
     }

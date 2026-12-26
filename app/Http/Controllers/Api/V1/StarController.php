@@ -73,8 +73,7 @@ class StarController extends Controller
         parameters: [new OA\PathParameter(name: 'slug', required: true, schema: new OA\Schema(type: 'string'))],
         responses: [
             new OA\Response(response: 200, description: 'The profile', content: new OA\JsonContent(ref: '#/components/schemas/Star')),
-            new OA\Response(response: 403, description: 'Not published'),
-            new OA\Response(response: 404, description: 'Not found'),
+            new OA\Response(response: 404, description: 'Not found or not visible'),
         ]
     )]
     public function show(Star $star): StarResource

@@ -5,13 +5,18 @@ namespace App\Policies;
 use App\Enums\StarStatus;
 use App\Models\Star;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class StarPolicy
 {
-    public function view(?User $user, Star $star): bool
+    public function view(?User $user, Star $star): Response
     {
-        return $star->status === StarStatus::Published
-            || ($user !== null && $this->manage($user, $star));
+        if ($star->status === StarStatus::Published
+            || ($user !== null && $this->manage($user, $star))) {
+            return Response::allow();
+        }
+
+        return Response::denyAsNotFound();
     }
 
     /**
