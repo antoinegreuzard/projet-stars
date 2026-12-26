@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Requests\Stars;
+
+use App\Data\StarData;
+use App\Enums\StarCategory;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\Rule;
+
+/**
+ * Shared by the dashboard and the API. Authorization is done by the controllers, through StarPolicy.
+ */
+class SaveStarRequest extends FormRequest
+{
+    /**
+     * @return array<string, list<mixed>>
+     */
+    public function rules(): array
+    {
+        return [
+            'first_name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'category' => ['required', Rule::enum(StarCategory::class)],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'image' => config()->boolean('demo.enabled') ? ['prohibited'] : ['nullable', 'image', 'max:2048'],
+            'remove_image' => ['sometimes', 'boolean'],
+        ];
+    }
+
+    public function toData(): StarData
+    {
+        $image = $this->file('image');
+
+        return new StarData(
+            firstName: $this->string('first_name')->toString(),
+            name: $this->string('name')->toString(),
+            category: StarCategory::from($this->string('category')->toString()),
+            description: $this->filled('description') ? $this->string('description')->toString() : null,
+            image: $image instanceof UploadedFile ? $image : null,
+            removeImage: $this->boolean('remove_image'),
+        );
+    }
+}

@@ -1,59 +1,61 @@
 {
     "openapi": "3.0.0",
     "info": {
-        "title": "My API",
-        "description": "API for managing stars",
-        "contact": {
-            "email": "antoine@antoinegreuzard.fr"
-        },
+        "title": "Projet Stars API",
+        "description": "Browse and manage star profiles.",
         "version": "1.0.0"
     },
     "servers": [
         {
-            "url": "http://127.0.0.1:8000",
-            "description": "API Server"
+            "url": "/"
         }
     ],
     "paths": {
-        "/api/stars": {
+        "/api/v1/stars": {
             "get": {
                 "tags": [
                     "Stars"
                 ],
-                "summary": "Get list of all stars",
-                "description": "Display a listing of the resource.",
-                "operationId": "625b084fd10a832b7ff9d6b3d870edbd",
-                "responses": {
-                    "200": {
-                        "description": "successful operation",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/Star"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/stars/{id}": {
-            "get": {
-                "tags": [
-                    "Stars"
-                ],
-                "summary": "Get a single star by ID",
-                "description": "Display the specified Star.",
-                "operationId": "de76f82e09b1051c1bc06b8b2d47728b",
+                "summary": "List published profiles",
+                "operationId": "55d4410c5535a02c313077522216871e",
                 "parameters": [
                     {
-                        "name": "id",
-                        "in": "path",
-                        "description": "ID of the star",
-                        "required": true,
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "name",
+                                "newest"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
                         "schema": {
                             "type": "integer"
                         }
@@ -61,7 +63,52 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful operation",
+                        "description": "A page of profiles",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Star"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object"
+                                        },
+                                        "meta": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid filter"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Stars"
+                ],
+                "summary": "Create a draft",
+                "operationId": "bce4dad9eba6b2e6434a58921116c90d",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StarInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Draft created",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -70,98 +117,396 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "422": {
+                        "description": "Invalid data"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/stars/{slug}": {
+            "get": {
+                "tags": [
+                    "Stars"
+                ],
+                "summary": "Get a profile",
+                "operationId": "386b9df0d4fc5da3967fbeb682909e85",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The profile",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Star"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not published"
+                    },
                     "404": {
-                        "description": "Star not found"
+                        "description": "Not found"
                     }
                 }
+            },
+            "put": {
+                "tags": [
+                    "Stars"
+                ],
+                "summary": "Replace the content of a profile",
+                "description": "To send a portrait, use POST with multipart/form-data and a _method=PUT field.",
+                "operationId": "c7a7289f6f810f5448489756e3d59142",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StarInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profile saved",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Star"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Not allowed"
+                    },
+                    "422": {
+                        "description": "Invalid data"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Stars"
+                ],
+                "summary": "Delete a profile",
+                "operationId": "2efa83b2f3bbc4a7358c6fc9abb5804c",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Deleted"
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    },
+                    "403": {
+                        "description": "Not allowed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/stars/{slug}/status": {
+            "patch": {
+                "tags": [
+                    "Stars"
+                ],
+                "summary": "Submit, publish or unpublish a profile",
+                "operationId": "f57f34c0e2c3aa74dee7a66befa70c1b",
+                "parameters": [
+                    {
+                        "name": "slug",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "draft",
+                                            "in_review",
+                                            "published"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Status changed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Star"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not allowed"
+                    },
+                    "409": {
+                        "description": "The workflow does not allow this change"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/tokens": {
+            "post": {
+                "tags": [
+                    "Tokens"
+                ],
+                "summary": "Get an API token",
+                "operationId": "719f454b051733b3418daa2a22d13870",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    },
+                                    "device_name": {
+                                        "type": "string",
+                                        "example": "My laptop"
+                                    }
+                                },
+                                "required": [
+                                    "email",
+                                    "password",
+                                    "device_name"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Token created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "token": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Wrong email or password"
+                    }
+                }
+            }
+        },
+        "/api/v1/tokens/current": {
+            "delete": {
+                "tags": [
+                    "Tokens"
+                ],
+                "summary": "Revoke the token used for this request",
+                "operationId": "1460dfe913e7dd3058effe6b83a68995",
+                "responses": {
+                    "204": {
+                        "description": "Token revoked"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
             }
         }
     },
     "components": {
         "schemas": {
-            "Star": {
-                "required": [
-                    "name",
-                    "first_name"
-                ],
+            "StarInput": {
+                "type": "object",
                 "properties": {
-                    "id": {
-                        "description": "Unique identifier for the Star",
-                        "type": "integer",
-                        "format": "int64"
+                    "first_name": {
+                        "type": "string",
+                        "maxLength": 255
                     },
                     "name": {
-                        "description": "Name of the Star",
-                        "type": "string"
-                    },
-                    "first_name": {
-                        "description": "First name of the Star",
-                        "type": "string"
-                    },
-                    "image": {
-                        "description": "URL of the Star's image",
                         "type": "string",
-                        "format": "uri"
+                        "maxLength": 255
+                    },
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "film",
+                            "music",
+                            "sport",
+                            "stage",
+                            "television",
+                            "other"
+                        ]
                     },
                     "description": {
-                        "description": "Description of the Star",
-                        "type": "string"
-                    },
-                    "created_at": {
-                        "description": "Timestamp of user creation",
                         "type": "string",
-                        "format": "date-time"
+                        "nullable": true,
+                        "maxLength": 5000
                     },
-                    "updated_at": {
-                        "description": "Timestamp of last update",
+                    "image": {
                         "type": "string",
-                        "format": "date-time"
+                        "format": "binary",
+                        "description": "2 MB at most",
+                        "nullable": true
                     }
                 },
-                "type": "object"
-            },
-            "User": {
                 "required": [
+                    "first_name",
                     "name",
-                    "email",
-                    "password"
-                ],
+                    "category"
+                ]
+            },
+            "Star": {
+                "type": "object",
                 "properties": {
                     "id": {
-                        "description": "User ID",
                         "type": "integer"
                     },
-                    "name": {
-                        "description": "User's name",
-                        "type": "string"
-                    },
-                    "email": {
-                        "description": "User's email address",
-                        "type": "string"
-                    },
-                    "password": {
-                        "description": "User's password",
-                        "type": "string"
-                    },
-                    "created_at": {
-                        "description": "Timestamp of user creation",
+                    "slug": {
                         "type": "string",
-                        "format": "date-time"
+                        "example": "nora-valmont"
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "example": "Nora"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Valmont"
+                    },
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "film",
+                            "music",
+                            "sport",
+                            "stage",
+                            "television",
+                            "other"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "draft",
+                            "in_review",
+                            "published"
+                        ]
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "image": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true
+                    },
+                    "published_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
                     },
                     "updated_at": {
-                        "description": "Timestamp of last update",
                         "type": "string",
                         "format": "date-time"
                     }
-                },
-                "type": "object"
+                }
+            }
+        },
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "scheme": "bearer"
             }
         }
     },
     "tags": [
         {
             "name": "Stars",
-            "description": "Star endpoints"
+            "description": "Stars"
+        },
+        {
+            "name": "Tokens",
+            "description": "Tokens"
         }
     ]
 }

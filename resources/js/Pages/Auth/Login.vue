@@ -1,16 +1,12 @@
-<script lang="ts" setup>
-import Checkbox from '@/Components/Checkbox.vue'
-import GuestLayout from '@/Layouts/GuestLayout.vue'
-import InputError from '@/Components/InputError.vue'
-import InputLabel from '@/Components/InputLabel.vue'
-import PrimaryButton from '@/Components/PrimaryButton.vue'
-import TextInput from '@/Components/TextInput.vue'
-import { Head, Link, useForm } from '@inertiajs/vue3'
+<script setup lang="ts">
+import AppButton from '@/Components/AppButton.vue'
+import FormField from '@/Components/FormField.vue'
+import AuthLayout from '@/Layouts/AuthLayout.vue'
+import { Link, useForm, usePage } from '@inertiajs/vue3'
 
-defineProps<{
-    canResetPassword?: boolean
-    status?: string
-}>()
+defineProps<{ canResetPassword?: boolean; status?: string }>()
+
+const page = usePage()
 
 const form = useForm({
     email: '',
@@ -18,80 +14,79 @@ const form = useForm({
     remember: false
 })
 
+const loginAs = (email: string, password: string) => {
+    form.email = email
+    form.password = password
+    submit()
+}
+
 const submit = () => {
     form.post(route('login'), {
-        onFinish: () => {
-            form.reset('password')
-        }
+        onFinish: () => form.reset('password')
     })
 }
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Log in" />
-
-        <div v-if="status" class="mb-4 font-medium text-sm text-green-600">
-            {{ status }}
-        </div>
-
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="email" value="Email" />
-
-                <TextInput
-                    id="email"
-                    v-model="form.email"
-                    autocomplete="username"
-                    autofocus
-                    class="mt-1 block w-full"
-                    required
-                    type="email"
-                />
-
-                <InputError :message="form.errors.email" class="mt-2" />
-            </div>
-
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
-
-                <TextInput
-                    id="password"
-                    v-model="form.password"
-                    autocomplete="current-password"
-                    class="mt-1 block w-full"
-                    required
-                    type="password"
-                />
-
-                <InputError :message="form.errors.password" class="mt-2" />
-            </div>
-
-            <div class="block mt-4">
-                <label class="flex items-center">
-                    <!-- eslint-disable-next-line vue/no-v-model-argument -->
-                    <Checkbox v-model:checked="form.remember" name="remember" />
-                    <span class="ms-2 text-sm text-gray-600">Remember me</span>
-                </label>
-            </div>
-
-            <div class="flex items-center justify-end mt-4">
-                <Link
-                    v-if="canResetPassword"
-                    :href="route('password.request')"
-                    class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                    Forgot your password?
-                </Link>
-
-                <PrimaryButton
-                    :class="{ 'opacity-25': form.processing }"
+    <AuthLayout title="Log in" :status="status">
+        <section v-if="page.props.demo" class="mb-10 rounded-lg bg-wing p-5">
+            <h2 class="text-xl">Try the demo</h2>
+            <p class="mt-2">
+                The content is reset regularly. Change anything you like.
+            </p>
+            <div class="mt-4 flex flex-wrap gap-3">
+                <AppButton
+                    v-for="(email, role) in page.props.demo.accounts"
+                    :key="role"
+                    variant="secondary"
                     :disabled="form.processing"
-                    class="ms-4"
+                    @click="loginAs(email, page.props.demo.password)"
+                    >Log in as
+                    {{
+                        role === 'editor' ? 'an editor' : 'a contributor'
+                    }}</AppButton
                 >
-                    Log in
-                </PrimaryButton>
+            </div>
+        </section>
+        <form class="space-y-6" @submit.prevent="submit">
+            <FormField
+                id="email"
+                v-model="form.email"
+                label="Email"
+                type="email"
+                autocomplete="username"
+                required
+                autofocus
+                :error="form.errors.email"
+            />
+            <FormField
+                id="password"
+                v-model="form.password"
+                label="Password"
+                type="password"
+                autocomplete="current-password"
+                required
+                :error="form.errors.password"
+            />
+            <label class="flex items-center gap-2">
+                <input
+                    v-model="form.remember"
+                    type="checkbox"
+                    class="rounded text-curtain focus:ring-curtain"
+                />
+                Stay logged in
+            </label>
+            <div class="flex items-center justify-between gap-4">
+                <AppButton type="submit" :disabled="form.processing"
+                    >Log in</AppButton
+                >
+                <Link
+                    v-if="canResetPassword && !page.props.demo"
+                    :href="route('password.request')"
+                    class="text-link"
+                    >I forgot my password</Link
+                >
             </div>
         </form>
-    </GuestLayout>
+    </AuthLayout>
 </template>

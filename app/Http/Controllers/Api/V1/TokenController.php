@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+use OpenApi\Attributes as OA;
+
+class TokenController extends Controller
+{
+    #[OA\Post(
+        path: '/api/v1/tokens',
+        summary: 'Get an API token',
+        requestBody: new OA\RequestBody(content: new OA\JsonContent(
+            required: ['email', 'password', 'device_name'],
+            properties: [
+                new OA\Property(property: 'email', type: 'string', format: 'email'),
+                new OA\Property(property: 'password', type: 'string', format: 'password'),
+                new OA\Property(property: 'device_name', type: 'string', example: 'My laptop'),
+            ]
+        )),
+        tags: ['Tokens'],
+        responses: [
+            new OA\Response(response: 201, description: 'Token created', content: new OA\JsonContent(
+                properties: [new OA\Property(property: 'token', type: 'string')]
+            )),
+            new OA\Response(response: 422, description: 'Wrong email or password'),
+        ]
+    )]
+    public function store(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+            'device_name' => ['required', 'string', 'max:255'],
+        ]);
+
+        $user = User::query()->firstWhere('email', $request->string('email')->toString());
+
+        if ($user === null || ! Hash::check($request->string('password')->toString(), $user->password)) {
+            throw ValidationException::withMessages(['email' => __('auth.failed')]);
+        }
+
+        return response()->json([
+            'token' => $user->createToken($request->string('device_name')->toString())->plainTextToken,
+        ], 201);
+    }
+
+    #[OA\Delete(
+        path: '/api/v1/tokens/current',
+        summary: 'Revoke the token used for this request',
+        security: [['sanctum' => []]],
+        tags: ['Tokens'],
+        responses: [new OA\Response(response: 204, description: 'Token revoked')]
+    )]
+    public function destroy(#[CurrentUser] User $user): Response
+    {
+        $user->currentAccessToken()->delete();
+
+        return response()->noContent();
+    }
+}

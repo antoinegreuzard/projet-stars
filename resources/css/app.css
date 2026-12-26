@@ -1,1 +1,106 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import '@fontsource-variable/anybody/standard.css';
+@import '@fontsource-variable/instrument-sans';
+@plugin '@tailwindcss/forms';
+
+/*
+ * The palette comes from stage lighting: one coloured gel per category, on white, with velvet for text and actions.
+ */
+@theme {
+    --font-sans:
+        'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Anybody Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-velvet: #34123f;
+    --color-velvet-soft: #6d5376;
+    --color-curtain: #54206a;
+    --color-wing: #f4eff7;
+    --color-line: #ddd2e3;
+    --color-alert: #b3123c;
+}
+
+/* Static: these are read by name at run time, so Tailwind cannot see that they are used. */
+@theme static {
+    --color-gel-film: #ffb629;
+    --color-gel-music: #ff85b5;
+    --color-gel-sport: #5fd49c;
+    --color-gel-stage: #b196ff;
+    --color-gel-television: #55cbef;
+    --color-gel-other: #d6c6de;
+}
+
+@layer base {
+    body {
+        @apply bg-white font-sans text-velvet;
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply font-display font-extrabold text-balance;
+        font-stretch: 125%;
+        letter-spacing: -0.02em;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-curtain);
+        outline-offset: 2px;
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    .control {
+        @apply block w-full rounded-md border-velvet-soft/50 bg-white px-3 py-2.5 text-velvet placeholder:text-velvet-soft focus:border-curtain focus:ring-curtain;
+    }
+
+    .text-link {
+        @apply font-medium underline decoration-velvet-soft/50 underline-offset-4 hover:decoration-velvet;
+    }
+
+    /* The gel is the flat colour, the spotlight a lighter disc of the same colour. */
+    .poster {
+        container-type: inline-size;
+        position: relative;
+        overflow: hidden;
+        background: var(--gel);
+    }
+
+    .poster-spotlight {
+        position: absolute;
+        aspect-ratio: 1;
+        width: 92%;
+        left: var(--spot-x);
+        top: var(--spot-y);
+        border-radius: 50%;
+        background: color-mix(in oklab, var(--gel), white 55%);
+        transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    a:hover > .poster .poster-spotlight,
+    a:focus-visible > .poster .poster-spotlight {
+        transform: translate(var(--spot-move), -4%) scale(1.12);
+    }
+
+    .poster-initials {
+        font-size: 46cqw;
+        line-height: 0.8;
+    }
+
+    .poster-name {
+        font-size: clamp(1.05rem, 11cqw, 4.5rem);
+        line-height: 0.95;
+    }
+}
