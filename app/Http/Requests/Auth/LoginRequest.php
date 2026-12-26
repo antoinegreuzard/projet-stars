@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -41,12 +42,12 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
-
-            throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
-            ]);
+        if (! Auth::attemptWhen(
+            $this->only('email', 'password'),
+            static fn (User $user): bool => $user->hasVerifiedEmail(),
+            $this->boolean('remember')
+        )) {
+            $this->failAuthentication();
         }
 
         RateLimiter::clear($this->throttleKey());
@@ -81,5 +82,19 @@ class LoginRequest extends FormRequest
     public function throttleKey(): string
     {
         return Str::transliterate($this->string('email')->lower().'|'.$this->ip());
+    }
+
+    /**
+     * Reject invalid credentials without disclosing whether the account exists or is verified.
+     *
+     * @throws ValidationException
+     */
+    private function failAuthentication(): never
+    {
+        RateLimiter::hit($this->throttleKey());
+
+        throw ValidationException::withMessages([
+            'email' => trans('auth.failed'),
+        ]);
     }
 }

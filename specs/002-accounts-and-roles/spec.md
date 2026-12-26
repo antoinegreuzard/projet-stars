@@ -12,7 +12,7 @@
 
 ### User Story 1 - Join as a contributor (Priority: P1)
 
-A person signs up, confirms their email address and reaches the dashboard.
+A person signs up, confirms their email address, signs in and reaches the dashboard.
 
 **Why this priority**: Nobody writes without an account.
 
@@ -20,9 +20,10 @@ A person signs up, confirms their email address and reaches the dashboard.
 
 **Acceptance Scenarios**:
 
-1. **Given** a new email address, **When** the person signs up, **Then** they become a contributor and receive a confirmation link.
+1. **Given** a new email address, **When** the person signs up, **Then** they receive a generic continuation, become a contributor and receive a confirmation link.
 2. **Given** an unconfirmed address, **When** the person opens the dashboard, **Then** they are asked to confirm it first.
 3. **Given** a forgotten password, **When** the person asks for a new one, **Then** they receive a link to choose it.
+4. **Given** an existing or unused address, **When** a visitor submits registration or password recovery, **Then** the public response does not reveal whether an account exists.
 
 ### User Story 2 - Appoint an editor (Priority: P2)
 
@@ -54,6 +55,7 @@ A person changes their name, email address or password, or deletes their account
 
 - Someone sends a role in a sign-up or account form: it is ignored.
 - Someone tries many passwords: the sign-in is blocked for a while after five failures.
+- Someone repeatedly submits registration or password recovery: attempts are limited by IP address and submitted email.
 
 ## Requirements
 
@@ -65,6 +67,8 @@ A person changes their name, email address or password, or deletes their account
 - **FR-004**: Changing the password and deleting the account MUST require the current password.
 - **FR-005**: Repeated sign-in failures MUST be slowed down.
 - **FR-006**: Deleting an account MUST keep its profiles and their history.
+- **FR-007**: Registration and password recovery MUST NOT reveal whether an email address already belongs to an account.
+- **FR-008**: A new account MUST confirm its email address before web sign-in or API token creation.
 
 ### Rights
 

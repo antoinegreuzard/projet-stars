@@ -5,25 +5,35 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
-use Illuminate\Container\Attributes\CurrentUser;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class VerifyEmailController extends Controller
 {
     /**
-     * Mark the authenticated user's email address as verified.
+     * Mark the email address from a valid signed link as verified.
      */
-    public function __invoke(EmailVerificationRequest $request, #[CurrentUser] User $user): RedirectResponse
+    public function __invoke(Request $request, string $id, string $hash): RedirectResponse
     {
-        if ($user->hasVerifiedEmail()) {
-            return redirect()->intended(route('dashboard', ['verified' => 1], absolute: false));
-        }
+        $user = User::query()->findOrFail($id);
+        $currentUser = $request->user();
 
-        if ($user->markEmailAsVerified()) {
+        abort_unless(hash_equals(sha1($user->getEmailForVerification()), $hash), 403);
+        abort_if(
+            $currentUser !== null
+            && (string) $currentUser->getAuthIdentifier() !== (string) $user->getAuthIdentifier(),
+            403
+        );
+
+        if (! $user->hasVerifiedEmail() && $user->markEmailAsVerified()) {
             event(new Verified($user));
         }
 
-        return redirect()->intended(route('dashboard', ['verified' => 1], absolute: false));
+        if ($currentUser !== null) {
+            return redirect()->intended(route('dashboard', ['verified' => 1], absolute: false));
+        }
+
+        return redirect(route('login', absolute: false))
+            ->with('status', 'Email verified. You can now log in.');
     }
 }
