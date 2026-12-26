@@ -13,6 +13,13 @@ use RuntimeException;
  */
 class StarImages
 {
+    public function bytes(UploadedFile $file): int
+    {
+        $bytes = $file->getSize();
+
+        return $bytes !== false ? $bytes : throw new RuntimeException('The portrait size could not be read.');
+    }
+
     public function store(UploadedFile $file): string
     {
         $path = $file->store('stars', 'public');

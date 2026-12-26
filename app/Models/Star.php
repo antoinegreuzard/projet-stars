@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $first_name
  * @property string|null $image
+ * @property int $image_bytes
  * @property string|null $description
  * @property StarCategory $category
  * @property StarStatus $status
@@ -55,6 +56,7 @@ class Star extends Model
         return [
             'category' => StarCategory::class,
             'status' => StarStatus::class,
+            'image_bytes' => 'integer',
             'published_at' => 'datetime',
         ];
     }

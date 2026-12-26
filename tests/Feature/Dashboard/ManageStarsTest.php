@@ -55,12 +55,13 @@ class ManageStarsTest extends TestCase
     {
         Storage::fake('public');
         $user = User::factory()->create();
+        $image = UploadedFile::fake()->image('nora.jpg');
 
         $this->actingAs($user)->get('/dashboard/stars/create')->assertOk();
         $this->actingAs($user)->post('/dashboard/stars', [
             ...self::VALID,
             'description' => 'Plays detectives.',
-            'image' => UploadedFile::fake()->image('nora.jpg'),
+            'image' => $image,
             'status' => 'published',
         ])->assertRedirect('/dashboard/stars/nora-valmont');
 
@@ -68,6 +69,7 @@ class ManageStarsTest extends TestCase
         $this->assertSame(StarStatus::Draft, $star->status);
         $this->assertSame($user->id, $star->user_id);
         $this->assertNotNull($star->image);
+        $this->assertSame($image->getSize(), $star->image_bytes);
         Storage::disk('public')->assertExists($star->image);
         $this->assertDatabaseHas('star_activities', ['star_id' => $star->id, 'type' => 'created']);
     }

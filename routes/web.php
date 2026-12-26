@@ -19,11 +19,13 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function ():
 
     Route::name('dashboard.stars.')->prefix('stars')->group(function (): void {
         Route::get('create', [StarController::class, 'create'])->name('create');
-        Route::post('/', [StarController::class, 'store'])->name('store');
         Route::get('{star:slug}', [StarController::class, 'edit'])->name('edit');
-        Route::put('{star:slug}', [StarController::class, 'update'])->name('update');
-        Route::delete('{star:slug}', [StarController::class, 'destroy'])->name('destroy');
-        Route::patch('{star:slug}/status', StarStatusController::class)->name('status');
+        Route::middleware('throttle:star-mutations')->group(function (): void {
+            Route::post('/', [StarController::class, 'store'])->name('store');
+            Route::put('{star:slug}', [StarController::class, 'update'])->name('update');
+            Route::delete('{star:slug}', [StarController::class, 'destroy'])->name('destroy');
+            Route::patch('{star:slug}/status', StarStatusController::class)->name('status');
+        });
     });
 });
 

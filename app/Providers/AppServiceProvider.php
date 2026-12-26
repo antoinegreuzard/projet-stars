@@ -29,5 +29,11 @@ class AppServiceProvider extends ServiceProvider
                     'email' => $user->getEmailForPasswordReset(),
                 ], absolute: false)
         );
+        RateLimiter::for('star-mutations', fn (Request $request): array => [
+            Limit::perMinute((int) config('stars.mutation_rate_limits.per_user'))
+                ->by('star-mutations:user:'.(string) ($request->user()?->getAuthIdentifier() ?? 'guest')),
+            Limit::perMinute((int) config('stars.mutation_rate_limits.per_ip'))
+                ->by('star-mutations:ip:'.($request->ip() ?? 'unknown')),
+        ]);
     }
 }

@@ -7,6 +7,7 @@ use App\Enums\ActivityType;
 use App\Models\Star;
 use App\Models\User;
 use App\Support\StarImages;
+use App\Support\StarQuota;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -14,31 +15,56 @@ use Throwable;
 
 class CreateStar
 {
-    public function __construct(private readonly StarImages $images) {}
+    public function __construct(
+        private readonly StarImages $images,
+        private readonly StarQuota $quota,
+    ) {}
 
     public function __invoke(User $author, StarData $data): Star
     {
-        $star = new Star([
-            'first_name' => $data->firstName,
-            'name' => $data->name,
-            'category' => $data->category,
-            'description' => $data->description,
-            'image' => $data->image ? $this->images->store($data->image) : null,
-        ]);
-        $star->author()->associate($author);
+        $imageBytes = $data->image !== null ? $this->images->bytes($data->image) : 0;
 
         // Another request may take the same slug before this one is saved: try again with a new one.
-        retry(3, fn () => DB::transaction(function () use ($star, $author): void {
-            $star->slug = $this->uniqueSlug($star->full_name);
-            $star->save();
-            $star->activities()->create([
-                'user_id' => $author->id,
-                'type' => ActivityType::Created,
-                'details' => [],
-            ]);
-        }), when: fn (Throwable $e): bool => $e instanceof UniqueConstraintViolationException);
+        return retry(
+            3,
+            fn (): Star => $this->create($author, $data, $imageBytes),
+            when: fn (Throwable $e): bool => $e instanceof UniqueConstraintViolationException,
+        );
+    }
 
-        return $star;
+    private function create(User $author, StarData $data, int $imageBytes): Star
+    {
+        $storedImage = null;
+
+        try {
+            return DB::transaction(function () use ($author, $data, $imageBytes, &$storedImage): Star {
+                $this->quota->assertCanCreate($author, $imageBytes);
+                $storedImage = $data->image !== null ? $this->images->store($data->image) : null;
+
+                $star = new Star([
+                    'first_name' => $data->firstName,
+                    'name' => $data->name,
+                    'category' => $data->category,
+                    'description' => $data->description,
+                    'image' => $storedImage,
+                ]);
+                $star->image_bytes = $imageBytes;
+                $star->author()->associate($author);
+                $star->slug = $this->uniqueSlug($star->full_name);
+                $star->save();
+                $star->activities()->create([
+                    'user_id' => $author->id,
+                    'type' => ActivityType::Created,
+                    'details' => [],
+                ]);
+
+                return $star;
+            });
+        } catch (Throwable $exception) {
+            $this->images->delete($storedImage);
+
+            throw $exception;
+        }
     }
 
     /**
