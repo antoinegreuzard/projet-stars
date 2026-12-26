@@ -119,13 +119,13 @@ const clear = () => {
         </p>
 
         <ul
-            v-if="loading"
+            v-if="loading && stars.data.length"
             aria-hidden="true"
             class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
         >
             <!-- As many posters as before, so that the page keeps its height. -->
             <li
-                v-for="index in stars.data.length || 4"
+                v-for="index in stars.data.length"
                 :key="index"
                 :class="{
                     'col-span-2 row-span-2':

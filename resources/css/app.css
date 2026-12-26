@@ -71,6 +71,10 @@
         @apply rounded-sm bg-line motion-safe:animate-pulse;
     }
 
+    #app:not(:empty) ~ .first-load {
+        display: none;
+    }
+
     .text-link {
         @apply font-medium underline decoration-velvet-soft/50 underline-offset-4 hover:decoration-velvet;
     }

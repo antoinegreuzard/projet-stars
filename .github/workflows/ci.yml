@@ -83,6 +83,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - run: npm test
       - name: Type check and build
         run: npm run build
       - run: npm audit

@@ -114,12 +114,12 @@ const submitSearch = () =>
         </div>
 
         <ul
-            v-if="loading"
+            v-if="loading && stars.data.length"
             aria-hidden="true"
             class="mt-6 divide-y divide-line border-y border-line"
         >
             <li
-                v-for="index in stars.data.length || 4"
+                v-for="index in stars.data.length"
                 :key="index"
                 class="grid grid-cols-[3rem_1fr_auto] items-center gap-4 py-3 sm:grid-cols-[3rem_1fr_8rem_9rem_7rem] sm:px-3"
             >
