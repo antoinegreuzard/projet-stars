@@ -96,4 +96,17 @@ class ProfileTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_a_new_address_does_not_lock_its_owner_out(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->patch('/profile', ['name' => $user->name, 'email' => 'typing-error@example.com']);
+        $this->post('/logout');
+        $this->post('/login', ['email' => 'typing-error@example.com', 'password' => 'password']);
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertFalse($user->refresh()->hasVerifiedEmail());
+        $this->get('/dashboard')->assertRedirect(route('verification.notice', absolute: false));
+    }
 }

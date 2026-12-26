@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@/i18n'
 import AppButton from '@/Components/AppButton.vue'
 import FormField from '@/Components/FormField.vue'
 import AuthLayout from '@/Layouts/AuthLayout.vue'
@@ -28,11 +29,15 @@ const submit = () => {
 </script>
 
 <template>
-    <AuthLayout title="Log in" :status="status">
+    <AuthLayout :title="t('Log in')" :status="status">
         <section v-if="page.props.demo" class="mb-10 rounded-lg bg-wing p-5">
-            <h2 class="text-xl">Try the demo</h2>
+            <h2 class="text-xl">{{ t('Try the demo') }}</h2>
             <p class="mt-2">
-                The content is reset regularly. Change anything you like.
+                {{
+                    t(
+                        'The content is reset regularly. Change anything you like.'
+                    )
+                }}
             </p>
             <div class="mt-4 flex flex-wrap gap-3">
                 <AppButton
@@ -41,9 +46,10 @@ const submit = () => {
                     variant="secondary"
                     :disabled="form.processing"
                     @click="loginAs(email, page.props.demo.password)"
-                    >Log in as
-                    {{
-                        role === 'editor' ? 'an editor' : 'a contributor'
+                    >{{
+                        role === 'editor'
+                            ? t('Log in as an editor')
+                            : t('Log in as a contributor')
                     }}</AppButton
                 >
             </div>
@@ -52,7 +58,7 @@ const submit = () => {
             <FormField
                 id="email"
                 v-model="form.email"
-                label="Email"
+                :label="t('Email')"
                 type="email"
                 autocomplete="username"
                 required
@@ -62,7 +68,7 @@ const submit = () => {
             <FormField
                 id="password"
                 v-model="form.password"
-                label="Password"
+                :label="t('Password')"
                 type="password"
                 autocomplete="current-password"
                 required
@@ -74,19 +80,26 @@ const submit = () => {
                     type="checkbox"
                     class="rounded text-curtain focus:ring-curtain"
                 />
-                Stay logged in
+                {{ t('Stay logged in') }}
             </label>
             <div class="flex items-center justify-between gap-4">
-                <AppButton type="submit" :disabled="form.processing"
-                    >Log in</AppButton
-                >
+                <AppButton type="submit" :disabled="form.processing">{{
+                    t('Log in')
+                }}</AppButton>
                 <Link
                     v-if="canResetPassword && !page.props.demo"
                     :href="route('password.request')"
                     class="text-link"
-                    >I forgot my password</Link
+                    >{{ t('I forgot my password') }}</Link
                 >
             </div>
+            <p v-if="canResetPassword && !page.props.demo">
+                {{
+                    t(
+                        'Just signed up? Open the link we sent you first. If you cannot find it, choose a new password: that confirms your address too.'
+                    )
+                }}
+            </p>
         </form>
     </AuthLayout>
 </template>

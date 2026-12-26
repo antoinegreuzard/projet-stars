@@ -36,4 +36,17 @@ class TokenTest extends TestCase
         $this->postJson('/api/v1/tokens', $credentials)->assertTooManyRequests();
         $this->assertDatabaseEmpty('personal_access_tokens');
     }
+
+    public function test_unverified_user_cannot_receive_a_token(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->postJson('/api/v1/tokens', [
+            'email' => $user->email,
+            'password' => 'password',
+            'device_name' => 'Laptop',
+        ])->assertJsonValidationErrorFor('email');
+
+        $this->assertDatabaseEmpty('personal_access_tokens');
+    }
 }

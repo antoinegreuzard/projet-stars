@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import StarPoster from '@/Components/StarPoster.vue'
 import StatusBadge from '@/Components/StatusBadge.vue'
-import { categoryLabels } from '@/labels'
+import { biography, t } from '@/i18n'
+import { categoryLabel } from '@/labels'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import type { Star } from '@/types'
 import { Head, Link } from '@inertiajs/vue3'
+import { computed } from 'vue'
 
-defineProps<{ star: Star; related: Star[] }>()
+const props = defineProps<{ star: Star; related: Star[] }>()
+
+const text = computed(() => biography(props.star))
 </script>
 
 <template>
@@ -30,19 +34,24 @@ defineProps<{ star: Star; related: Star[] }>()
                     :style="{
                         background: `var(--color-gel-${star.category})`
                     }"
-                    >{{ categoryLabels[star.category] }}</Link
+                    >{{ categoryLabel(star.category) }}</Link
                 >
                 <p
                     class="mt-8 max-w-prose text-lg leading-relaxed whitespace-pre-line"
+                    :lang="text?.language"
                 >
-                    {{ star.description ?? 'No biography yet.' }}
+                    {{ text?.text ?? t('No biography yet.') }}
                 </p>
             </div>
         </article>
 
         <section v-if="related.length" class="mt-16">
             <h2 class="text-2xl">
-                More in {{ categoryLabels[star.category].toLowerCase() }}
+                {{
+                    t('More in :category', {
+                        category: categoryLabel(star.category).toLowerCase()
+                    })
+                }}
             </h2>
             <ul class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
                 <li v-for="other in related" :key="other.id">

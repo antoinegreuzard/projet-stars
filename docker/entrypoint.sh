@@ -1,6 +1,11 @@
 #!/bin/sh
 set -e
 
+# A pull request preview inherits the settings of the demo, but has its own address.
+if [ "$IS_PULL_REQUEST" = "true" ]; then
+    APP_URL=
+fi
+
 # Render gives the public address of the service at run time.
 export APP_URL="${APP_URL:-${RENDER_EXTERNAL_URL:-http://localhost:8080}}"
 
