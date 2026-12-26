@@ -14,11 +14,13 @@ const props = defineProps<{
     star: Star | null
     categories: CategoryOption[]
     activities: Activity[]
+    returned: Activity | null
     can: { update: boolean; delete: boolean; transitions: Status[] }
 }>()
 
 const page = usePage()
 const deleteDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
+const returnDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
 const preview = ref<string | null>(null)
 
 const form = useForm({
@@ -82,12 +84,34 @@ const save = () => {
     )
 }
 
+const statusForm = useForm({ status: 'draft' as Status, comment: '' })
+
+// A comment typed in a window that was then closed must not go with another change.
+statusForm.transform(({ status, comment }) =>
+    status === 'draft' ? { status, comment } : { status }
+)
+
+/** Editors are offered to explain why a profile returns to draft. */
+const isReviewer = computed(() => page.props.auth.user?.role === 'editor')
+
 const changeStatus = (status: Status) => {
-    if (props.star) {
-        router.patch(route('dashboard.stars.status', props.star.slug), {
-            status
-        })
-    }
+    if (!props.star) return
+
+    statusForm.status = status
+    statusForm.patch(route('dashboard.stars.status', props.star.slug), {
+        onSuccess: () => {
+            returnDialog.value?.close()
+            statusForm.reset()
+        },
+        onError: errors => {
+            if (!errors.comment) returnDialog.value?.close()
+        }
+    })
+}
+
+const chooseStatus = (status: Status) => {
+    if (status === 'draft' && isReviewer.value) returnDialog.value?.open()
+    else changeStatus(status)
 }
 
 const destroy = () => {
@@ -120,8 +144,8 @@ onBeforeUnmount(() => setImage(null))
                 v-for="status in can.transitions"
                 :key="status"
                 :variant="status === 'draft' ? 'secondary' : 'primary'"
-                :disabled="form.isDirty"
-                @click="changeStatus(status)"
+                :disabled="form.isDirty || statusForm.processing"
+                @click="chooseStatus(status)"
                 >{{ transitionLabel(star.status, status) }}</AppButton
             >
             <Link :href="route('stars.show', star.slug)" class="text-link px-2">
@@ -134,6 +158,19 @@ onBeforeUnmount(() => setImage(null))
         <p v-if="page.props.errors.status" role="alert" class="mt-3 text-alert">
             {{ page.props.errors.status }}
         </p>
+
+        <section
+            v-if="returned"
+            class="mt-6 max-w-3xl rounded-md bg-wing p-4"
+            aria-labelledby="returned-title"
+        >
+            <h2 id="returned-title" class="text-lg">
+                Comment from {{ returned.user ?? 'a deleted account' }}
+            </h2>
+            <p class="mt-2 wrap-anywhere whitespace-pre-line">
+                {{ returned.details.comment }}
+            </p>
+        </section>
 
         <div class="mt-10 grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-16">
             <form @submit.prevent="save">
@@ -270,6 +307,12 @@ onBeforeUnmount(() => setImage(null))
                                 }}
                                 UTC</time
                             >
+                            <p
+                                v-if="activity.details.comment"
+                                class="mt-1 border-l-2 border-line pl-3 wrap-anywhere whitespace-pre-line"
+                            >
+                                {{ activity.details.comment }}
+                            </p>
                         </li>
                     </ol>
                 </section>
@@ -285,6 +328,27 @@ onBeforeUnmount(() => setImage(null))
             <p>
                 The profile, its portrait and its history are deleted for good.
             </p>
+        </ConfirmDialog>
+
+        <ConfirmDialog
+            v-if="star"
+            ref="returnDialog"
+            :title="`${transitionLabel(star.status, 'draft')}?`"
+            :confirm="transitionLabel(star.status, 'draft')"
+            variant="primary"
+            :processing="statusForm.processing"
+            @confirm="changeStatus('draft')"
+        >
+            <FormField
+                id="comment"
+                v-model="statusForm.comment"
+                label="Comment for the author (optional)"
+                hint="It stays in the history and is sent by email."
+                multiline
+                rows="5"
+                maxlength="2000"
+                :error="statusForm.errors.comment"
+            />
         </ConfirmDialog>
     </AppLayout>
 </template>

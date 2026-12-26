@@ -19,7 +19,7 @@ class StarStatusController extends Controller
         #[CurrentUser] User $user,
         ChangeStarStatus $changeStatus,
     ): RedirectResponse {
-        $star = $changeStatus($user, $star, $request->status());
+        $star = $changeStatus($user, $star, $request->status(), $request->comment());
 
         return to_route('dashboard.stars.edit', $star)->with('success', match ($star->status) {
             StarStatus::Published => 'Published.',

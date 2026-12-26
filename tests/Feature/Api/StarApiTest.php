@@ -107,6 +107,18 @@ class StarApiTest extends TestCase
         $this->assertDatabaseEmpty('stars');
     }
 
+    public function test_a_return_to_draft_can_carry_a_comment(): void
+    {
+        $star = Star::factory()->inReview()->create();
+        Sanctum::actingAs(User::factory()->editor()->create());
+        $url = "/api/v1/stars/{$star->slug}/status";
+
+        $this->patchJson($url, ['status' => 'published', 'comment' => 'Great.'])->assertJsonValidationErrors('comment');
+        $this->patchJson($url, ['status' => 'draft', 'comment' => 'Add a date.'])->assertOk()->assertJsonMissingPath('comment');
+
+        $this->assertSame('Add a date.', $star->activities()->sole()->details['comment']);
+    }
+
     public function test_a_contributor_cannot_touch_the_stars_of_others(): void
     {
         $star = Star::factory()->create();

@@ -2,7 +2,15 @@
 import AppButton from '@/Components/AppButton.vue'
 import { ref } from 'vue'
 
-defineProps<{ title: string; confirm: string; processing?: boolean }>()
+withDefaults(
+    defineProps<{
+        title: string
+        confirm: string
+        variant?: 'primary' | 'danger'
+        processing?: boolean
+    }>(),
+    { variant: 'danger' }
+)
 const emit = defineEmits<{ confirm: [] }>()
 
 // The native dialog brings the focus trap, the Escape key and the inert background.
@@ -29,7 +37,7 @@ defineExpose({
                 >
                 <AppButton
                     type="submit"
-                    variant="danger"
+                    :variant="variant"
                     :disabled="processing"
                 >
                     {{ confirm }}

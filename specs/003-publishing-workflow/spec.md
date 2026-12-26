@@ -89,6 +89,6 @@ An author or an editor reads the history of a profile.
 
 ## Assumptions
 
-- An editor does not explain a refusal in the application.
+- Explaining a return to draft is described in [Review comments](../006-review-comments/spec.md).
 - The history shows which fields changed, not their previous values.
 - Rights by role are in [Accounts and roles](../002-accounts-and-roles/spec.md).

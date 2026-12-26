@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Actions\Stars\CreateStar;
 use App\Actions\Stars\DeleteStar;
 use App\Actions\Stars\UpdateStar;
+use App\Enums\ActivityType;
 use App\Enums\StarCategory;
 use App\Enums\StarStatus;
 use App\Http\Controllers\Controller;
@@ -55,6 +56,7 @@ class StarController extends Controller
             'star' => null,
             'categories' => StarCategory::options(),
             'activities' => [],
+            'returned' => null,
             'can' => ['update' => true, 'delete' => false, 'transitions' => []],
         ]);
     }
@@ -71,6 +73,9 @@ class StarController extends Controller
     public function edit(Star $star, #[CurrentUser] User $user): Response
     {
         Gate::authorize('manage', $star);
+        $lastChange = $star->status === StarStatus::Draft
+            ? $star->activities()->with('user')->where('type', ActivityType::StatusChanged)->latest('id')->first()
+            : null;
 
         return Inertia::render('Dashboard/Edit', [
             'star' => new StarResource($star),
@@ -78,6 +83,7 @@ class StarController extends Controller
             'activities' => StarActivityResource::collection(
                 $star->activities()->with('user')->latest('id')->limit(20)->get()
             ),
+            'returned' => isset($lastChange->details['comment']) ? new StarActivityResource($lastChange) : null,
             'can' => [
                 'update' => $user->can('update', $star),
                 'delete' => $user->can('delete', $star),
