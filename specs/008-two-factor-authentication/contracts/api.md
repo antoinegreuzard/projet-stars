@@ -18,6 +18,8 @@ Only `POST /api/v1/tokens` changes. It gains one optional field.
 | 25 active tokens | 422 | `errors.device_name`: revoke an existing token before creating another |
 | 5 wrong codes in 15 minutes | 429 | `Retry-After` gives the seconds to wait |
 
+A request refused for another reason than the code does not use it up, even when several arrive together: the same code still works afterwards.
+
 A program knows that a code is needed when `errors` contains `code`. The word never appears unless the password is correct: the answer does not tell anyone else that the account exists or is protected.
 
 ## Unchanged

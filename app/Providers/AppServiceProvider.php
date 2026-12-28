@@ -23,6 +23,15 @@ use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        // The dates are in UTC. In the time zone of the server, those of the hour skipped in spring would be refused.
+        config([
+            'database.connections.mysql.timezone' => '+00:00',
+            'database.connections.mariadb.timezone' => '+00:00',
+        ]);
+    }
+
     public function boot(): void
     {
         // Only the public pages, for search engines. A form drawn before its scripts load could be sent too early, with

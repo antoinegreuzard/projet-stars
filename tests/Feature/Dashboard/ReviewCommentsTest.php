@@ -47,7 +47,8 @@ class ReviewCommentsTest extends TestCase
         $this->changeStatus(User::factory()->editor()->create(), $star, ['status' => 'draft', 'comment' => ' '])
             ->assertSessionHasNoErrors();
 
-        $this->assertSame(['from' => 'published', 'to' => 'draft'], $star->activities()->sole()->details);
+        // MySQL does not keep the order of the keys.
+        $this->assertEquals(['from' => 'published', 'to' => 'draft'], $star->activities()->sole()->details);
         $this->actingAs($star->author)->get("/dashboard/stars/{$star->slug}")
             ->assertInertia(fn (AssertableInertia $page) => $page->where('returned', null));
         Notification::assertSentTo(

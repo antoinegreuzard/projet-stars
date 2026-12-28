@@ -56,7 +56,7 @@ class LoginRequest extends FormRequest
 
         if (! Auth::attemptWhen(
             $this->only('email', 'password'),
-            $this->mayEnterWithPassword(...),
+            fn (User $user): bool => $limiter->countsTogether($email, $user->email) && $this->mayEnterWithPassword($user),
             $this->boolean('remember')
         ) && $this->needsCode === null) {
             $limiter->hit($email, $ip);
