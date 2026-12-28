@@ -53,7 +53,7 @@ Route::middleware('auth')->group(function (): void {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('block-in-demo')->name('profile.destroy');
     Route::delete('/profile/tokens/{token}', [ApiTokenController::class, 'destroy'])
         ->whereNumber('token')
-        ->middleware('block-in-demo')
+        ->middleware(['block-in-demo', 'throttle:token-revocations'])
         ->name('profile.tokens.destroy');
 
     Route::middleware('block-in-demo')->prefix('profile/two-factor')->name('profile.two-factor.')->group(function (): void {

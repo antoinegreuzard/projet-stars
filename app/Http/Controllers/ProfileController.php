@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
 use App\Rules\CurrentPassword;
+use App\Support\ApiTokenLimits;
 use App\Support\Authenticator;
 use App\Support\TwoFactorSession;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -39,6 +40,7 @@ class ProfileController extends Controller
                 ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
                 ->latest()
                 ->latest('id')
+                ->limit(ApiTokenLimits::MAX_ACTIVE)
                 ->get(['id', 'name', 'last_used_at', 'expires_at', 'created_at']),
             'twoFactor' => [
                 'enabled' => $user->hasTwoFactor(),

@@ -66,6 +66,8 @@ A person changes their name, email address or password, or deletes their account
 - Someone tries many accounts from one IP address, or one account from many: the sign-in is blocked for a while after 20 failures from the IP address, or 10 on the account. On the demo, whose passwords are public, failures on an account do not block the other visitors.
 - Someone repeatedly signs up from one address: registration is blocked for a while after five attempts.
 - Someone repeatedly submits registration or password recovery: attempts are limited by IP address and submitted email.
+- Someone with 25 active API tokens must revoke one before creating another. Expired tokens do not count.
+- Repeated token revocations are limited per account and IP address, including attempts for unknown identifiers.
 
 ## Requirements
 
@@ -83,7 +85,7 @@ A person changes their name, email address or password, or deletes their account
 - **FR-010**: Registration, password recovery, sign-in and token requests MUST NOT reveal whether an email address already belongs to an account, by their answer or by the time it takes.
 - **FR-011**: A new account MUST confirm its email address before web sign-in or API token creation. An account that changes its address later can still sign in.
 - **FR-012**: Opening a confirmation link MUST NOT be enough to activate an account: the person also signs in with its password, or chooses a new one from a reset link.
-- **FR-013**: The account page MUST list the active API tokens of the person, with their name and their dates of creation, last use and expiry, never the token itself. The person MUST be able to revoke each of them without their password, and MUST NOT reach those of someone else.
+- **FR-013**: The account page MUST list at most the 25 active API tokens of the person, with their name and their dates of creation, last use and expiry, never the token itself. The person MUST be able to revoke each of them without their password, and MUST NOT reach those of someone else. Revocation MUST use a bounded ownership query.
 - **FR-014**: Any person MUST be able to protect their account with two-factor authentication, as described in [specification 008](../008-two-factor-authentication/spec.md).
 - **FR-015**: An editor without two-factor authentication MUST have the rights of a contributor until they turn it on, and MUST NOT be able to turn it off afterwards.
 
