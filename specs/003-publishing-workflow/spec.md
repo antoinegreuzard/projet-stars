@@ -60,7 +60,7 @@ An author or an editor reads the history of a profile.
 - A profile would get an address that the dashboard uses, such as `create`: its address gets a random ending.
 - An editor publishes their own profile: they do not receive an email.
 - A profile or its author is deleted before the email leaves: no email is sent.
-- A portrait is replaced or its profile deleted: the old file is deleted.
+- A portrait is replaced or its profile deleted: the old file and its smaller copies are deleted.
 
 ## Requirements
 
@@ -76,10 +76,10 @@ An author or an editor reads the history of a profile.
 - **FR-008**: The author MUST be told by email when someone else publishes their profile.
 - **FR-009**: Unpublishing MUST clear the publication date.
 - **FR-010**: Deleting a profile MUST ask for confirmation.
-- **FR-011**: Profile counts and portrait bytes MUST stay within the configured per-author and service-wide limits.
+- **FR-011**: Profile counts and portrait bytes MUST stay within the configured per-author and service-wide limits. Smaller copies are not counted: each weighs less than its portrait, and there are three at most.
 - **FR-012**: Site and API mutations MUST be rate limited by both account and IP address.
 - **FR-013**: While the dashboard list takes more than 200 ms to arrive, placeholders MUST take the place of the profiles listed, if any, without moving the page.
-- **FR-014**: The place, date and device recorded in a portrait MUST be removed before it is stored. Only its orientation, its colour profile and the mention of an AI-made image are kept.
+- **FR-014**: The place, date and device recorded in a portrait MUST be removed before it is stored. Only its orientation, its colour profile and the mention of an AI-made image are kept. Smaller copies are turned upright and keep the other two.
 
 ### Key Entities
 

@@ -31,7 +31,7 @@ class StarImages
     public function delete(?string $image): void
     {
         if ($image !== null && ! Str::isUrl($image)) {
-            Storage::disk('public')->delete($image);
+            Storage::disk('public')->delete([$image, ...ReducedPortrait::copyPaths($image)]);
         }
     }
 

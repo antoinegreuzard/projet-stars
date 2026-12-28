@@ -317,7 +317,7 @@ onBeforeUnmount(() => setImage(null))
 
             <aside class="space-y-10">
                 <div class="max-w-xs">
-                    <StarPoster :star="poster" show-name />
+                    <StarPoster :star="poster" show-name sizes="320px" />
                 </div>
                 <section v-if="activities.length">
                     <h2 class="text-xl">{{ t('History') }}</h2>
