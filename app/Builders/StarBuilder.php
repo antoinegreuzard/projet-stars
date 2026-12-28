@@ -7,7 +7,8 @@ use App\Enums\StarSort;
 use App\Enums\StarStatus;
 use App\Models\Star;
 use App\Models\User;
-use App\Support\SearchText;
+use App\Support\SearchTerm;
+use App\Support\SearchTerms;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -58,15 +59,29 @@ class StarBuilder extends Builder
     }
 
     /**
-     * Every word must match the first name or the last name, in any order. Accents and capitals do not count.
+     * Every word must match the name or a biography, in any order. The profiles whose name matches them all come first.
      */
     public function search(string $search): self
     {
-        foreach (preg_split('/\s+/u', SearchText::normalize($search), flags: PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
-            // What the visitor types is text: "%" and "_" are not wildcards.
-            $this->whereRaw("search_name like ? escape '!'", ['%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $word).'%']);
+        $terms = SearchTerms::from($search);
+        $inName = "search_name like ? escape '!'";
+
+        if (! $terms->includeBiographies) {
+            foreach ($terms->all as $term) {
+                $this->whereRaw($inName, [$term->namePattern()]);
+            }
+
+            return $this;
         }
 
-        return $this;
+        foreach ($terms->all as $term) {
+            // In parentheses: the "or" must not let through the profiles that the rest of the query hides.
+            $this->whereRaw("({$inName} or search_text like ?)", [$term->namePattern(), $term->biographyPattern()]);
+        }
+
+        return $this->orderByRaw(
+            'case when '.implode(' and ', array_fill(0, count($terms->all), $inName)).' then 0 else 1 end',
+            array_map(fn (SearchTerm $term): string => $term->namePattern(), $terms->all),
+        );
     }
 }

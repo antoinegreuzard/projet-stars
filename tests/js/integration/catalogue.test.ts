@@ -1,5 +1,6 @@
+import { setLanguage } from '@/i18n'
 import { expect, test, vi } from 'vitest'
-import { paginated, star } from '../support/data'
+import { catalogueStar, paginated, star } from '../support/data'
 import {
     click,
     find,
@@ -14,7 +15,10 @@ import {
 } from '../support/page'
 
 const catalogue = (values: Record<string, unknown> = {}) => ({
-    stars: paginated([star(), star({ id: 2, slug: 'rosa', name: 'Iglesias' })]),
+    stars: paginated([
+        catalogueStar(),
+        catalogueStar({ id: 2, slug: 'rosa', name: 'Iglesias' })
+    ]),
     filters: { search: '', category: null, sort: 'name' },
     categories: ['film', 'music'],
     ...values
@@ -29,10 +33,80 @@ test('each star links to its page', async () => {
 })
 
 test('the first of more than four stars takes more room', async () => {
-    const stars = [1, 2, 3, 4, 5].map(id => star({ id, slug: `star-${id}` }))
+    const stars = [1, 2, 3, 4, 5].map(id =>
+        catalogueStar({ id, slug: `star-${id}` })
+    )
     await openPage('Stars/Index', catalogue({ stars: paginated(stars) }))
     expect(document.querySelectorAll('.row-span-2')).toHaveLength(1)
 })
+
+const passage = (language: 'en' | 'fr', text: string, marked: string) => ({
+    language,
+    parts: [
+        { text, marked: false },
+        { text: marked, marked: true }
+    ]
+})
+
+test('a passage explains why a star is found, in the language of the visitor', async () => {
+    const jonas = catalogueStar({
+        passages: [
+            passage('en', '<b>Became</b> a ', 'comedian'),
+            passage('fr', 'Devenu ', 'humoriste')
+        ]
+    })
+    await openPage('Stars/Index', catalogue({ stars: paginated([jonas]) }))
+    const shown = find('main li p[lang]')
+    expect(shown.lang).toBe('en')
+    expect(shown.textContent).toBe('<b>Became</b> a comedian')
+    expect(find('main li mark').textContent).toBe('comedian')
+    // The link keeps the name as its only label.
+    expect(find('[aria-label="Nora Valmont"]').contains(shown)).toBe(false)
+
+    // The back button restores a page loaded before the change of language.
+    setLanguage('fr')
+    await settle()
+    expect(find('main li p[lang]').lang).toBe('fr')
+    expect(find('main li mark').textContent).toBe('humoriste')
+    expect(document.querySelector('main li p[lang=en]')).toBeNull()
+})
+
+test('a passage may only exist in the other language', async () => {
+    setLanguage('fr')
+    const jonas = catalogueStar({
+        passages: [passage('en', 'Became a ', 'comedian')]
+    })
+    await openPage(
+        'Stars/Index',
+        catalogue({ stars: paginated([jonas]), language: 'fr' })
+    )
+    expect(find('main li p[lang]').lang).toBe('en')
+})
+
+test('the posters have the same size next to passages', async () => {
+    const stars = [1, 2, 3, 4, 5].map(id =>
+        catalogueStar({
+            id,
+            slug: `star-${id}`,
+            passages: id === 5 ? [passage('en', 'A ', 'comedian')] : []
+        })
+    )
+    await openPage('Stars/Index', catalogue({ stars: paginated(stars) }))
+    expect(document.querySelector('.row-span-2')).toBeNull()
+})
+
+test.each([
+    ['en', 'Search by name or biography', 'Name or biography'],
+    ['fr', 'Rechercher par nom ou biographie', 'Nom ou biographie']
+])(
+    'the search field says what it covers, in %s',
+    async (language, label, hint) => {
+        await openPage('Stars/Index', catalogue({ language }))
+        const field = find<HTMLInputElement>('[type=search]')
+        expect(field.getAttribute('aria-label')).toBe(label)
+        expect(field.placeholder).toBe(hint)
+    }
+)
 
 test('typing sends one search, once the visitor stops', async () => {
     await openPage('Stars/Index', catalogue())

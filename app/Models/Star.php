@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $first_name
  * @property string $search_name
+ * @property string|null $search_text The words of both biographies
  * @property string|null $image
  * @property int $image_bytes
  * @property string|null $description
@@ -60,6 +61,10 @@ class Star extends Model
         static::saving(function (Star $star): void {
             if ($star->isDirty(['first_name', 'name'])) {
                 $star->search_name = SearchText::normalize($star->full_name);
+            }
+
+            if ($star->isDirty(['description', 'description_fr'])) {
+                $star->search_text = SearchText::ofBiographies($star->description, $star->description_fr);
             }
         });
     }

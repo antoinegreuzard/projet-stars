@@ -1,5 +1,9 @@
 {{-- Shown while the scripts load. The stylesheet hides it as soon as Vue has filled #app. --}}
-@php($stars = count($page['props']['stars']['data'] ?? []))
+@php
+    $results = $page['props']['stars']['data'] ?? [];
+    $stars = count($results);
+    $hasLargePoster = $stars > 4 && array_filter(array_column($results, 'passages')) === [];
+@endphp
 <div class="first-load" aria-hidden="true">
     {{-- On a phone, the menu takes one more line, or two once logged in. --}}
     <div class="{{ auth()->check() ? 'h-34' : 'h-25' }} bg-velvet sm:h-16"></div>
@@ -31,11 +35,15 @@
             <div class="skeleton mt-5 h-22 w-full max-w-xl sm:h-10"></div>
             <div class="skeleton mt-10 h-6 w-20"></div>
             <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-                @for ($i = 0; $i < $stars; $i++)
-                    <div @class(['col-span-2 row-span-2' => $i === 0 && $stars > 4])>
+                @foreach ($results as $star)
+                    <div @class(['col-span-2 row-span-2' => $loop->first && $hasLargePoster])>
                         <div class="skeleton aspect-4/5 w-full"></div>
+                        {{-- The passage that SearchPassage.vue will show, unseen, to keep its room. --}}
+                        @if ($passage = collect($star['passages'])->firstWhere('language', app()->getLocale()) ?? $star['passages'][0] ?? null)
+                            <p class="search-passage invisible">@foreach ($passage['parts'] as ['text' => $text, 'marked' => $marked])<{{ $marked ? 'mark' : 'span' }}>{{ $text }}</{{ $marked ? 'mark' : 'span' }}>@endforeach</p>
+                        @endif
                     </div>
-                @endfor
+                @endforeach
             </div>
         @endif
     </div>

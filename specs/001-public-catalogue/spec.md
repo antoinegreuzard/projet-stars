@@ -21,7 +21,7 @@ A visitor looks for someone by name, narrows the list by category and opens a pr
 **Acceptance Scenarios**:
 
 1. **Given** published and unpublished profiles, **When** a visitor opens the home page, **Then** only the published ones are listed.
-2. **Given** a star named "Mei Tanaka-Roux", **When** the visitor types "tanaka mei", **Then** the profile is found: every word must match the first or last name, in any order.
+2. **Given** a star named "Mei Tanaka-Roux", **When** the visitor types "tanaka mei", **Then** the profile is found: every word must match the name or a biography, in any order, as described in [011](../011-search-in-biographies/spec.md).
 3. **Given** a category, **When** the visitor selects it, **Then** only its stars remain, and the search still applies.
 4. **Given** a search, **When** the visitor copies the address, **Then** it opens the same results elsewhere.
 5. **Given** no result, **When** the list is empty, **Then** the page says so and offers to clear the search.
@@ -54,7 +54,7 @@ A visitor reads the description of a star and discovers others from the same cat
 ### Functional Requirements
 
 - **FR-001**: The catalogue MUST list published profiles only, whatever the parameters in the address.
-- **FR-002**: Visitors MUST be able to search by first and last name, up to 100 characters. Accents and capitals MUST NOT matter, and `%` and `_` MUST be plain characters.
+- **FR-002**: Visitors MUST be able to search by name and by the words of the biographies, up to 100 characters, as described in [011](../011-search-in-biographies/spec.md). Accents and capitals MUST NOT matter, and `%` and `_` MUST be plain characters.
 - **FR-003**: Visitors MUST be able to filter by one category: film, music, sport, stage, television or other.
 - **FR-004**: Visitors MUST be able to sort by name, the default, or by newest first, from the date of publication.
 - **FR-005**: The list MUST show 12 profiles per page by default, and 50 at most.
@@ -83,5 +83,5 @@ A visitor reads the description of a star and discovers others from the same cat
 
 ## Assumptions
 
-- The search covers names, not descriptions.
+- The search covers names and biographies, not categories. Names come first.
 - The interface is in French and in English, as described in [007](../007-french-and-english/spec.md).

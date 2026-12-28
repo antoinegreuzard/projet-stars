@@ -1,5 +1,6 @@
 import type {
     Activity,
+    CatalogueStar,
     CurrentUser,
     DashboardStar,
     Paginated,
@@ -21,6 +22,10 @@ export const star = (values: Partial<Star> = {}): Star => ({
     updated_at: '2026-03-02T10:00:00.000000Z',
     ...values
 })
+
+export const catalogueStar = (
+    values: Partial<CatalogueStar> = {}
+): CatalogueStar => ({ ...star(), passages: [], ...values })
 
 export const dashboardStar = (
     values: Partial<DashboardStar> = {}

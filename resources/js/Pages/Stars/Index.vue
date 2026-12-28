@@ -3,15 +3,16 @@ import { starCount, t } from '@/i18n'
 import { categoryLabel } from '@/labels'
 import PageMeta from '@/Components/PageMeta.vue'
 import PageLinks from '@/Components/PageLinks.vue'
+import SearchPassage from '@/Components/SearchPassage.vue'
 import StarPoster from '@/Components/StarPoster.vue'
 import { useListLoading } from '@/composables/useListLoading'
 import AppLayout from '@/Layouts/AppLayout.vue'
-import type { Category, Paginated, Star } from '@/types'
+import type { CatalogueStar, Category, Paginated } from '@/types'
 import { Link, router } from '@inertiajs/vue3'
 import { computed, onBeforeUnmount, ref } from 'vue'
 
 const props = defineProps<{
-    stars: Paginated<Star>
+    stars: Paginated<CatalogueStar>
     filters: {
         search: string
         category: Category | null
@@ -24,6 +25,15 @@ const loading = useListLoading()
 const search = ref(props.filters.search)
 const category = ref<Category | ''>(props.filters.category ?? '')
 const sort = ref(props.filters.sort)
+
+/**
+ * The first poster takes two rows. Passages make the rows beside it taller, and would leave a hole under it.
+ */
+const hasLargePoster = computed(
+    () =>
+        props.stars.data.length > 4 &&
+        props.stars.data.every(star => star.passages.length === 0)
+)
 
 /** One address per list, for search engines: searches and sort orders only show it differently. */
 const list = computed(() => {
@@ -91,8 +101,8 @@ const clear = () => {
                     v-model="search"
                     type="search"
                     maxlength="100"
-                    :aria-label="t('Search by name')"
-                    :placeholder="t('First name or last name')"
+                    :aria-label="t('Search by name or biography')"
+                    :placeholder="t('Name or biography')"
                     class="control flex-1 py-3 text-lg"
                     @input="applySoon"
                 />
@@ -140,16 +150,16 @@ const clear = () => {
             aria-hidden="true"
             class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4"
         >
-            <!-- As many posters as before, so that the page keeps its height. -->
+            <!-- As many posters and passages as before, so that the page keeps its height. -->
             <li
-                v-for="index in stars.data.length"
-                :key="index"
+                v-for="(star, index) in stars.data"
+                :key="star.id"
                 :class="{
-                    'col-span-2 row-span-2':
-                        index === 1 && stars.data.length > 4
+                    'col-span-2 row-span-2': index === 0 && hasLargePoster
                 }"
             >
                 <div class="skeleton aspect-4/5 w-full" />
+                <SearchPassage :passages="star.passages" class="invisible" />
             </li>
         </ul>
         <ul
@@ -160,8 +170,7 @@ const clear = () => {
                 v-for="(star, index) in stars.data"
                 :key="star.id"
                 :class="{
-                    'col-span-2 row-span-2':
-                        index === 0 && stars.data.length > 4
+                    'col-span-2 row-span-2': index === 0 && hasLargePoster
                 }"
             >
                 <Link
@@ -174,12 +183,13 @@ const clear = () => {
                         show-name
                         :priority="index === 0"
                         :sizes="
-                            index === 0 && stars.data.length > 4
+                            index === 0 && hasLargePoster
                                 ? '(min-width: 1280px) 608px, (min-width: 768px) 66vw, 100vw'
                                 : '(min-width: 1280px) 296px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw'
                         "
                     />
                 </Link>
+                <SearchPassage :passages="star.passages" />
             </li>
         </ul>
         <div v-else class="mt-4 rounded-lg bg-wing p-8">

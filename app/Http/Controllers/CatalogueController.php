@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\StarCategory;
 use App\Enums\StarStatus;
 use App\Http\Requests\Stars\ListStarsRequest;
+use App\Http\Resources\CatalogueStarResource;
 use App\Http\Resources\StarResource;
 use App\Models\Star;
+use App\Support\SearchTerms;
 use App\Support\StructuredData;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -17,10 +19,16 @@ class CatalogueController extends Controller
     public function index(ListStarsRequest $request): Response
     {
         $filters = $request->toFilters();
+        $terms = SearchTerms::from($filters->search);
 
         return Inertia::render('Stars/Index', [
-            'stars' => StarResource::collection(
-                Star::query()->published()->filter($filters)->paginate($filters->perPage)->withQueryString()
+            'stars' => CatalogueStarResource::collection(
+                Star::query()
+                    ->published()
+                    ->filter($filters)
+                    ->paginate($filters->perPage)
+                    ->withQueryString()
+                    ->through(fn (Star $star): CatalogueStarResource => new CatalogueStarResource($star, $terms))
             ),
             'filters' => [
                 'search' => $filters->search ?? '',

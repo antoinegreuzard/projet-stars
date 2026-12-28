@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test, vi } from 'vitest'
-import { paginated, star } from '../support/data'
+import { catalogueStar, paginated, star } from '../support/data'
 import { servePage } from '../support/page'
 import { ziggy } from '../support/ziggy'
 
@@ -17,7 +17,7 @@ test('the server draws each page in its own language', async () => {
     const draw = (language: string) =>
         render(
             servePage('Stars/Index', {
-                stars: paginated([star()]),
+                stars: paginated([catalogueStar()]),
                 filters: { search: '', category: null, sort: 'name' },
                 categories: ['film'],
                 language,
@@ -41,7 +41,7 @@ test('search engines get the address and the description of each page', async ()
         ).head.join('')
 
     const list = await head('Stars/Index', {
-        stars: paginated([star()], { current_page: 2, last_page: 2 }),
+        stars: paginated([catalogueStar()], { current_page: 2, last_page: 2 }),
         filters: { search: 'nora', category: 'film', sort: 'newest' },
         categories: ['film']
     })

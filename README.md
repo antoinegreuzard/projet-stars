@@ -12,7 +12,7 @@ Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présenté
 
 ## Fonctionnalités
 
-- **Catalogue public** : recherche par nom, filtre par catégorie, tri et pagination, avec une adresse partageable pour chaque recherche. Un plan du site et des données structurées aident les moteurs de recherche.
+- **Catalogue public** : recherche par nom ou dans les biographies, filtre par catégorie, tri et pagination, avec une adresse partageable pour chaque recherche. Un plan du site et des données structurées aident les moteurs de recherche.
 - **Circuit de relecture** : un profil passe de brouillon à relecture, puis à publié. Un contributeur ne modifie que ses propres brouillons, un éditeur peut tout relire et publier.
 - **Publication programmée** : un éditeur choisit la date et l'heure, dans son fuseau horaire. Le profil devient public tout seul. La date peut être déplacée ou annulée jusque-là.
 - **Historique** : chaque profil garde la trace de qui l'a créé, modifié ou publié, et quand. Chaque modification s'ouvre pour comparer l'ancien et le nouveau texte, mots changés marqués, et retrouver un passage effacé.

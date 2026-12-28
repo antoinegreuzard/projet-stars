@@ -24,6 +24,7 @@ class QueryCountTest extends TestCase
         return [
             'catalogue' => ['/', 2],
             'catalogue search' => ['/?search=a&category=film&sort=newest', 2],
+            'catalogue search in biographies' => ['/?search=comedian', 2],
             'profile' => ['/stars/first', 2],
             'dashboard' => ['/dashboard', 3],
             'scheduled stars' => ['/dashboard?scheduled=1', 3],
@@ -50,7 +51,7 @@ class QueryCountTest extends TestCase
     private function addStars(?string $slug = null): void
     {
         $stars = Star::factory()->published()->count($slug === null ? 30 : 1)
-            ->create(['name' => 'Valmont', 'category' => 'film', ...($slug === null ? [] : ['slug' => $slug])]);
+            ->create(['name' => 'Valmont', 'category' => 'film', 'description' => 'A comedian', ...($slug === null ? [] : ['slug' => $slug])]);
 
         foreach ($slug === null ? [Star::query()->where('slug', 'first')->sole(), ...$stars] : $stars as $star) {
             $star->activities()->create(['user_id' => User::factory()->create()->id, 'type' => 'created', 'details' => []]);

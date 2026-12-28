@@ -138,8 +138,8 @@ const submitSearch = () =>
                     v-model="search"
                     type="search"
                     maxlength="100"
-                    :aria-label="t('Search by name')"
-                    :placeholder="t('Search by name')"
+                    :aria-label="t('Search by name or biography')"
+                    :placeholder="t('Name or biography')"
                     class="control"
                 />
                 <AppButton type="submit" variant="secondary">{{

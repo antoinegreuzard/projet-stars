@@ -79,6 +79,15 @@
         @apply font-medium underline decoration-velvet-soft/50 underline-offset-4 hover:decoration-velvet;
     }
 
+    /* Why a search found a profile. */
+    .search-passage {
+        @apply mt-2 text-sm wrap-anywhere;
+    }
+
+    .search-passage mark {
+        @apply bg-transparent font-bold text-inherit underline decoration-2 underline-offset-4;
+    }
+
     /* What a change removed and added in a text. The word read aloud is not copied with the text. */
     .word-removed,
     .word-added {
