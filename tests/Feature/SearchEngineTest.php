@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Star;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class SearchEngineTest extends TestCase
@@ -39,6 +40,33 @@ class SearchEngineTest extends TestCase
             $this->assertSame(route('stars.show', $published), (string) $sitemap->url[1]?->loc);
             $this->assertSame('2026-12-28T10:00:00+00:00', (string) $sitemap->url[1]?->lastmod);
         }
+    }
+
+    #[Group('regression')]
+    public function test_repeated_sitemap_requests_reuse_the_generated_xml(): void
+    {
+        Star::factory()->published()->create();
+        $retrieved = 0;
+        Star::retrieved(function () use (&$retrieved): void {
+            $retrieved++;
+        });
+
+        $first = (string) $this->get('/sitemap.xml')->assertOk()->getContent();
+        $retrievedAfterGeneration = $retrieved;
+        $second = (string) $this->get('/sitemap.xml')->assertOk()->getContent();
+
+        $this->assertSame(1, $retrievedAfterGeneration);
+        $this->assertSame($retrievedAfterGeneration, $retrieved);
+        $this->assertSame($first, $second);
+    }
+
+    #[Group('regression')]
+    public function test_the_sitemap_has_its_own_public_rate_limit(): void
+    {
+        config()->set('stars.sitemap.rate_limit_per_minute', 1);
+
+        $this->get('/sitemap.xml')->assertOk();
+        $this->get('/sitemap.xml')->assertTooManyRequests()->assertHeader('Retry-After');
     }
 
     public function test_a_published_profile_describes_itself(): void

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Star;
+use App\Support\Sitemap;
 use Illuminate\Http\Response;
 
 /**
@@ -10,9 +10,6 @@ use Illuminate\Http\Response;
  */
 class SearchEngineController extends Controller
 {
-    /** A sitemap holds 50,000 addresses at most. The first one is the catalogue. */
-    private const int MAX_PROFILES = 49_999;
-
     public function robots(): Response
     {
         // An empty rule allows everything. The address of the sitemap has to be complete.
@@ -20,17 +17,15 @@ class SearchEngineController extends Controller
             ->header('Content-Type', 'text/plain; charset=UTF-8');
     }
 
-    public function sitemap(): Response
+    public function sitemap(Sitemap $sitemap): Response
     {
-        return response()
-            ->view('sitemap', [
-                'stars' => Star::query()
-                    ->published()
-                    ->select(['id', 'slug', 'updated_at'])
-                    ->orderBy('id')
-                    ->limit(self::MAX_PROFILES)
-                    ->get(),
-            ])
+        $content = $sitemap->content();
+
+        if ($content === null) {
+            return response('', 503)->header('Retry-After', '5');
+        }
+
+        return response($content)
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 }

@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Star;
 use App\Models\User;
+use App\Observers\StarObserver;
+use App\Support\ApiTokenLimits;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
@@ -32,6 +35,12 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(60)
             ->by($request->user()->id ?? $request->ip()));
+
+        RateLimiter::for('sitemap', fn (Request $request): Limit => Limit::perMinute(
+            config()->integer('stars.sitemap.rate_limit_per_minute')
+        )->by('sitemap|'.($request->ip() ?? 'unknown')));
+
+        Star::observe(StarObserver::class);
 
         // As slow as checking a password: a quick refusal would tell that the account does not exist.
         Event::listen(function (Failed $event): void {
@@ -63,6 +72,13 @@ class AppServiceProvider extends ServiceProvider
                 ->by('star-mutations:user:'.($request->user()->id ?? 'guest')),
             Limit::perMinute(config()->integer('stars.mutation_rate_limits.per_ip'))
                 ->by('star-mutations:ip:'.($request->ip() ?? 'unknown')),
+        ]);
+
+        RateLimiter::for('token-revocations', fn (Request $request): array => [
+            Limit::perMinute(ApiTokenLimits::REVOCATIONS_PER_MINUTE_PER_USER)
+                ->by('token-revocations:user:'.($request->user()->id ?? 'guest')),
+            Limit::perMinute(ApiTokenLimits::REVOCATIONS_PER_MINUTE_PER_IP)
+                ->by('token-revocations:ip:'.($request->ip() ?? 'unknown')),
         ]);
 
         RateLimiter::for('registration', fn (Request $request): array => $this->anonymousAccountLimits($request, 'registration', perIp: 5));

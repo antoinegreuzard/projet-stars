@@ -91,8 +91,8 @@ export interface Activity {
         planned_for?: string
         /** What a change of status did to the planned publication. */
         plan?: 'done' | 'cancelled'
-        /** The texts of older edits are deleted. */
-        values?: 'deleted'
+        /** Why texts that once existed are unavailable. */
+        values?: 'deleted' | 'limit'
     }
     /** Whether the texts that it changed can be read. */
     has_values: boolean

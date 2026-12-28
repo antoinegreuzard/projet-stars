@@ -224,6 +224,7 @@
     "The old recovery codes no longer work.": "Les anciens codes de secours ne fonctionnent plus.",
     "The people in this directory are fictional and their portraits AI-generated, except for Antoine Greuzard, who built it.": "Les personnes de cet annuaire sont fictives et leurs portraits générés par IA, sauf Antoine Greuzard, qui l’a créé.",
     "The previous values were deleted: only those of the last 50 edits are kept.": "Les anciennes valeurs ont été supprimées : seules celles des 50 dernières modifications sont conservées.",
+    "The previous values were not kept because history storage is full.": "Les anciennes valeurs n’ont pas été conservées, car l’espace de stockage de l’historique est plein.",
     "The previous values were not kept at the time.": "Les anciennes valeurs n’étaient pas encore conservées.",
     "The profile becomes public by itself at that time. Until then, it stays in review.": "Le profil devient public tout seul à ce moment-là. D’ici là, il reste en relecture.",
     "The profile goes to review now, so its author can no longer change it. It becomes public by itself at that time.": "Le profil passe tout de suite en relecture : son auteur ne peut plus le modifier. Il devient public tout seul à ce moment-là.",

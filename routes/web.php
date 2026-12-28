@@ -22,7 +22,9 @@ Route::get('/stars/{star:slug}/portrait', StarPortraitController::class)
     ->name('stars.portrait');
 Route::get('/stars/{star:slug}', [CatalogueController::class, 'show'])->name('stars.show');
 Route::get('/robots.txt', [SearchEngineController::class, 'robots'])->name('robots');
-Route::get('/sitemap.xml', [SearchEngineController::class, 'sitemap'])->name('sitemap');
+Route::get('/sitemap.xml', [SearchEngineController::class, 'sitemap'])
+    ->middleware('throttle:sitemap')
+    ->name('sitemap');
 Route::put('/language', LanguageController::class)->name('language');
 
 Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function (): void {
@@ -53,7 +55,7 @@ Route::middleware('auth')->group(function (): void {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('block-in-demo')->name('profile.destroy');
     Route::delete('/profile/tokens/{token}', [ApiTokenController::class, 'destroy'])
         ->whereNumber('token')
-        ->middleware('block-in-demo')
+        ->middleware(['block-in-demo', 'throttle:token-revocations'])
         ->name('profile.tokens.destroy');
 
     Route::middleware('block-in-demo')->prefix('profile/two-factor')->name('profile.two-factor.')->group(function (): void {

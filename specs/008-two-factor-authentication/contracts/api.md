@@ -15,6 +15,7 @@ Only `POST /api/v1/tokens` changes. It gains one optional field.
 | Wrong email or password, with or without `code` | 422 | `errors.email`, as today |
 | Correct password, `code` missing | 422 | `errors.code`: "A two-factor code is required." |
 | Correct password, wrong or already used `code` | 422 | `errors.code`: "This code is not correct." |
+| 25 active tokens | 422 | `errors.device_name`: revoke an existing token before creating another |
 | 5 wrong codes in 15 minutes | 429 | `Retry-After` gives the seconds to wait |
 
 A program knows that a code is needed when `errors` contains `code`. The word never appears unless the password is correct: the answer does not tell anyone else that the account exists or is protected.

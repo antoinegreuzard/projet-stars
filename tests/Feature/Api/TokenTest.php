@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Actions\Accounts\EnableTwoFactor;
 use App\Models\User;
+use App\Support\ApiTokenLimits;
 use App\Support\LoginLimiter;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,6 +78,57 @@ class TokenTest extends TestCase
         }
 
         $this->postJson('/api/v1/tokens', $credentials)->assertTooManyRequests();
+    }
+
+    #[Group('regression')]
+    public function test_expired_tokens_are_replaced_but_the_active_token_limit_is_enforced(): void
+    {
+        $user = User::factory()->create();
+        $expired = $user->createToken('Expired', expiresAt: now()->subSecond())->accessToken;
+        foreach (range(1, ApiTokenLimits::MAX_ACTIVE - 1) as $number) {
+            $user->createToken("Device {$number}", expiresAt: now()->addYear());
+        }
+        $credentials = ['email' => $user->email, 'password' => 'password', 'device_name' => 'Last device'];
+
+        $this->postJson('/api/v1/tokens', $credentials)->assertCreated();
+        $this->assertModelMissing($expired);
+
+        $this->postJson('/api/v1/tokens', $credentials)
+            ->assertJsonValidationErrors(['device_name' => 'Revoke an existing token before creating another.']);
+        $this->assertSame(ApiTokenLimits::MAX_ACTIVE, $user->tokens()->count());
+    }
+
+    #[Group('regression')]
+    public function test_a_request_refused_by_the_limit_does_not_use_up_the_recovery_code(): void
+    {
+        $user = User::factory()->withTwoFactor()->create();
+        foreach (range(1, ApiTokenLimits::MAX_ACTIVE) as $number) {
+            $user->createToken("Device {$number}");
+        }
+        $credentials = ['email' => $user->email, 'password' => 'password', 'device_name' => 'Next', 'code' => UserFactory::RECOVERY_CODE];
+
+        $this->postJson('/api/v1/tokens', $credentials)->assertJsonValidationErrors('device_name');
+        $this->assertSame(1, $user->refresh()->recoveryCodesLeft());
+
+        $user->tokens()->oldest('id')->firstOrFail()->delete();
+        $this->postJson('/api/v1/tokens', $credentials)->assertCreated();
+    }
+
+    #[Group('regression')]
+    public function test_a_visitor_of_the_demo_cannot_take_every_token(): void
+    {
+        config()->set('demo.enabled', true);
+        $user = User::factory()->create();
+        $oldest = $user->createToken('Oldest', expiresAt: now()->addYear())->accessToken;
+        foreach (range(2, ApiTokenLimits::MAX_ACTIVE) as $number) {
+            $user->createToken("Visitor {$number}", expiresAt: now()->addYear());
+        }
+
+        $this->postJson('/api/v1/tokens', ['email' => $user->email, 'password' => 'password', 'device_name' => 'Next visitor'])
+            ->assertCreated();
+
+        $this->assertModelMissing($oldest);
+        $this->assertSame(ApiTokenLimits::MAX_ACTIVE, $user->tokens()->count());
     }
 
     #[Group('regression')]
