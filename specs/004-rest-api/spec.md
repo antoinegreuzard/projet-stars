@@ -58,6 +58,7 @@ A developer reads the documentation and tries a call from the browser.
 - A right is missing on a write: error 403.
 - A status change outside the workflow: error 409.
 - Six token requests within a minute: the next one receives an error 429.
+- An account with 25 active tokens receives an error 422 until one expires or is revoked. On the demo, the oldest one is replaced.
 - Too many failed sign-ins within a minute, on the site or the API: a token request receives an error 429. The limits are 5 for one account from one IP address, 10 for one account and 20 for one IP address.
 - Repeated profile mutations from one account or IP address receive an error 429.
 
@@ -77,6 +78,7 @@ A developer reads the documentation and tries a call from the browser.
 - **FR-010**: Profile mutations MUST share the site's account and IP rate limits.
 - **FR-011**: A new token MUST stop working after one year. Its answer gives the date.
 - **FR-012**: An account with two-factor authentication MUST give a code to get a token, as described in [its contract](../008-two-factor-authentication/contracts/api.md).
+- **FR-013**: An account MUST NOT have more than 25 active API tokens. Issuance MUST serialize the quota check with token creation.
 
 ### Key Entities
 
