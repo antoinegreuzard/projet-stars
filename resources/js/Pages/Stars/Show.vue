@@ -7,11 +7,21 @@ import { categoryLabel } from '@/labels'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import type { Star } from '@/types'
 import { Link } from '@inertiajs/vue3'
-import { computed } from 'vue'
+import { setStructuredData, type StructuredData } from '@/structuredData'
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 
-const props = defineProps<{ star: Star; related: Star[] }>()
+const props = defineProps<{
+    star: Star
+    related: Star[]
+    structuredData: StructuredData | null
+}>()
 
 const text = computed(() => biography(props.star))
+
+onMounted(() => setStructuredData(props.structuredData))
+watch(() => props.structuredData, setStructuredData)
+// Before the next page is there: it may be another profile.
+onBeforeUnmount(() => setStructuredData(null))
 </script>
 
 <template>

@@ -47,6 +47,7 @@ A visitor reads the description of a star and discovers others from the same cat
 - Someone opens the address of a draft: its author and editors can see it; everyone else gets the same "not found" page as for an unknown address.
 - Someone opens the address of a draft: only its author and editors can see it.
 - Someone opens the portrait address of a draft: the same visibility rule applies.
+- A portrait is still loading when the visitor saves a form: the message on the next page is still shown.
 
 ## Requirements
 
@@ -65,6 +66,8 @@ A visitor reads the description of a star and discovers others from the same cat
 - **FR-011**: On the first visit, placeholders MUST show until the scripts have drawn the catalogue, a profile or the dashboard, unless the server has drawn the page.
 - **FR-012**: The catalogue and each profile MUST give search engines and link previews a title, a description and one permanent address, without the search or the sort order.
 - **FR-013**: A page MUST ask for portraits close to the size at which it shows them. The main one MUST load first, the others when they come near the screen.
+- **FR-014**: The site MUST give search engines a sitemap with the catalogue and every published profile, up to 50,000 addresses, and announce it in `robots.txt`. No other profile MUST appear in it.
+- **FR-015**: A published profile MUST describe itself to search engines as a `Person` of schema.org, with the texts that the page shows.
 
 ### Key Entities
 

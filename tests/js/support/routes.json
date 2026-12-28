@@ -144,6 +144,20 @@
             "star": "slug"
         }
     },
+    "robots": {
+        "uri": "robots.txt",
+        "methods": [
+            "GET",
+            "HEAD"
+        ]
+    },
+    "sitemap": {
+        "uri": "sitemap.xml",
+        "methods": [
+            "GET",
+            "HEAD"
+        ]
+    },
     "language": {
         "uri": "language",
         "methods": [

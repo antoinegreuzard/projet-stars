@@ -9,6 +9,11 @@
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
     @endempty
 
+    @isset($page['props']['structuredData'])
+        {{-- Show.vue keeps it up to date after that. Contributors write these texts: "<" is encoded, so that none can close the script. --}}
+        <script type="application/ld+json">{!! json_encode($page['props']['structuredData'], JSON_THROW_ON_ERROR | JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endisset
+
     @vite(['resources/js/app.ts', "resources/js/Pages/{$page['component']}.vue"])
 </head>
 <body class="font-sans antialiased">

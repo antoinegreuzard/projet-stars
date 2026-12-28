@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\StarCategory;
+use App\Enums\StarStatus;
 use App\Http\Requests\Stars\ListStarsRequest;
 use App\Http\Resources\StarResource;
 use App\Models\Star;
+use App\Support\StructuredData;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -29,7 +31,7 @@ class CatalogueController extends Controller
         ]);
     }
 
-    public function show(Star $star): Response
+    public function show(Star $star, StructuredData $structuredData): Response
     {
         Gate::authorize('view', $star);
 
@@ -44,6 +46,8 @@ class CatalogueController extends Controller
                     ->limit(4)
                     ->get()
             ),
+            // Search engines cannot open the others.
+            'structuredData' => $star->status === StarStatus::Published ? $structuredData->profile($star) : null,
         ]);
     }
 }

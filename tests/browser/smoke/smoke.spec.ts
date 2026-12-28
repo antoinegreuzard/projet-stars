@@ -23,6 +23,21 @@ test('a profile opens from the catalogue', async ({ page }) => {
     await expect(page.locator('article h1')).toBeVisible()
 })
 
+test('search engines find the profiles and their description', async ({
+    request
+}) => {
+    const robots = await (await request.get('/robots.txt')).text()
+    const sitemap = robots.match(/^Sitemap: https?:\/\/[^/]+(\/.+)$/m)?.[1]
+    const addresses = await (await request.get(sitemap ?? '')).text()
+    const profile = addresses.match(/<loc>[^<]+(\/stars\/[^<]+)<\/loc>/)?.[1]
+    const html = await (await request.get(profile ?? '')).text()
+    const data = html.match(
+        /<script type="application\/ld\+json">(.+?)<\/script>/
+    )
+
+    expect(JSON.parse(data?.[1] ?? '{}')['@type']).toBe('ProfilePage')
+})
+
 test('the login page opens', async ({ page }) => {
     await page.goto('/login')
     await expect(page.getByLabel('Password')).toBeVisible()

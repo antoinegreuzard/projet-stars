@@ -9,10 +9,13 @@ use App\Support\StarImages;
 use GdImage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
@@ -184,6 +187,34 @@ class ReducedPortraitTest extends TestCase
 
         $lock->release();
         $this->portrait($star, 160)->assertHeader('Content-Type', 'image/webp');
+    }
+
+    #[Group('regression')]
+    public function test_a_portrait_does_not_write_in_the_session(): void
+    {
+        config(['session.driver' => 'database']);
+        $star = $this->star($this->encode($this->photo(800, 1000), 'jpeg'));
+        $payload = fn (string $id): mixed => DB::table('sessions')->where('id', $id)->value('payload');
+        $sessions = [];
+
+        foreach (['page', 'portrait'] as $request) {
+            $sessions[$request] = Str::random(40);
+            DB::table('sessions')->insert([
+                'id' => $sessions[$request],
+                'payload' => base64_encode(serialize(['success' => 'Draft saved.', '_flash' => ['new' => ['success'], 'old' => []]])),
+                'last_activity' => now()->timestamp,
+            ]);
+        }
+
+        $before = $payload($sessions['portrait']);
+        $this->assertSame($before, $payload($sessions['page']));
+
+        $this->withCookie(config()->string('session.cookie'), $sessions['page'])->get('/')->assertOk();
+        $this->withCookie(config()->string('session.cookie'), $sessions['portrait']);
+        $this->portrait($star, 480)->assertOk();
+
+        $this->assertNotSame($before, $payload($sessions['page']));
+        $this->assertSame($before, $payload($sessions['portrait']));
     }
 
     public function test_the_pages_ask_for_the_widths_that_exist(): void
