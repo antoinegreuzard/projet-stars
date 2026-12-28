@@ -46,10 +46,8 @@ class CatalogueController extends Controller
                     ->limit(4)
                     ->get()
             ),
-        ])->withViewData(
-            'structuredData',
             // Search engines cannot open the others.
-            $star->status === StarStatus::Published ? $structuredData->profile($star) : null,
-        );
+            'structuredData' => $star->status === StarStatus::Published ? $structuredData->profile($star) : null,
+        ]);
     }
 }
