@@ -43,6 +43,7 @@ class CatalogueController extends Controller
                     ->where('category', $star->category)
                     ->whereKeyNot($star->id)
                     ->latest('published_at')
+                    ->latest('id')
                     ->limit(4)
                     ->get()
             ),
