@@ -5,14 +5,15 @@ namespace App\Http\Controllers\Dashboard;
 use App\Actions\Stars\CreateStar;
 use App\Actions\Stars\DeleteStar;
 use App\Actions\Stars\UpdateStar;
+use App\Builders\StarBuilder;
 use App\Enums\ActivityType;
 use App\Enums\StarCategory;
 use App\Enums\StarStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Stars\ListStarsRequest;
+use App\Http\Requests\Stars\ListDashboardStarsRequest;
 use App\Http\Requests\Stars\SaveStarRequest;
+use App\Http\Resources\DashboardStarResource;
 use App\Http\Resources\StarActivityResource;
-use App\Http\Resources\StarResource;
 use App\Models\Star;
 use App\Models\User;
 use App\Support\StarHistory;
@@ -24,28 +25,36 @@ use Inertia\Response;
 
 class StarController extends Controller
 {
-    public function index(ListStarsRequest $request, #[CurrentUser] User $user): Response
+    public function index(ListDashboardStarsRequest $request, #[CurrentUser] User $user): Response
     {
         $filters = $request->toFilters();
         $counts = Star::query()
             ->manageableBy($user)
             ->toBase()
-            ->selectRaw('status, count(*) as total')
+            ->selectRaw('status, count(*) as total, count(scheduled_for) as scheduled')
             ->groupBy('status')
-            ->pluck('total', 'status');
+            ->get()
+            ->keyBy('status');
 
         return Inertia::render('Dashboard/Index', [
-            'stars' => StarResource::collection(
-                Star::query()->manageableBy($user)->filter($filters)->paginate($filters->perPage)->withQueryString()
+            'stars' => DashboardStarResource::collection(
+                Star::query()
+                    ->manageableBy($user)
+                    ->when($request->onlyScheduled(), fn (StarBuilder $query) => $query->scheduled())
+                    ->filter($filters)
+                    ->paginate($filters->perPage)
+                    ->withQueryString()
             ),
             'filters' => [
                 'search' => $filters->search ?? '',
                 'status' => $filters->status,
+                'scheduled' => $request->onlyScheduled(),
             ],
             'counts' => array_map(
-                fn (StarStatus $status): array => ['status' => $status, 'total' => $counts->get($status->value, 0)],
+                fn (StarStatus $status): array => ['status' => $status, 'total' => $counts->get($status->value)->total ?? 0],
                 StarStatus::cases(),
             ),
+            'scheduledCount' => $counts->get(StarStatus::InReview->value)->scheduled ?? 0,
         ]);
     }
 
@@ -81,7 +90,7 @@ class StarController extends Controller
         ['entries' => $activities, 'hasOlder' => $hasOlder] = $history->page($star);
 
         return Inertia::render('Dashboard/Edit', [
-            'star' => new StarResource($star),
+            'star' => new DashboardStarResource($star),
             'categories' => StarCategory::cases(),
             'activities' => $activities,
             'hasOlderActivities' => $hasOlder,

@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import { t } from '@/i18n'
+import { formatLocalDateTime, t } from '@/i18n'
 import AppButton from '@/Components/AppButton.vue'
 import ConfirmDialog from '@/Components/ConfirmDialog.vue'
 import FormField from '@/Components/FormField.vue'
+import ScheduleDialog from '@/Components/ScheduleDialog.vue'
 import StarHistory from '@/Components/StarHistory.vue'
 import StarPoster from '@/Components/StarPoster.vue'
 import StatusBadge from '@/Components/StatusBadge.vue'
 import { categoryLabel, transitionLabel } from '@/labels'
 import AppLayout from '@/Layouts/AppLayout.vue'
-import type { Activity, Category, Star, Status } from '@/types'
+import type { Activity, Category, DashboardStar, Status } from '@/types'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 const props = defineProps<{
-    star: Star | null
+    star: DashboardStar | null
     categories: Category[]
     activities: Activity[]
     hasOlderActivities: boolean
@@ -24,9 +25,10 @@ const props = defineProps<{
 const page = usePage()
 const deleteDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
 const returnDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
+const scheduleDialog = ref<InstanceType<typeof ScheduleDialog> | null>(null)
 const preview = ref<string | null>(null)
 
-const form = useForm({
+const savedValues = () => ({
     first_name: props.star?.first_name ?? '',
     name: props.star?.name ?? '',
     category: (props.star?.category ?? 'film') as Category,
@@ -35,6 +37,26 @@ const form = useForm({
     image: null as File | null,
     remove_image: false
 })
+const form = useForm(savedValues())
+
+// A refused decision brings back the profile as someone else changed it: the fields must show that text, not the old one.
+watch(
+    () => props.star?.version,
+    () => {
+        if (form.isDirty) return
+        form.defaults(savedValues())
+        form.reset()
+    }
+)
+
+/** When it will be published, written for this device. */
+const plannedFor = computed(() =>
+    props.star?.scheduled_for
+        ? formatLocalDateTime(props.star.scheduled_for)
+        : null
+)
+/** Choosing the date of a publication takes the right to publish. */
+const canSchedule = computed(() => props.can.transitions.includes('published'))
 
 const title = computed(() =>
     props.star ? `${props.star.first_name} ${props.star.name}` : t('Add a star')
@@ -91,9 +113,12 @@ const save = () => {
 const statusForm = useForm({ status: 'draft' as Status, comment: '' })
 
 // A comment typed in a window that was then closed must not go with another change.
-statusForm.transform(({ status, comment }) =>
-    status === 'draft' ? { status, comment } : { status }
-)
+statusForm.transform(({ status, comment }) => ({
+    status,
+    ...(status === 'draft' && { comment }),
+    // The decision is about what this page shows: the server refuses it if the profile has changed since.
+    seen: props.star?.version
+}))
 
 /** Editors are offered to explain why a profile returns to draft. */
 const isReviewer = computed(() => page.props.auth.user?.is_editor)
@@ -114,8 +139,34 @@ const changeStatus = (status: Status) => {
 }
 
 const chooseStatus = (status: Status) => {
-    if (status === 'draft' && isReviewer.value) returnDialog.value?.open()
-    else changeStatus(status)
+    if (status === 'draft' && (isReviewer.value || plannedFor.value)) {
+        returnDialog.value?.open()
+    } else changeStatus(status)
+}
+
+const cancelling = ref(false)
+const plannedTitle = ref<HTMLHeadingElement | null>(null)
+const scheduleButton = ref<InstanceType<typeof AppButton> | null>(null)
+
+/** The button that was pressed may be gone: the focus goes to what took its place. */
+const focusSchedule = async () => {
+    await nextTick()
+    const target: HTMLElement | undefined =
+        plannedTitle.value ?? scheduleButton.value?.$el
+    target?.focus()
+}
+
+const cancelSchedule = () => {
+    if (!props.star) return
+
+    router.delete(route('dashboard.stars.schedule.destroy', props.star.slug), {
+        preserveScroll: true,
+        onStart: () => (cancelling.value = true),
+        onFinish: () => {
+            cancelling.value = false
+            void focusSchedule()
+        }
+    })
 }
 
 const destroy = () => {
@@ -146,7 +197,18 @@ onBeforeUnmount(() => setImage(null))
                 :variant="status === 'draft' ? 'secondary' : 'primary'"
                 :disabled="form.isDirty || statusForm.processing"
                 @click="chooseStatus(status)"
-                >{{ transitionLabel(star.status, status) }}</AppButton
+                >{{
+                    transitionLabel(star.status, status, plannedFor !== null)
+                }}</AppButton
+            >
+            <AppButton
+                v-if="canSchedule && !plannedFor"
+                ref="scheduleButton"
+                variant="secondary"
+                aria-haspopup="dialog"
+                :disabled="form.isDirty || statusForm.processing"
+                @click="scheduleDialog?.open()"
+                >{{ t('Schedule') }}</AppButton
             >
             <Link :href="route('stars.show', star.slug)" class="text-link px-2">
                 {{
@@ -162,6 +224,36 @@ onBeforeUnmount(() => setImage(null))
         <p v-if="page.props.errors.status" role="alert" class="mt-3 text-alert">
             {{ page.props.errors.status }}
         </p>
+
+        <section
+            v-if="plannedFor"
+            class="mt-6 max-w-3xl rounded-md bg-wing p-4"
+            aria-labelledby="planned-title"
+        >
+            <h2
+                id="planned-title"
+                ref="plannedTitle"
+                class="text-lg"
+                tabindex="-1"
+            >
+                {{ t('Publication on :date', { date: plannedFor }) }}
+            </h2>
+            <div v-if="canSchedule" class="mt-3 flex flex-wrap gap-3">
+                <AppButton
+                    variant="secondary"
+                    aria-haspopup="dialog"
+                    :disabled="form.isDirty || cancelling"
+                    @click="scheduleDialog?.open()"
+                    >{{ t('Change the date') }}</AppButton
+                >
+                <AppButton
+                    variant="secondary"
+                    :disabled="form.isDirty || cancelling"
+                    @click="cancelSchedule"
+                    >{{ t('Cancel the publication') }}</AppButton
+                >
+            </div>
+        </section>
 
         <section
             v-if="returned"
@@ -358,7 +450,15 @@ onBeforeUnmount(() => setImage(null))
             :processing="statusForm.processing"
             @confirm="changeStatus('draft')"
         >
+            <p v-if="plannedFor">
+                {{
+                    t('The publication on :date will be cancelled.', {
+                        date: plannedFor
+                    })
+                }}
+            </p>
             <FormField
+                v-if="isReviewer"
                 id="comment"
                 v-model="statusForm.comment"
                 :label="t('Comment for the author (optional)')"
@@ -369,5 +469,12 @@ onBeforeUnmount(() => setImage(null))
                 :error="statusForm.errors.comment"
             />
         </ConfirmDialog>
+
+        <ScheduleDialog
+            v-if="star && canSchedule"
+            ref="scheduleDialog"
+            :star="star"
+            @saved="focusSchedule"
+        />
     </AppLayout>
 </template>

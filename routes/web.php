@@ -4,6 +4,7 @@ use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\Dashboard\StarController;
 use App\Http\Controllers\Dashboard\StarHistoryController;
+use App\Http\Controllers\Dashboard\StarScheduleController;
 use App\Http\Controllers\Dashboard\StarStatusController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ProfileController;
@@ -40,6 +41,8 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function ():
             Route::put('{star:slug}', [StarController::class, 'update'])->name('update');
             Route::delete('{star:slug}', [StarController::class, 'destroy'])->name('destroy');
             Route::patch('{star:slug}/status', StarStatusController::class)->name('status');
+            Route::put('{star:slug}/schedule', [StarScheduleController::class, 'update'])->name('schedule.update');
+            Route::delete('{star:slug}/schedule', [StarScheduleController::class, 'destroy'])->name('schedule.destroy');
         });
     });
 });

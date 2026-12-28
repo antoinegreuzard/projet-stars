@@ -1,4 +1,11 @@
-import type { Activity, CurrentUser, Paginated, Star, TwoFactor } from '@/types'
+import type {
+    Activity,
+    CurrentUser,
+    DashboardStar,
+    Paginated,
+    Star,
+    TwoFactor
+} from '@/types'
 
 export const star = (values: Partial<Star> = {}): Star => ({
     id: 1,
@@ -12,6 +19,15 @@ export const star = (values: Partial<Star> = {}): Star => ({
     image: null,
     published_at: '2026-03-01T10:00:00.000000Z',
     updated_at: '2026-03-02T10:00:00.000000Z',
+    ...values
+})
+
+export const dashboardStar = (
+    values: Partial<DashboardStar> = {}
+): DashboardStar => ({
+    ...star(),
+    scheduled_for: null,
+    version: 'version-1',
     ...values
 })
 

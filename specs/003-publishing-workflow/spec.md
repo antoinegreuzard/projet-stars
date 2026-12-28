@@ -99,4 +99,5 @@ An author or an editor reads the history of a profile.
 
 - Explaining a return to draft is described in [Review comments](../006-review-comments/spec.md).
 - Reading the values that a change replaced is described in [History with previous values](../009-history-with-previous-values/spec.md).
+- An editor can choose the date of a publication in advance, see [Scheduled publication](../010-scheduled-publication/spec.md).
 - Rights by role are in [Accounts and roles](../002-accounts-and-roles/spec.md).

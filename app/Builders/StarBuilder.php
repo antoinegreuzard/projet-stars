@@ -21,6 +21,14 @@ class StarBuilder extends Builder
     }
 
     /**
+     * With a planned publication, the nearest first.
+     */
+    public function scheduled(): self
+    {
+        return $this->whereNotNull('scheduled_for')->orderBy('scheduled_for');
+    }
+
+    /**
      * Editors manage every profile, contributors only their own.
      */
     public function manageableBy(User $user): self

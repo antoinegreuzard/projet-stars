@@ -266,6 +266,7 @@
                     "Stars"
                 ],
                 "summary": "Submit, publish or unpublish a profile",
+                "description": "Any change cancels the publication that an editor may have planned on the site.",
                 "operationId": "f57f34c0e2c3aa74dee7a66befa70c1b",
                 "parameters": [
                     {

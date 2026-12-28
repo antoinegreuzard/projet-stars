@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { paginated, star, user } from '../support/data'
+import { dashboardStar, paginated, star, user } from '../support/data'
 import {
     control,
     find,
@@ -12,13 +12,14 @@ import {
 
 const dashboard = (values: Record<string, unknown> = {}) => ({
     auth: { user: user() },
-    stars: paginated([star({ status: 'draft' })]),
-    filters: { search: '', status: null },
+    stars: paginated([dashboardStar({ status: 'draft' })]),
+    filters: { search: '', status: null, scheduled: false },
     counts: [
         { status: 'draft', total: 1 },
         { status: 'in_review', total: 2 },
         { status: 'published', total: 0 }
     ],
+    scheduledCount: 1,
     ...values
 })
 
@@ -77,6 +78,31 @@ test('a search keeps the status', async () => {
     await openPage('Dashboard/Index', dashboard())
     await submit('[role=search]')
     expect(requests[0].url).not.toMatch(/search|status/)
+})
+
+test('the scheduled profiles have a tab and show their date', async () => {
+    await openPage(
+        'Dashboard/Index',
+        dashboard({
+            stars: paginated([
+                {
+                    ...star({ status: 'in_review' }),
+                    scheduled_for: '2027-07-14T07:00:00.000000Z'
+                }
+            ]),
+            filters: { search: 'nora', status: null, scheduled: true }
+        })
+    )
+    const tab = find('[aria-current=page]')
+    expect(tab.textContent).toMatch(/Scheduled\s*1/)
+    expect(tab.getAttribute('href')).toMatch(/scheduled=1&search=nora/)
+    expect(find('[aria-label=Status]').textContent).toMatch(/All\s*3/)
+    expect(find('main ul a').textContent).toMatch(
+        /Publication on 14 Jul 2027, \d\d:\d\d UTC/
+    )
+
+    await submit('[role=search]')
+    expect(requests[0].url).toContain('scheduled=1')
 })
 
 describe('an empty list', () => {

@@ -15,6 +15,7 @@ class StarStatusController extends Controller
 {
     #[OA\Patch(
         path: '/api/v1/stars/{slug}/status',
+        description: 'Any change cancels the publication that an editor may have planned on the site.',
         summary: 'Submit, publish or unpublish a profile',
         security: [['sanctum' => []]],
         requestBody: new OA\RequestBody(content: new OA\JsonContent(properties: [

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Builders\StarBuilder;
 use App\Enums\StarCategory;
 use App\Enums\StarStatus;
+use App\Exceptions\StarChanged;
 use App\Support\SearchText;
 use Database\Factories\StarFactory;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
@@ -28,6 +29,8 @@ use Illuminate\Support\Carbon;
  * @property StarCategory $category
  * @property StarStatus $status
  * @property Carbon|null $published_at
+ * @property Carbon|null $scheduled_for Only while in review
+ * @property int|null $scheduled_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read string $full_name
@@ -71,6 +74,7 @@ class Star extends Model
             'status' => StarStatus::class,
             'image_bytes' => 'integer',
             'published_at' => 'datetime',
+            'scheduled_for' => 'datetime',
         ];
     }
 
@@ -88,6 +92,32 @@ class Star extends Model
     public function activities(): HasMany
     {
         return $this->hasMany(StarActivity::class);
+    }
+
+    /**
+     * Changes with anything that a decision is based on. "updated_at" alone misses two changes in the same second.
+     */
+    public function version(): string
+    {
+        $values = array_map($this->getRawOriginal(...), [
+            'first_name', 'name', 'category', 'description', 'description_fr', 'image', 'status', 'scheduled_for', 'updated_at',
+        ]);
+
+        return hash('sha256', serialize($values));
+    }
+
+    /**
+     * Someone may have changed the profile since a page showed it. To call on the locked row.
+     *
+     * @param  string|null  $seen  The version() that the page had, if it is known
+     *
+     * @throws StarChanged
+     */
+    public function ensureUnchangedSince(?string $seen): void
+    {
+        if ($seen !== null && $seen !== $this->version()) {
+            throw new StarChanged;
+        }
     }
 
     public function getFullNameAttribute(): string

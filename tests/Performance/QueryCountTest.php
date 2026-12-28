@@ -26,6 +26,7 @@ class QueryCountTest extends TestCase
             'catalogue search' => ['/?search=a&category=film&sort=newest', 2],
             'profile' => ['/stars/first', 2],
             'dashboard' => ['/dashboard', 3],
+            'scheduled stars' => ['/dashboard?scheduled=1', 3],
             'form with its history' => ['/dashboard/stars/first', 3],
             'API list' => ['/api/v1/stars?per_page=50', 2],
             'API profile' => ['/api/v1/stars/first', 1],

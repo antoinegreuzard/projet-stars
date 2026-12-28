@@ -2,59 +2,48 @@
 
 namespace App\Actions\Stars;
 
-use App\Enums\ActivityType;
 use App\Enums\StarStatus;
 use App\Exceptions\InvalidStatusTransition;
+use App\Exceptions\StarChanged;
 use App\Models\Star;
 use App\Models\User;
-use App\Notifications\StarPublished;
-use App\Notifications\StarReturned;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class ChangeStarStatus
 {
+    public function __construct(private readonly ApplyStarStatus $apply) {}
+
     /**
      * The row is locked before the checks: another request may have changed the status since it was loaded.
      *
      * @throws AuthorizationException
      * @throws InvalidStatusTransition
+     * @throws StarChanged
      */
-    public function __invoke(User $user, Star $star, StarStatus $target, ?string $comment = null): Star
+    public function __invoke(User $user, Star $star, StarStatus $target, ?string $comment = null, ?string $seen = null): Star
     {
-        $star = DB::transaction(function () use ($user, $star, $target, $comment): Star {
+        $star = DB::transaction(function () use ($user, $star, $target, $comment, $seen): Star {
             $star = Star::query()->lockForUpdate()->findOrFail($star->id);
-            Gate::forUser($user)->authorize('changeStatus', [$star, $target]);
-            $previous = $star->status;
 
-            if (! $previous->canBecome($target)) {
-                throw new InvalidStatusTransition($previous, $target);
+            // Before the right to change it: the author loses that right when the profile is published, and has to be told.
+            if (Gate::forUser($user)->allows('manage', $star)) {
+                $star->ensureUnchangedSince($seen);
             }
 
-            $star->status = $target;
-            $star->published_at = $target === StarStatus::Published ? now() : null;
-            $star->save();
-            $star->activities()->create([
-                'user_id' => $user->id,
-                'type' => ActivityType::StatusChanged,
-                'details' => [
-                    'from' => $previous->value,
-                    'to' => $target->value,
-                    ...($comment === null ? [] : ['comment' => $comment]),
-                ],
-            ]);
+            Gate::forUser($user)->authorize('changeStatus', [$star, $target]);
+
+            if (! $star->status->canBecome($target)) {
+                throw new InvalidStatusTransition($star->status, $target);
+            }
+
+            ($this->apply)($star, $target, $user->id, $comment);
 
             return $star;
         });
 
-        if ($star->author?->isNot($user)) {
-            match ($target) {
-                StarStatus::Published => $star->author->notify(new StarPublished($star)),
-                StarStatus::Draft => $star->author->notify(new StarReturned($star, $comment)),
-                StarStatus::InReview => null,
-            };
-        }
+        $this->apply->tellAuthor($star, $user->id, $comment);
 
         return $star;
     }

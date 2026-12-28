@@ -14,6 +14,7 @@ Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présenté
 
 - **Catalogue public** : recherche par nom, filtre par catégorie, tri et pagination, avec une adresse partageable pour chaque recherche. Un plan du site et des données structurées aident les moteurs de recherche.
 - **Circuit de relecture** : un profil passe de brouillon à relecture, puis à publié. Un contributeur ne modifie que ses propres brouillons, un éditeur peut tout relire et publier.
+- **Publication programmée** : un éditeur choisit la date et l'heure, dans son fuseau horaire. Le profil devient public tout seul. La date peut être déplacée ou annulée jusque-là.
 - **Historique** : chaque profil garde la trace de qui l'a créé, modifié ou publié, et quand. Chaque modification s'ouvre pour comparer l'ancien et le nouveau texte, mots changés marqués, et retrouver un passage effacé.
 - **Notification** : l'auteur reçoit un e-mail, envoyé par la file d'attente, quand un éditeur publie son profil.
 - **Français et anglais** : le site suit la langue du navigateur, et un bouton permet d'en changer. Chaque profil accepte une biographie par langue, et les e-mails suivent le choix du lecteur.
@@ -76,6 +77,11 @@ Le site répond sur <http://localhost:8000>. Deux comptes sont créés, avec le 
 Pour changer le rôle d'un compte : `php artisan user:role adresse@example.com editor`. Un éditeur doit d'abord activer la double authentification depuis sa page de compte ; sans elle, il n'a que les droits d'un contributeur. Les deux comptes ci-dessus en sont dispensés, sauf en production.
 Pour réinitialiser la double authentification d'un compte et lui faire choisir un nouveau mot de passe : `php artisan user:reset-two-factor adresse@example.com`. Vérifiez d'abord qui le demande.
 Pour envoyer les e-mails en attente : `php artisan queue:work`.
+Pour publier les profils programmés à l'heure prévue : `php artisan schedule:work` en développement. L'image Docker s'en charge seule. Sur un autre serveur, ajoutez cette ligne à `cron`, sans quoi rien n'est publié à la date choisie :
+
+```
+* * * * * cd /chemin/vers/projet-stars && php artisan schedule:run >> /dev/null 2>&1
+```
 
 ## API
 
