@@ -74,6 +74,11 @@ const missingValues = ({ type, details, has_values }: Activity) => {
             'The previous values were deleted: only those of the last 50 edits are kept.'
         )
     }
+    if (details.values === 'limit') {
+        return t(
+            'The previous values were not kept because history storage is full.'
+        )
+    }
     return details.portrait
         ? null
         : t('The previous values were not kept at the time.')

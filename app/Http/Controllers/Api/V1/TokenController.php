@@ -6,8 +6,10 @@ use App\Actions\Accounts\VerifySecondFactor;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Rules\SecondFactorCode;
+use App\Support\ApiTokenLimits;
 use App\Support\LoginLimiter;
 use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -42,7 +44,7 @@ class TokenController extends Controller
                     new OA\Property(property: 'expires_at', description: 'One year later', type: 'string', format: 'date-time'),
                 ]
             )),
-            new OA\Response(response: 422, description: 'Wrong email or password, or a new account that has not confirmed its email address yet. When the errors contain "code", the password is correct but the account needs a two-factor code, or this one is wrong'),
+            new OA\Response(response: 422, description: 'Wrong email or password, a new account that has not confirmed its email address yet, or an account that already has 25 active tokens. When the errors contain "code", the password is correct but the account needs a two-factor code, or this one is wrong'),
             new OA\Response(response: 429, description: 'Too many requests, too many failed sign-ins to this account or from this IP address, or too many wrong two-factor codes'),
         ]
     )]
@@ -92,7 +94,15 @@ class TokenController extends Controller
                 throw ValidationException::withMessages(['email' => __('auth.failed')]);
             }
 
-            $current->tokens()->where('expires_at', '<', now())->delete();
+            // The user lock serializes issuance, so concurrent requests cannot both take the last available slot.
+            $excess = $this->excessTokens($current);
+
+            $current->tokens()->where('expires_at', '<=', now())->delete();
+
+            if ($excess > 0) {
+                // Visitors of the demo share its accounts and cannot revoke tokens: one of them must not lock out the others.
+                $current->tokens()->whereKey($current->tokens()->oldest('id')->limit($excess)->pluck('id'))->delete();
+            }
 
             return $current->createToken($request->string('device_name')->toString(), expiresAt: $expiresAt)->plainTextToken;
         });
@@ -122,7 +132,28 @@ class TokenController extends Controller
             throw new TooManyRequestsHttpException($seconds, 'Too Many Attempts.');
         }
 
+        // A code works only once: it must not be spent on a request that the limit refuses.
+        $this->excessTokens($user);
         $request->validate(['code' => ['bail', 'string', 'max:100', new SecondFactorCode($user)]]);
+    }
+
+    /**
+     * How many of the oldest tokens a new one replaces: only on the demo, elsewhere the request is refused.
+     */
+    private function excessTokens(User $user): int
+    {
+        $activeTokens = $user->tokens()
+            ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->count();
+        $excess = $activeTokens - ApiTokenLimits::MAX_ACTIVE + 1;
+
+        if ($excess > 0 && ! config()->boolean('demo.enabled')) {
+            throw ValidationException::withMessages([
+                'device_name' => 'Revoke an existing token before creating another.',
+            ]);
+        }
+
+        return $excess;
     }
 
     #[OA\Delete(

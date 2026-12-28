@@ -63,6 +63,7 @@ An author looks for a text replaced long ago, further than the 20 entries that t
 - Two people save the same profile one after the other: each entry shows the values that its own change replaced.
 - The editor who opens the history has not turned on two-factor authentication: they see only what a contributor would see.
 - A profile is changed very often: beyond the last 50 edits, the entries stay but their values are deleted.
+- An account or the service fills its history storage allowance: the edit succeeds, its entry stays, and says that its values were not kept because storage is full.
 
 ## Requirements
 
@@ -70,11 +71,11 @@ An author looks for a text replaced long ago, further than the 20 entries that t
 
 **What is kept**
 
-- **FR-001**: Each edit of a profile MUST keep, for every field it changed, the value before and the value after: first name, last name, category, English biography and French biography.
-- **FR-002**: These values MUST be saved together with the change: neither can exist without the other.
+- **FR-001**: Subject to the storage allowances in FR-005, each edit of a profile MUST keep, for every field it changed, the value before and the value after: first name, last name, category, English biography and French biography.
+- **FR-002**: When retained, these values MUST be saved together with the change: neither can exist without the other.
 - **FR-003**: Edits made on the site and with the API MUST keep the same things.
 - **FR-004**: For a portrait, the entry MUST only say whether it was added, replaced or removed. The old file MUST still be deleted.
-- **FR-005**: The values of the last 50 edits of each profile MUST be kept, and those of older edits deleted. Their entries MUST stay, with the author, the date and the names of the fields.
+- **FR-005**: Up to the last 50 edits of each profile MUST keep their values while the account and service history storage allowances have capacity. Older values MUST be deleted. An over-limit edit MUST still succeed and its entry MUST state why its values were not kept.
 - **FR-006**: Deleting a profile MUST delete its history and the values in it.
 - **FR-007**: Existing entries MUST be kept and stay readable. No value is made up for them.
 
@@ -96,8 +97,8 @@ An author looks for a text replaced long ago, further than the 20 entries that t
 
 ### Measurable Outcomes
 
-- **SC-001**: From the page of a profile, the old value of a recent change can be read in one click, and copied without leaving the page.
-- **SC-002**: A text erased by mistake among the last 50 edits can always be found in full, by the author and by an editor.
+- **SC-001**: While history storage has capacity, the old value of a recent change can be read in one click, and copied without leaving the page.
+- **SC-002**: While history storage has capacity, a text erased by mistake among the last 50 edits can be found in full, by the author and by an editor.
 - **SC-003**: The page of a profile with a long history opens as fast as today: what it receives at opening does not grow with the length of the texts in the history.
 - **SC-004**: One profile keeps at most 50 edits with values, however often it is changed.
 - **SC-005**: Everything can be done with the keyboard and on a 390 px screen, without scrolling sideways.
@@ -106,7 +107,7 @@ An author looks for a text replaced long ago, further than the 20 entries that t
 ## Assumptions
 
 - **No button to restore a value.** The person copies the old text into the form and saves it, which follows the usual rules and leaves its own entry. A button can come later if copying proves to be a burden.
-- **50 edits** is far beyond the usual life of a profile, and sets a limit on what one account can store. Without it, repeated edits of long texts would fill the disk.
+- **50 edits** is far beyond the usual life of a profile. Per-account and service-wide byte allowances also bound what many profiles and accounts can store; without both controls, repeated long edits would fill the disk.
 - Old portraits are not kept: they would count in the storage limits, and replacing one is also how a person removes an image that they should not have sent.
 - An old value cannot be removed on its own from the history. To make one disappear, delete the profile. This matters if someone typed something private by mistake: the author and editors can still read it.
 - Visitors of the demo share its accounts, so they can read the old values that others wrote there. This is already true of the profiles and comments, and the content of the demo starts afresh each time.

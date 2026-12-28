@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property ActivityType $type
  * @property array<string, string|null> $details
  * @property list<array{field: string, before: string|null, after: string|null}>|null $field_changes
+ * @property int $field_changes_bytes
  * @property Carbon $created_at
  * @property-read bool $has_texts Only with the withoutTexts() scope
  * @property-read User|null $user
@@ -25,7 +26,7 @@ class StarActivity extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['user_id', 'type', 'details', 'field_changes'];
+    protected $fillable = ['user_id', 'type', 'details', 'field_changes', 'field_changes_bytes'];
 
     /**
      * @return array<string, string>
@@ -37,6 +38,7 @@ class StarActivity extends Model
             'details' => 'array',
             // Escaped, an accented letter would take three times as much space.
             'field_changes' => 'json:unicode',
+            'field_changes_bytes' => 'integer',
             'has_texts' => 'boolean',
         ];
     }
