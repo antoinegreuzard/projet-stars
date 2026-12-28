@@ -47,6 +47,35 @@ class ImageMetadataTest extends TestCase
         }
     }
 
+    public function test_it_finds_the_ai_mention_in_compressed_png_text(): void
+    {
+        $image = $this->image('png');
+        $text = (string) gzcompress('SECRET '.self::AI_MENTION);
+
+        foreach (['iTXt' => "XML:com.adobe.xmp\0\x01\0\0\0", 'zTXt' => "XMP\0\0"] as $type => $header) {
+            $clean = ImageMetadata::strip($this->withPngChunks($image, $type, [$header.$text]));
+
+            $this->assertStringContainsString(self::AI_MENTION, $clean);
+            $this->assertStringNotContainsString($text, $clean);
+            $this->assertStringNotContainsString('SECRET', $clean);
+            $this->assertSame($this->pixels($image), $this->pixels($clean));
+        }
+    }
+
+    public function test_a_small_png_with_a_huge_text_does_not_fill_the_memory(): void
+    {
+        $image = $this->image('png');
+        $bomb = "XMP\0\0".gzcompress(str_repeat('a', 20 * 1024 * 1024));
+        $file = $this->withPngChunks($image, 'zTXt', array_fill(0, 50, $bomb));
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+
+        $clean = ImageMetadata::strip($file);
+
+        $this->assertLessThan(16 * 1024 * 1024, memory_get_peak_usage() - $before);
+        $this->assertSame($this->pixels($image), $this->pixels($clean));
+    }
+
     public function test_it_drops_what_follows_a_jpeg_image(): void
     {
         $clean = ImageMetadata::strip($this->image('jpeg').$this->withMetadata('jpeg', $this->image('jpeg'), $this->exif(1), 'SECRET'));
@@ -114,6 +143,17 @@ class ImageMetadataTest extends TestCase
         $body = 'WEBP'.$chunk('VP8X', $header).$frames.$chunk('EXIF', $exif).$chunk('XMP ', $xmp);
 
         return 'RIFF'.pack('V', strlen($body)).$body;
+    }
+
+    /**
+     * @param  list<string>  $contents
+     */
+    private function withPngChunks(string $image, string $type, array $contents): string
+    {
+        $chunks = array_map(fn (string $content): string => pack('N', strlen($content)).$type.$content
+            .pack('N', crc32($type.$content)), $contents);
+
+        return substr($image, 0, 33).implode('', $chunks).substr($image, 33);
     }
 
     /**
