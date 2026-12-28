@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Star;
 use App\Models\User;
+use App\Observers\StarObserver;
 use App\Support\ApiTokenLimits;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Notifications\ResetPassword;
@@ -33,6 +35,12 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(60)
             ->by($request->user()->id ?? $request->ip()));
+
+        RateLimiter::for('sitemap', fn (Request $request): Limit => Limit::perMinute(
+            config()->integer('stars.sitemap.rate_limit_per_minute')
+        )->by('sitemap|'.($request->ip() ?? 'unknown')));
+
+        Star::observe(StarObserver::class);
 
         // As slow as checking a password: a quick refusal would tell that the account does not exist.
         Event::listen(function (Failed $event): void {

@@ -22,7 +22,9 @@ Route::get('/stars/{star:slug}/portrait', StarPortraitController::class)
     ->name('stars.portrait');
 Route::get('/stars/{star:slug}', [CatalogueController::class, 'show'])->name('stars.show');
 Route::get('/robots.txt', [SearchEngineController::class, 'robots'])->name('robots');
-Route::get('/sitemap.xml', [SearchEngineController::class, 'sitemap'])->name('sitemap');
+Route::get('/sitemap.xml', [SearchEngineController::class, 'sitemap'])
+    ->middleware('throttle:sitemap')
+    ->name('sitemap');
 Route::put('/language', LanguageController::class)->name('language');
 
 Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function (): void {
