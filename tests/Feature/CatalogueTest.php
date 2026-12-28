@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
@@ -149,13 +150,17 @@ class CatalogueTest extends TestCase
             ->where('star.image', $portraitUrl));
         $this->get($portraitUrl)
             ->assertOk()
-            ->assertHeader('Cache-Control', 'no-store, private');
+            ->assertHeader('Cache-Control', 'no-cache, private');
+
+        $tag = (string) $this->get($portraitUrl)->headers->get('ETag');
+        $this->get($portraitUrl, ['If-None-Match' => $tag])->assertStatus(304);
 
         $star->status = StarStatus::Draft;
         $star->published_at = null;
         $star->save();
 
         $this->get($portraitUrl)->assertNotFound();
+        $this->get($portraitUrl, ['If-None-Match' => $tag])->assertNotFound();
         $this->actingAs(User::factory()->create())->get($portraitUrl)->assertNotFound();
         $this->app['auth']->forgetGuards();
         $this->actingAs($star->author)->get($portraitUrl)->assertOk();
@@ -168,5 +173,30 @@ class CatalogueTest extends TestCase
         $this->get('/stars/nobody')->assertNotFound()->assertInertia(fn (Assert $page) => $page
             ->component('Error')
             ->where('status', 404));
+    }
+
+    #[Group('regression')]
+    public function test_newest_first_follows_the_publication(): void
+    {
+        $old = Star::factory()->published()->create(['created_at' => now()->subYear(), 'published_at' => now()]);
+        $recent = Star::factory()->published()->create(['created_at' => now()->subDay(), 'published_at' => now()->subHour()]);
+
+        $this->get('/?sort=newest')->assertInertia(fn (Assert $page) => $page
+            ->where('stars.data.0.id', $old->id)
+            ->where('stars.data.1.id', $recent->id));
+    }
+
+    #[Group('regression')]
+    public function test_only_the_first_page_carries_the_routes_and_only_once(): void
+    {
+        $first = $this->get('/');
+        $this->assertSame(1, substr_count((string) $first->getContent(), 'dashboard.stars.create'));
+        $version = $first->viewData('page')['version'];
+        // Both requests share one process here.
+        Inertia::flushShared();
+
+        $this->get('/', ['X-Inertia' => 'true', 'X-Inertia-Version' => $version])
+            ->assertOk()
+            ->assertJsonMissingPath('props.ziggy');
     }
 }

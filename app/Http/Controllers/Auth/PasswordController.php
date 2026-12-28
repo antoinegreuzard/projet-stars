@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\CurrentPassword;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class PasswordController extends Controller
     public function update(Request $request, #[CurrentUser] User $user): RedirectResponse
     {
         $request->validate([
-            'current_password' => ['required', 'current_password'],
+            'current_password' => ['required', new CurrentPassword($user)],
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 

@@ -71,9 +71,9 @@ A person changes their name, email address or password, or deletes their account
 - **FR-001**: A new account MUST be a contributor.
 - **FR-002**: The role MUST only change through the administration command, never through a form or the API.
 - **FR-003**: The dashboard and API writes MUST require a confirmed email address.
-- **FR-004**: Changing the email address or the password and deleting the account MUST require the current password.
+- **FR-004**: Changing the email address or the password and deleting the account MUST require the current password. After five errors in a minute, it MUST NOT be checked for a while.
 - **FR-005**: Repeated sign-in failures MUST be slowed down per account and IP address together, per account and per IP address. The site and the API MUST share the counts.
-- **FR-006**: Deleting an account MUST keep its profiles and their history.
+- **FR-006**: Deleting an account MUST keep its profiles and their history, and delete its API tokens.
 - **FR-007**: Password-reset and confirmation links MUST use the configured application origin, never request host headers.
 - **FR-008**: Changing or resetting a password MUST revoke every API token belonging to the account, and sign out every other session.
 - **FR-009**: Confirmation links MUST be limited per normalized email address independently of account deletion.

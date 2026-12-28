@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
+use App\Rules\CurrentPassword;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -52,12 +54,12 @@ class ProfileController extends Controller
     public function destroy(Request $request, #[CurrentUser] User $user): RedirectResponse
     {
         $request->validate([
-            'password' => ['required', 'current_password'],
+            'password' => ['required', new CurrentPassword($user)],
         ]);
 
         Auth::logout();
 
-        $user->delete();
+        DB::transaction(fn () => $user->delete());
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

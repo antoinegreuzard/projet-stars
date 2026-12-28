@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import { paginated, star } from '../support/data'
+import { ziggy } from '../support/ziggy'
 import { click, find, servePage, serverAnswers, settle } from '../support/page'
 
 const catalogue = {
@@ -9,9 +10,16 @@ const catalogue = {
 }
 
 test('the browser draws the page sent by Laravel, then follows its language', async () => {
-    const page = servePage('Stars/Index', { ...catalogue, language: 'fr' })
+    const page = servePage('Stars/Index', {
+        ...catalogue,
+        language: 'fr',
+        ziggy
+    })
     document.body.innerHTML = `<script data-page="app" type="application/json">${JSON.stringify(page)}</script><div id="app"></div>`
 
+    // The page itself brings the routes.
+    Reflect.deleteProperty(globalThis, 'route')
+    Reflect.deleteProperty(globalThis, 'Ziggy')
     await import('@/app')
     await vi.waitFor(() =>
         expect(find('h1').textContent).toContain('Qui cherchez-vous')

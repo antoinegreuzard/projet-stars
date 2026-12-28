@@ -12,6 +12,9 @@ class StarPublished extends Notification implements ShouldQueue
 {
     use Queueable;
 
+    /** The profile or its author may be deleted before the email leaves. */
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(public readonly Star $star) {}
 
     /**

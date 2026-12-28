@@ -17,6 +17,8 @@ use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 class TokenController extends Controller
 {
+    private const int LIFETIME_IN_DAYS = 365;
+
     #[OA\Post(
         path: '/api/v1/tokens',
         summary: 'Get an API token',
@@ -31,7 +33,10 @@ class TokenController extends Controller
         tags: ['Tokens'],
         responses: [
             new OA\Response(response: 201, description: 'Token created', content: new OA\JsonContent(
-                properties: [new OA\Property(property: 'token', type: 'string')]
+                properties: [
+                    new OA\Property(property: 'token', type: 'string'),
+                    new OA\Property(property: 'expires_at', description: 'One year later', type: 'string', format: 'date-time'),
+                ]
             )),
             new OA\Response(response: 422, description: 'Wrong email or password, or a new account that has not confirmed its email address yet'),
             new OA\Response(response: 429, description: 'Too many requests, or too many failed sign-ins to this account or from this IP address'),
@@ -72,8 +77,12 @@ class TokenController extends Controller
 
         $limiter->clear($email, $ip);
 
+        $user->tokens()->where('expires_at', '<', now())->delete();
+        $expiresAt = now()->addDays(self::LIFETIME_IN_DAYS);
+
         return response()->json([
-            'token' => $user->createToken($request->string('device_name')->toString())->plainTextToken,
+            'token' => $user->createToken($request->string('device_name')->toString(), expiresAt: $expiresAt)->plainTextToken,
+            'expires_at' => $expiresAt,
         ], 201);
     }
 

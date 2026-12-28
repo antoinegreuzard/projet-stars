@@ -4,7 +4,7 @@ import { route } from 'ziggy-js'
 import { closePage } from './page'
 import { ziggy } from './ziggy'
 
-// What the @routes directive adds to the page.
+// What app.ts takes from the first page.
 Object.assign(globalThis, { Ziggy: ziggy, route })
 
 // The progress bar of Inertia needs it, and happy-dom does not have it.

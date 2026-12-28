@@ -66,5 +66,6 @@ export type PageProps<
     demo: Demo | null
     language: Language
     success: string | null
-    ziggy: Config & { location: string }
+    /** On the first page only. */
+    ziggy?: Config & { location: string }
 }

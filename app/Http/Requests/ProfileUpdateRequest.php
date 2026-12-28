@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
+use App\Rules\CurrentPassword;
+use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -13,7 +15,7 @@ class ProfileUpdateRequest extends FormRequest
      *
      * @return array<string, list<mixed>>
      */
-    public function rules(): array
+    public function rules(#[CurrentUser] User $user): array
     {
         return [
             'name' => [
@@ -27,12 +29,12 @@ class ProfileUpdateRequest extends FormRequest
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique(User::class)->ignore($this->user()),
+                Rule::unique(User::class)->ignore($user),
             ],
             // The address receives the password reset links: an open session is not enough to change it.
-            'current_password' => $this->input('email') === $this->user()?->email
+            'current_password' => $this->input('email') === $user->email
                 ? ['exclude']
-                : ['required', 'current_password'],
+                : ['required', new CurrentPassword($user)],
         ];
     }
 }

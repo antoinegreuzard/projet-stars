@@ -57,7 +57,9 @@ An author or an editor reads the history of a profile.
 - Two people act on a profile at the same time: the rules are checked again on its current state, and the second action is refused if it no longer applies.
 - Two profiles have the same name: the second address gets a random ending, even when both are created at the same moment.
 - Concurrent creations cannot reserve more profile or portrait storage than the configured limits.
+- A profile would get an address that the dashboard uses, such as `create`: its address gets a random ending.
 - An editor publishes their own profile: they do not receive an email.
+- A profile or its author is deleted before the email leaves: no email is sent.
 - A portrait is replaced or its profile deleted: the old file is deleted.
 
 ## Requirements

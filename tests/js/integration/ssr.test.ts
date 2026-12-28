@@ -7,7 +7,7 @@ import { ziggy } from '../support/ziggy'
 const createServer = vi.hoisted(() => vi.fn())
 vi.mock('@inertiajs/vue3/server', () => ({ default: createServer }))
 
-// Only the browser gets this one, from the @routes directive.
+// Only the browser gets this one, from app.ts.
 Reflect.deleteProperty(globalThis, 'route')
 
 await import('@/ssr')

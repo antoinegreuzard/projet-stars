@@ -23,10 +23,11 @@ class HandleInertiaRequests extends Middleware
             // Partial reloads need it too: the page they complete may date from before a change of language.
             'language' => Inertia::always(fn (): string => app()->getLocale()),
             'success' => fn () => $request->session()->get('success'),
-            'ziggy' => fn (): array => [
+            // The browser keeps the routes of the first page.
+            ...($request->header('X-Inertia') === null ? ['ziggy' => fn (): array => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
-            ],
+            ]] : []),
         ];
     }
 }

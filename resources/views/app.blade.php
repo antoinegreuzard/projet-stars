@@ -9,7 +9,6 @@
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
     @endempty
 
-    @routes(null, \Illuminate\Support\Facades\Vite::cspNonce())
     @vite(['resources/js/app.ts', "resources/js/Pages/{$page['component']}.vue"])
 </head>
 <body class="font-sans antialiased">

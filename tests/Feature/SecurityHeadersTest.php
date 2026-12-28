@@ -23,7 +23,7 @@ class SecurityHeadersTest extends TestCase
     }
 
     #[DataProvider('pages')]
-    public function test_only_the_scripts_of_the_page_may_run(string $address): void
+    public function test_only_the_scripts_of_the_page_may_run(string $address, int $count): void
     {
         $answer = $this->get($address)->assertOk();
         $policy = (string) $answer->headers->get('Content-Security-Policy');
@@ -33,7 +33,7 @@ class SecurityHeadersTest extends TestCase
 
         $html = (string) $answer->getContent();
         preg_match_all('/<script(?![^>]*application\/json)[^>]*>/', $html, $scripts);
-        $this->assertNotEmpty($scripts[0]);
+        $this->assertCount($count, $scripts[0]);
 
         foreach ($scripts[0] as $script) {
             $this->assertStringContainsString("nonce=\"{$match[1]}\"", $script);
@@ -57,10 +57,12 @@ class SecurityHeadersTest extends TestCase
     }
 
     /**
-     * @return list<array{string}>
+     * The tests leave out the scripts of Vite, so only those written in the views remain.
+     *
+     * @return list<array{string, int}>
      */
     public static function pages(): array
     {
-        return [['/'], ['/login'], ['/api/documentation']];
+        return [['/', 0], ['/login', 0], ['/api/documentation', 3]];
     }
 }
