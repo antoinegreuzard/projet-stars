@@ -2,9 +2,17 @@
 
 namespace Tests\Feature;
 
+use App\Actions\Stars\UpdateStar;
+use App\Data\StarData;
 use App\Enums\StarStatus;
 use App\Models\Star;
+use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
@@ -27,6 +35,26 @@ class SitemapInvalidationTest extends TestCase
 
         $newlyPublished->delete();
         $this->get('/sitemap.xml')->assertOk()->assertDontSee($newlyPublished->slug);
+    }
+
+    public function test_a_failing_cache_does_not_lose_the_portrait_of_a_saved_change(): void
+    {
+        Exceptions::fake();
+        $disk = Storage::fake('public');
+        $star = Star::factory()->published()->create();
+        config()->set('cache.default', 'database');
+        Schema::drop('cache');
+
+        app(UpdateStar::class)(
+            User::factory()->editor()->create(),
+            $star,
+            new StarData($star->first_name, $star->name, $star->category, image: UploadedFile::fake()->image('nora.jpg')),
+        );
+
+        $image = $star->refresh()->image;
+        $this->assertNotNull($image);
+        $disk->assertExists($image);
+        Exceptions::assertReported(QueryException::class);
     }
 
     public function test_the_work_on_unpublished_profiles_keeps_the_cached_sitemap(): void

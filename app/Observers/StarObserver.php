@@ -17,14 +17,22 @@ class StarObserver implements ShouldHandleEventsAfterCommit
         $wasPublished = ($star->getPrevious()['status'] ?? null) === StarStatus::Published->value;
 
         if ($wasPublished || $star->status === StarStatus::Published) {
-            $this->sitemap->invalidate();
+            $this->invalidate();
         }
     }
 
     public function deleted(Star $star): void
     {
         if ($star->status === StarStatus::Published) {
-            $this->sitemap->invalidate();
+            $this->invalidate();
         }
+    }
+
+    /**
+     * The change is already saved: a failing cache must not make it look refused. The sitemap then expires by itself.
+     */
+    private function invalidate(): void
+    {
+        rescue(fn () => $this->sitemap->invalidate());
     }
 }
