@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest'
-import { paginated, star } from '../support/data'
+import { catalogueStar, paginated } from '../support/data'
 import { ziggy } from '../support/ziggy'
 import { click, find, servePage, serverAnswers, settle } from '../support/page'
 
 const catalogue = {
-    stars: paginated([star()]),
+    stars: paginated([catalogueStar()]),
     filters: { search: '', category: null, sort: 'name' },
     categories: ['film']
 }

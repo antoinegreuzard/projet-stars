@@ -37,7 +37,7 @@ test('US1.3 and US1.4: a category adds to the search, and the address keeps both
 })
 
 test('US1.5: an empty list offers to clear the search', async ({ page }) => {
-    await page.goto('/?search=nobody')
+    await page.goto('/?search=zzzz')
     await page.getByRole('button', { name: 'Show everyone' }).click()
     await expect(page).toHaveURL(/\/$/)
     await expect(page.getByRole('link', { name: 'Amara Diallo' })).toBeVisible()

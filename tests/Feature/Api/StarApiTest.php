@@ -39,6 +39,23 @@ class StarApiTest extends TestCase
         $this->getJson('/api/v1/stars?per_page=500&sort=random')->assertJsonValidationErrors(['per_page', 'sort']);
     }
 
+    public function test_a_search_gives_the_results_of_the_catalogue_without_the_passages(): void
+    {
+        Star::factory()->published()->create(['name' => 'Weber', 'description' => 'Grows roses']);
+        Star::factory()->published()->create(['name' => 'Rose', 'description' => null]);
+        Star::factory()->create(['name' => 'Draft', 'description' => 'Another rose']);
+        $fields = [
+            'id', 'slug', 'first_name', 'name', 'category', 'status', 'description', 'description_fr', 'image', 'published_at', 'updated_at',
+        ];
+
+        $answer = $this->getJson('/api/v1/stars?search=rose')->assertOk()->assertJsonPath('meta.total', 2);
+        $catalogue = $this->get('/?search=rose')->viewData('page')['props']['stars']['data'];
+
+        $this->assertSame(['Rose', 'Weber'], $answer->json('data.*.name'));
+        $this->assertSame(array_column($catalogue, 'id'), $answer->json('data.*.id'));
+        $this->assertSame($fields, array_keys($answer->json('data.1')));
+    }
+
     public function test_a_draft_is_not_public(): void
     {
         $draft = Star::factory()->create();

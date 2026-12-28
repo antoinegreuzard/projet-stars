@@ -21,7 +21,7 @@ A developer shows stars in another application, without an account.
 **Acceptance Scenarios**:
 
 1. **Given** published profiles, **When** the developer calls `GET /api/v1/stars`, **Then** they receive a page of results and links to the others.
-2. **Given** a category or a search, **When** it is added to the call, **Then** the results match those of the catalogue.
+2. **Given** a category or a search, **When** it is added to the call, **Then** the results and their order match those of the catalogue, biographies included. The passages that the catalogue shows are not in the answer.
 3. **Given** an unknown category, **When** it is sent, **Then** the answer is an error 422 that names the field.
 
 ### User Story 2 - Write from another tool (Priority: P2)

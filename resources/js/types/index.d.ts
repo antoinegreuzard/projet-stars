@@ -54,6 +54,17 @@ export interface Star {
     updated_at: string
 }
 
+/** The part of a biography that explains a result. Put together, the parts give its text. */
+export interface Passage {
+    language: Language
+    parts: { text: string; marked: boolean }[]
+}
+
+export interface CatalogueStar extends Star {
+    /** One for each biography that matches the search, none if the name is enough. */
+    passages: Passage[]
+}
+
 /** What the dashboard knows, and visitors do not. */
 export interface DashboardStar extends Star {
     /** When it will be published, while it is in review. */

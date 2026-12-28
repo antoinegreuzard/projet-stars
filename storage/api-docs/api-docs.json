@@ -22,8 +22,10 @@
                     {
                         "name": "search",
                         "in": "query",
+                        "description": "Words of the name or of a biography, in English or in French. All of them must match. The profiles whose name matches every word come first.",
                         "schema": {
-                            "type": "string"
+                            "type": "string",
+                            "maxLength": 100
                         }
                     },
                     {

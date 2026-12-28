@@ -47,7 +47,11 @@ class StarController extends Controller
         summary: 'List published profiles',
         tags: ['Stars'],
         parameters: [
-            new OA\QueryParameter(name: 'search', schema: new OA\Schema(type: 'string')),
+            new OA\QueryParameter(
+                name: 'search',
+                description: 'Words of the name or of a biography, in English or in French. All of them must match. The profiles whose name matches every word come first.',
+                schema: new OA\Schema(type: 'string', maxLength: 100),
+            ),
             new OA\QueryParameter(name: 'category', schema: new OA\Schema(type: 'string')),
             new OA\QueryParameter(name: 'sort', schema: new OA\Schema(type: 'string', enum: ['name', 'newest'])),
             new OA\QueryParameter(name: 'per_page', schema: new OA\Schema(type: 'integer', maximum: 50, minimum: 1)),

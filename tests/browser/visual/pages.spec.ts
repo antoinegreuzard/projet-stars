@@ -19,7 +19,8 @@ const phone = { width: 390, height: 844 }
 
 for (const [name, path] of [
     ['catalogue', '/'],
-    ['no-result', '/?search=nobody'],
+    ['no-result', '/?search=zzzz'],
+    ['search', '/?search=who'],
     ['profile', '/stars/nora-valmont'],
     ['profile-without-portrait', '/stars/rosa-iglesias'],
     ['login', '/login'],
