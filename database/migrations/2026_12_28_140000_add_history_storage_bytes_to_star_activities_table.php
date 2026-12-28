@@ -11,12 +11,14 @@ return new class extends Migration
     {
         Schema::table('star_activities', function (Blueprint $table): void {
             $table->unsignedInteger('field_changes_bytes')->default(0)->after('field_changes');
+            // Every edit adds up the sizes: without it, the database would read all the texts again.
+            $table->index(['field_changes_bytes', 'star_id']);
         });
 
         DB::table('star_activities')
             ->whereNotNull('field_changes')
             ->select(['id', 'field_changes'])
-            ->orderBy('id')
+            ->lazyById(100)
             ->each(function (object $activity): void {
                 $json = is_string($activity->field_changes)
                     ? $activity->field_changes
@@ -31,6 +33,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('star_activities', function (Blueprint $table): void {
+            $table->dropIndex(['field_changes_bytes', 'star_id']);
             $table->dropColumn('field_changes_bytes');
         });
     }

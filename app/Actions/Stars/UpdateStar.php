@@ -49,12 +49,11 @@ class UpdateStar
                 $star = Star::query()->lockForUpdate()->findOrFail($star->id);
                 Gate::forUser($user)->authorize('update', $star);
                 $previousImage = $star->image;
-                $ownerId = $star->user_id ?? $user->id;
 
                 if ($data->image !== null) {
-                    $owner = $ownerId === $user->id
+                    $owner = $star->user_id === null || $star->user_id === $user->id
                         ? $user
-                        : User::query()->findOrFail($ownerId);
+                        : User::query()->findOrFail($star->user_id);
                     $this->quota->assertCanReplaceImage($owner, $star, $imageBytes ?? 0);
                     $storedImage = $this->images->store($data->image);
                 }
@@ -84,7 +83,7 @@ class UpdateStar
                     $texts = $this->changedTexts($star);
                     $this->deleteOldTexts($star);
                     $textBytes = $texts === [] ? 0 : $this->textBytes($texts);
-                    $keepTexts = $texts !== [] && $this->quota->canStoreHistory($ownerId, $textBytes);
+                    $keepTexts = $texts !== [] && $this->quota->canStoreHistory($star->user_id, $textBytes);
                     if ($texts !== [] && ! $keepTexts) {
                         $details['values'] = 'limit';
                     }

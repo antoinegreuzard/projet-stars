@@ -44,6 +44,6 @@ The first line that matches applies.
 - The entry and its texts are created by the same insert, in the transaction of the change.
 - The last 50 edits of a profile count every edit, even those of the portrait alone. Creations and changes of status do not count.
 - When an edit leaves the last 50, `field_changes` becomes `null` and `details.values` becomes `deleted`, in one update and in the transaction of the new edit. An edit that had no texts does not change.
-- The encoded byte count is checked under the shared storage lock against per-account and service-wide allowances. An edit over either allowance is saved without texts and with `details.values` set to `limit`.
+- The encoded byte count is checked under the shared storage lock against per-account and service-wide allowances. Profiles whose author deleted their account share one allowance. An edit over either allowance is saved without texts and with `details.values` set to `limit`.
 - Deleting a profile deletes its entries, as today. Deleting an account empties `user_id` and keeps the texts.
 - Nothing else ever changes an entry.

@@ -59,18 +59,21 @@ final class StarQuota
 
     /**
      * The global lock makes the aggregate reads and the following history insert one reservation.
+     *
+     * @param  int|null  $ownerId  Profiles whose author deleted their account share one allowance
      */
-    public function canStoreHistory(int $ownerId, int $newBytes): bool
+    public function canStoreHistory(?int $ownerId, int $newBytes): bool
     {
         $this->lock();
 
-        $totalBytes = (int) DB::table('star_activities')->sum('field_changes_bytes');
+        $totalBytes = (int) DB::table('star_activities')->where('field_changes_bytes', '>', 0)->sum('field_changes_bytes');
         if (! $this->hasCapacity($totalBytes, $newBytes, config()->integer('stars.history_limits.total_bytes'))) {
             return false;
         }
 
         $ownerBytes = (int) DB::table('star_activities')
             ->join('stars', 'stars.id', '=', 'star_activities.star_id')
+            ->where('star_activities.field_changes_bytes', '>', 0)
             ->where('stars.user_id', $ownerId)
             ->sum('star_activities.field_changes_bytes');
 

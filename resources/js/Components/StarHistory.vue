@@ -75,7 +75,9 @@ const missingValues = ({ type, details, has_values }: Activity) => {
         )
     }
     if (details.values === 'limit') {
-        return t('The previous values were not kept because history storage is full.')
+        return t(
+            'The previous values were not kept because history storage is full.'
+        )
     }
     return details.portrait
         ? null

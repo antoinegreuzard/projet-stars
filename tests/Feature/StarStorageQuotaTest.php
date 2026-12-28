@@ -169,6 +169,27 @@ class StarStorageQuotaTest extends TestCase
     }
 
     #[Group('regression')]
+    public function test_profiles_without_an_author_share_one_history_limit(): void
+    {
+        $editor = User::factory()->editor()->create();
+        [$first, $second] = Star::factory()->count(2)->create(['name' => 'Valmont', 'user_id' => null]);
+        $own = Star::factory()->for($editor, 'author')->create(['name' => 'Valmont']);
+        $rename = fn (Star $star): Star => app(UpdateStar::class)(
+            $editor,
+            $star,
+            new StarData($star->first_name, 'Weber', $star->category, $star->description, descriptionFr: $star->description_fr),
+        );
+
+        $rename($first);
+        config()->set('stars.history_limits.per_user_bytes', $first->activities()->sole()->field_changes_bytes);
+        $rename($second);
+        $rename($own);
+
+        $this->assertNull($second->activities()->sole()->field_changes);
+        $this->assertNotNull($own->activities()->sole()->field_changes);
+    }
+
+    #[Group('regression')]
     public function test_separate_accounts_cannot_exceed_the_global_history_limit(): void
     {
         $firstUser = User::factory()->create();
