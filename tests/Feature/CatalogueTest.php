@@ -125,6 +125,18 @@ class CatalogueTest extends TestCase
             ->where('related.0.id', $related->id));
     }
 
+    #[Group('regression')]
+    public function test_related_profiles_published_at_the_same_time_keep_the_same_order(): void
+    {
+        $this->freezeSecond();
+        [$star, $first, $second, $third] = Star::factory()->published()->count(4)->create(['category' => StarCategory::Film, 'published_at' => now()]);
+
+        $this->get("/stars/{$star->slug}")->assertInertia(fn (Assert $page) => $page
+            ->where('related.0.id', $third->id)
+            ->where('related.1.id', $second->id)
+            ->where('related.2.id', $first->id));
+    }
+
     public function test_a_draft_is_visible_to_its_author_and_to_editors_only(): void
     {
         $star = Star::factory()->create();
