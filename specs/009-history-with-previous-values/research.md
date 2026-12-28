@@ -25,6 +25,12 @@ The name avoids `changes`, which Eloquent already uses inside its models.
 
 **Alternatives considered**: a scheduled command, which would let the limit be exceeded between two runs.
 
+## Bounding history across profiles
+
+**Decision**: count the encoded bytes of every retained `field_changes` value and enforce 16 MiB per profile owner and 256 MiB service-wide under the existing storage quota lock. If either allowance is full, save the profile and its activity without the values and mark the reason as `limit`.
+
+**Rationale**: the 50-edit window bounds one profile but still lets one contributor multiply storage through many profiles, and lets many accounts multiply it service-wide. Byte accounting closes both paths without truncating values or preventing legitimate profile corrections. Deleting the oldest retained values happens before admission, so their bytes are immediately reusable.
+
 ## Telling "not kept" from "deleted"
 
 **Decision**: the presence of values comes from the column itself. Emptying an entry adds `"values": "deleted"` to its details. An edit with neither is older than the feature, unless it has `portrait`: it then only changed the portrait, and there is nothing to open.
