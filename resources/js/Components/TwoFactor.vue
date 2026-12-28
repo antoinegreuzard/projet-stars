@@ -167,6 +167,9 @@ const cancel = () =>
         </form>
 
         <template v-else-if="twoFactor.enabled">
+            <p v-if="twoFactor.required" class="mt-3">
+                {{ t('Editors need it to publish: it cannot be turned off.') }}
+            </p>
             <p class="mt-3">
                 {{
                     t('Recovery codes left: :count.', {
@@ -181,9 +184,12 @@ const cancel = () =>
                 <AppButton variant="secondary" @click="ask('renew')">{{
                     t('Get new recovery codes')
                 }}</AppButton>
-                <AppButton variant="danger" @click="ask('stop')">{{
-                    t('Turn off')
-                }}</AppButton>
+                <AppButton
+                    v-if="!twoFactor.required"
+                    variant="danger"
+                    @click="ask('stop')"
+                    >{{ t('Turn off') }}</AppButton
+                >
             </div>
         </template>
 

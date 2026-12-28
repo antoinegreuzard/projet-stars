@@ -84,6 +84,17 @@ describe('the account page', () => {
         expect(find('section [role=alert]').textContent).toContain('Expired.')
     })
 
+    test('does not let an editor turn it off', async () => {
+        await openAccount({ enabled: true, required: true })
+        expect(section().textContent).toContain('it cannot be turned off')
+        expect(section().textContent).toContain('Replace the app')
+        expect(
+            [...section().querySelectorAll('button')].map(button =>
+                button.textContent?.trim()
+            )
+        ).not.toContain('Turn off')
+    })
+
     test('gives up a setup', async () => {
         await openAccount({
             setup: { key: 'ABCDEFGH', qr_code: 'data:image/svg+xml,' }

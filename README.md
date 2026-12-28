@@ -73,7 +73,7 @@ Le site répond sur <http://localhost:8000>. Deux comptes sont créés, avec le 
 | `editor@example.com` | Éditeur |
 | `contributor@example.com` | Contributeur |
 
-Pour changer le rôle d'un compte : `php artisan user:role adresse@example.com editor`.
+Pour changer le rôle d'un compte : `php artisan user:role adresse@example.com editor`. Un éditeur doit d'abord activer la double authentification depuis sa page de compte ; sans elle, il n'a que les droits d'un contributeur. Les deux comptes ci-dessus en sont dispensés, sauf en production.
 Pour réinitialiser la double authentification d'un compte et lui faire choisir un nouveau mot de passe : `php artisan user:reset-two-factor adresse@example.com`. Vérifiez d'abord qui le demande.
 Pour envoyer les e-mails en attente : `php artisan queue:work`.
 

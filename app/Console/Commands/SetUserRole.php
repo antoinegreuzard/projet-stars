@@ -23,6 +23,12 @@ class SetUserRole extends Command
             return self::FAILURE;
         }
 
+        if ($role === UserRole::Editor && ! $user->canUseEditorRole()) {
+            $this->components->error("{$user->email} must turn on two-factor authentication on their account page first.");
+
+            return self::FAILURE;
+        }
+
         $user->role = $role;
         $user->save();
 

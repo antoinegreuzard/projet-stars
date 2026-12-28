@@ -42,6 +42,7 @@ class ProfileController extends Controller
                 ->get(['id', 'name', 'last_used_at', 'expires_at', 'created_at']),
             'twoFactor' => [
                 'enabled' => $user->hasTwoFactor(),
+                'required' => $user->hasEditorRole(),
                 'recovery_codes_left' => $user->recoveryCodesLeft(),
                 'setup' => $key === null ? null : ['key' => $key, 'qr_code' => $authenticator->qrCode($user, $key)],
                 'recovery_codes' => $recoveryCodes,
