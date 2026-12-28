@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { nextTick } from 'vue'
 import { demo, user } from '../support/data'
 import {
     click,
@@ -115,7 +116,7 @@ test('a new link can be sent to confirm an address', async () => {
 })
 
 describe('the account page', () => {
-    const account = { user: user(), auth: { user: user() } }
+    const account = { user: user(), tokens: [], auth: { user: user() } }
 
     test('saves a new name without the password', async () => {
         await openPage('Profile/Edit', account)
@@ -166,7 +167,7 @@ describe('the account page', () => {
 
     test('asks for the password before deleting the account', async () => {
         await openPage('Profile/Edit', account)
-        await click('Delete account', find('section'))
+        await click('Delete account', find('section:last-of-type'))
         refuse({ password: 'Wrong.' })
         await type('#delete_password', 'secret')
         await submit('dialog[open] form')
@@ -175,9 +176,49 @@ describe('the account page', () => {
         expect(value('#delete_password')).toBe('')
     })
 
+    test('lists the API tokens and revokes one of them', async () => {
+        const token = {
+            id: 4,
+            name: 'Old laptop',
+            created_at: '2026-03-01T10:00:00.000000Z',
+            last_used_at: null,
+            expires_at: null
+        }
+        await openPage('Profile/Edit', {
+            ...account,
+            tokens: [
+                {
+                    ...token,
+                    id: 5,
+                    name: 'Phone',
+                    last_used_at: '2026-03-05T10:00:00.000000Z',
+                    expires_at: '2027-03-01T10:00:00.000000Z'
+                },
+                token
+            ]
+        })
+        const [phone, laptop] = document.querySelectorAll('section li')
+        expect(phone.textContent).toContain('Last used on 5 Mar 2026')
+        expect(phone.textContent).toContain('Expires on 1 Mar 2027')
+        expect(laptop.textContent).toContain('Never used')
+        expect(laptop.textContent).toContain('Never expires')
+
+        serverAnswers(() => ({ props: { tokens: [] } }))
+        find('[aria-label="Revoke Old laptop"]').click()
+        await nextTick()
+        expect(find('dialog[open]').textContent).toContain('“Old laptop”')
+        expect(requests).toHaveLength(0)
+        await submit('dialog[open] form')
+        expect(requests[0].method).toBe('delete')
+        expect(path(requests[0])).toBe('/profile/tokens/4')
+        expect(document.querySelector('dialog[open]')).toBeNull()
+        expect(text()).toContain('You have no API token.')
+    })
+
     test('is read-only on the demo', async () => {
         await openPage('Profile/Edit', { ...account, demo })
         expect(find<HTMLFieldSetElement>('fieldset').disabled).toBe(true)
         expect(text()).toContain('The demo accounts are shared')
+        expect(text()).not.toContain('API tokens')
     })
 })

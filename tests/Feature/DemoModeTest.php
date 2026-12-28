@@ -28,6 +28,17 @@ class DemoModeTest extends TestCase
         $this->assertModelExists($user);
     }
 
+    public function test_visitors_do_not_see_or_revoke_the_tokens_of_each_other(): void
+    {
+        config(['demo.enabled' => true]);
+        $user = User::factory()->create();
+        $token = $user->createToken('The laptop of a visitor')->accessToken;
+
+        $this->actingAs($user)->get('/profile')->assertOk()->assertDontSee('The laptop of a visitor');
+        $this->actingAs($user)->delete("/profile/tokens/{$token->id}")->assertForbidden();
+        $this->assertModelExists($token);
+    }
+
     public function test_uploads_are_refused(): void
     {
         config(['demo.enabled' => true]);

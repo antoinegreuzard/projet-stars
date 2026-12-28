@@ -55,6 +55,7 @@ Visitors share two accounts. None of them can lock the others out or put picture
 - **FR-007**: A change on `main` MUST be deployed once its checks have passed. Each pull request MUST have its own temporary demo.
 - **FR-008**: A dependency update MUST wait three days before it is merged automatically, unless it fixes a security flaw.
 - **FR-009**: The server MUST draw the catalogue and the profiles. If that stops, the browser MUST draw them instead.
+- **FR-010**: The account page of the demo MUST NOT show or revoke API tokens: its accounts are shared.
 
 ## Success Criteria
 

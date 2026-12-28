@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\Dashboard\StarController;
 use App\Http\Controllers\Dashboard\StarStatusController;
@@ -39,6 +40,10 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('block-in-demo')->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('block-in-demo')->name('profile.destroy');
+    Route::delete('/profile/tokens/{token}', [ApiTokenController::class, 'destroy'])
+        ->whereNumber('token')
+        ->middleware('block-in-demo')
+        ->name('profile.tokens.destroy');
 });
 
 require __DIR__.'/auth.php';
