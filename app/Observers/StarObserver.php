@@ -13,7 +13,10 @@ class StarObserver implements ShouldHandleEventsAfterCommit
 
     public function saved(Star $star): void
     {
-        if ($star->status === StarStatus::Published || (! $star->wasRecentlyCreated && $star->wasChanged('status'))) {
+        // Drafts and reviews are not in the sitemap: moving between them must not empty the cache.
+        $wasPublished = ($star->getPrevious()['status'] ?? null) === StarStatus::Published->value;
+
+        if ($wasPublished || $star->status === StarStatus::Published) {
             $this->sitemap->invalidate();
         }
     }
