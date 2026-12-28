@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { starCount, t } from '@/i18n'
 import { categoryLabel } from '@/labels'
+import PageMeta from '@/Components/PageMeta.vue'
 import PageLinks from '@/Components/PageLinks.vue'
 import StarPoster from '@/Components/StarPoster.vue'
 import { useListLoading } from '@/composables/useListLoading'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import type { Category, Paginated, Star } from '@/types'
-import { Head, Link, router } from '@inertiajs/vue3'
-import { onBeforeUnmount, ref } from 'vue'
+import { Link, router } from '@inertiajs/vue3'
+import { computed, onBeforeUnmount, ref } from 'vue'
 
 const props = defineProps<{
     stars: Paginated<Star>
@@ -23,6 +24,14 @@ const loading = useListLoading()
 const search = ref(props.filters.search)
 const category = ref<Category | ''>(props.filters.category ?? '')
 const sort = ref(props.filters.sort)
+
+/** One address per list, for search engines: searches and sort orders only show it differently. */
+const list = computed(() => {
+    const { category } = props.filters
+    const { current_page: page } = props.stars.meta
+
+    return { ...(category && { category }), ...(page > 1 && { page }) }
+})
 
 const apply = () => {
     router.get(
@@ -63,7 +72,15 @@ const clear = () => {
 
 <template>
     <AppLayout>
-        <Head :title="t('Stars')" />
+        <PageMeta
+            :title="t('Stars')"
+            :url="route('home', { _query: list })"
+            :description="
+                t(
+                    'Browse a directory of stars from film, music, sport, stage and television.'
+                )
+            "
+        />
 
         <form role="search" @submit.prevent="apply">
             <h1 class="text-4xl sm:text-6xl">

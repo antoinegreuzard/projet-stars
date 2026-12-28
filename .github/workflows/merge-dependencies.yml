@@ -1,0 +1,31 @@
+name: Merge dependency updates
+
+# A hijacked package is usually found and withdrawn within a few days. Waiting keeps it away from the demo, which
+# deploys every change of the main branch. Security updates do not wait: ci.yml merges them.
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DAYS: 3
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      # Depfu opens a new pull request for each version, so the age of the request is at most that of the version.
+      # The rules of the main branch still require the checks to pass.
+      - name: Merge the updates that are old enough
+        run: |
+          gh pr list --repo "$GITHUB_REPOSITORY" --author app/depfu --base main --limit 100 \
+            --json url,createdAt,headRefOid,isCrossRepository \
+            --jq ".[] | select(.isCrossRepository | not) | select((.createdAt | fromdate) < (now - $DAYS * 86400)) | [.url, .headRefOid] | @tsv" |
+          while read -r url head; do
+            gh pr merge --auto --squash --match-head-commit "$head" "$url" || echo "::warning::$url was not merged."
+          done
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}

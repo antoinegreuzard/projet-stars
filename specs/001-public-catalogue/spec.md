@@ -53,7 +53,7 @@ A visitor reads the description of a star and discovers others from the same cat
 ### Functional Requirements
 
 - **FR-001**: The catalogue MUST list published profiles only, whatever the parameters in the address.
-- **FR-002**: Visitors MUST be able to search by first and last name, up to 100 characters.
+- **FR-002**: Visitors MUST be able to search by first and last name, up to 100 characters. Accents and capitals MUST NOT matter, and `%` and `_` MUST be plain characters.
 - **FR-003**: Visitors MUST be able to filter by one category: film, music, sport, stage, television or other.
 - **FR-004**: Visitors MUST be able to sort by name, the default, or by newest first.
 - **FR-005**: The list MUST show 12 profiles per page by default, and 50 at most.
@@ -62,7 +62,8 @@ A visitor reads the description of a star and discovers others from the same cat
 - **FR-008**: The address of a profile MUST never change once created.
 - **FR-009**: A portrait MUST only be served to someone who can view its profile at that moment.
 - **FR-010**: While results take more than 200 ms to arrive, placeholders MUST take the place of the profiles listed, if any, without moving the page.
-- **FR-011**: On the first visit, placeholders MUST show until the scripts have drawn the catalogue, a profile or the dashboard.
+- **FR-011**: On the first visit, placeholders MUST show until the scripts have drawn the catalogue, a profile or the dashboard, unless the server has drawn the page.
+- **FR-012**: The catalogue and each profile MUST give search engines and link previews a title, a description and one permanent address, without the search or the sort order.
 
 ### Key Entities
 

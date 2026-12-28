@@ -75,6 +75,23 @@ class ManageStarsTest extends TestCase
         $this->assertDatabaseHas('star_activities', ['star_id' => $star->id, 'type' => 'created']);
     }
 
+    #[Group('regression')]
+    public function test_a_portrait_is_stored_without_its_metadata(): void
+    {
+        Storage::fake('public');
+        $photo = (string) UploadedFile::fake()->image('nora.jpg')->getContent();
+        $photo = substr($photo, 0, 2)."\xFF\xE1".pack('n', 17)."Exif\0\0GPS 48.85".substr($photo, 2);
+
+        $this->actingAs(User::factory()->create())->post('/dashboard/stars', [
+            ...self::VALID,
+            'image' => UploadedFile::fake()->createWithContent('nora.jpg', $photo),
+        ])->assertSessionHasNoErrors();
+
+        $stored = (string) Storage::disk('public')->get((string) Star::query()->sole()->image);
+        $this->assertStringNotContainsString('GPS', $stored);
+        $this->assertNotFalse(getimagesizefromstring($stored));
+    }
+
     public function test_two_stars_with_the_same_name_get_different_slugs(): void
     {
         $user = User::factory()->create();
@@ -105,6 +122,18 @@ class ManageStarsTest extends TestCase
         ])->assertSessionHasErrors('image');
 
         $this->assertDatabaseEmpty('stars');
+    }
+
+    #[Group('regression')]
+    public function test_a_damaged_portrait_does_not_cause_an_error(): void
+    {
+        Storage::fake('public');
+        $photo = (string) UploadedFile::fake()->image('nora.jpg')->getContent();
+
+        $this->actingAs(User::factory()->create())->post('/dashboard/stars', [
+            ...self::VALID,
+            'image' => UploadedFile::fake()->createWithContent('nora.jpg', substr($photo, 0, 20).'damaged'.substr($photo, 20)),
+        ])->assertRedirect();
     }
 
     public function test_updating_the_portrait_deletes_the_old_file(): void

@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Portraits are stored as a path and served through an authorized route. Older rows may hold a full URL.
+ * Portraits are stored without their metadata, as a path and served through an authorized route. Older rows may hold a full URL.
  */
 class StarImages
 {
@@ -22,9 +22,10 @@ class StarImages
 
     public function store(UploadedFile $file): string
     {
-        $path = $file->store('stars', 'public');
+        $path = 'stars/'.$file->hashName();
+        $isStored = Storage::disk('public')->put($path, ImageMetadata::strip($file->getContent()));
 
-        return $path !== false ? $path : throw new RuntimeException('The portrait could not be stored.');
+        return $isStored ? $path : throw new RuntimeException('The portrait could not be stored.');
     }
 
     public function delete(?string $image): void

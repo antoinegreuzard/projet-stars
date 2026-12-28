@@ -33,3 +33,20 @@ test('the API and its documentation answer', async ({ request }) => {
     expect((await stars.json()).data).toHaveLength(1)
     expect((await request.get('/api/documentation')).ok()).toBe(true)
 })
+
+test('the security policy blocks nothing that the pages need', async ({
+    page
+}) => {
+    const errors: string[] = []
+    page.on('console', message => {
+        if (message.type() === 'error') errors.push(message.text())
+    })
+    for (const path of ['/', '/stars/nora-valmont', '/login']) {
+        await page.goto(path, { waitUntil: 'networkidle' })
+    }
+    await page.goto('/api/documentation')
+    await expect(
+        page.getByText('Browse and manage star profiles.')
+    ).toBeVisible()
+    expect(errors).toEqual([])
+})

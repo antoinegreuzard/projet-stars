@@ -25,9 +25,10 @@ class SaveStarRequest extends FormRequest
             'category' => ['required', Rule::enum(StarCategory::class)],
             'description' => ['nullable', 'string', 'max:5000'],
             'description_fr' => ['nullable', 'string', 'max:5000'],
+            // Only the formats whose metadata can be removed. Safari sends a JPEG file in place of a HEIC photo.
             'image' => config()->boolean('demo.enabled')
                 ? ['prohibited']
-                : ['bail', 'nullable', 'image', 'max:2048', new SafeImageDimensions],
+                : ['bail', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif,bmp', 'max:2048', new SafeImageDimensions],
             'remove_image' => ['sometimes', 'boolean'],
         ];
     }

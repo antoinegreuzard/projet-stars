@@ -449,7 +449,7 @@
                     "image": {
                         "type": "string",
                         "format": "binary",
-                        "description": "2 MB, 4,096 px per side and 12 megapixels at most",
+                        "description": "JPEG, PNG, WebP, GIF or BMP. 2 MB, 4,096 px per side and 12 megapixels at most",
                         "nullable": true
                     }
                 },

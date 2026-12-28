@@ -16,11 +16,13 @@ COPY --from=vendor /app/vendor/tightenco/ziggy vendor/tightenco/ziggy
 RUN npm run build
 
 FROM dunglas/frankenphp:1-php8.5-alpine
+RUN apk add --no-cache nodejs
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 WORKDIR /app
 
 COPY --from=vendor /app .
 COPY --from=assets /app/public/build public/build
+COPY --from=assets /app/bootstrap/ssr bootstrap/ssr
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint
 
 RUN php artisan package:discover \
