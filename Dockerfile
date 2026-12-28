@@ -7,7 +7,7 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 COPY . .
 RUN composer dump-autoload --no-dev --no-scripts --classmap-authoritative
 
-FROM node:24-alpine AS assets
+FROM node:24.24.0-alpine AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
