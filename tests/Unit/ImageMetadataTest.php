@@ -76,6 +76,21 @@ class ImageMetadataTest extends TestCase
         $this->assertSame($this->pixels($image), $this->pixels($clean));
     }
 
+    public function test_it_removes_the_thumbnail_of_the_jfif_header(): void
+    {
+        $image = $this->image('jpeg');
+        $header = substr($image, 6, 12);
+        $thumbnail = str_repeat('SECRET', 2);
+        $photo = "\xFF\xD8\xFF\xE0".pack('n', 28).$header."\x02\x02".$thumbnail.substr($image, 20);
+        $this->assertSame($this->pixels($image), $this->pixels($photo));
+
+        $clean = ImageMetadata::strip($photo);
+
+        $this->assertStringNotContainsString('SECRET', $clean);
+        $this->assertStringStartsWith("\xFF\xD8\xFF\xE0\0\x10".$header."\0\0\xFF", $clean);
+        $this->assertSame($this->pixels($image), $this->pixels($clean));
+    }
+
     public function test_it_drops_what_follows_a_jpeg_image(): void
     {
         $clean = ImageMetadata::strip($this->image('jpeg').$this->withMetadata('jpeg', $this->image('jpeg'), $this->exif(1), 'SECRET'));
