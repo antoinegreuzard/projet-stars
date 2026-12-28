@@ -58,6 +58,7 @@ A developer reads the documentation and tries a call from the browser.
 - A right is missing on a write: error 403.
 - A status change outside the workflow: error 409.
 - Six token requests within a minute: the next one receives an error 429.
+- Ten failed sign-ins to one account within a minute, on the site or the API: a token request for it receives an error 429.
 - Repeated profile mutations from one account or IP address receive an error 429.
 
 ## Requirements

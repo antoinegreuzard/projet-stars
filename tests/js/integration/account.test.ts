@@ -117,16 +117,30 @@ test('a new link can be sent to confirm an address', async () => {
 describe('the account page', () => {
     const account = { user: user(), auth: { user: user() } }
 
-    test('saves the details', async () => {
+    test('saves a new name without the password', async () => {
         await openPage('Profile/Edit', account)
         await type('#name', 'Sam')
-        await type('#email', 'sam@example.com')
+        expect(document.querySelector('#details_current_password')).toBeNull()
         await submit('fieldset form')
         expect(requests[0].method).toBe('patch')
-        expect(requests[0].data).toEqual({
-            name: 'Sam',
-            email: 'sam@example.com'
+        expect(requests[0].data).toMatchObject({ name: 'Sam' })
+    })
+
+    test('asks for the password before changing the address', async () => {
+        await openPage('Profile/Edit', account)
+        refuse({ current_password: 'Wrong.' })
+        await type('#email', 'sam@example.com')
+        await type('#details_current_password', 'secret')
+        await submit('fieldset form')
+        expect(requests[0].data).toMatchObject({
+            email: 'sam@example.com',
+            current_password: 'secret'
         })
+        expect(value('#email')).toBe('sam@example.com')
+        expect(value('#details_current_password')).toBe('')
+        expect(find('#details_current_password-error').textContent).toContain(
+            'Wrong.'
+        )
     })
 
     test('empties the fields once the password is changed', async () => {

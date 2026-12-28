@@ -29,6 +29,10 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()),
             ],
+            // The address receives the password reset links: an open session is not enough to change it.
+            'current_password' => $this->input('email') === $this->user()?->email
+                ? ['exclude']
+                : ['required', 'current_password'],
         ];
     }
 }

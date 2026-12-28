@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
@@ -50,5 +51,17 @@ class TokenTest extends TestCase
         ])->assertJsonValidationErrorFor('email');
 
         $this->assertDatabaseEmpty('personal_access_tokens');
+    }
+
+    #[Group('regression')]
+    public function test_an_unknown_account_takes_as_long_as_a_wrong_password(): void
+    {
+        Hash::shouldReceive('make')->once()->andReturn('');
+
+        $this->postJson('/api/v1/tokens', [
+            'email' => 'unknown@example.com',
+            'password' => 'password',
+            'device_name' => 'Laptop',
+        ])->assertJsonValidationErrorFor('email');
     }
 }

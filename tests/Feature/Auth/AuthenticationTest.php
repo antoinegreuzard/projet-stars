@@ -3,8 +3,12 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use App\Support\LoginLimiter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -78,5 +82,107 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
         $response->assertRedirect('/');
+    }
+
+    public function test_one_visitor_is_slowed_down_on_one_account(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (range(1, LoginLimiter::PER_ACCOUNT_AND_IP) as $attempt) {
+            $this->failToLogIn($user->email)->assertSessionHasErrors(['email' => trans('auth.failed')]);
+        }
+
+        $this->assertBlocked($user->email);
+    }
+
+    #[Group('regression')]
+    public function test_one_visitor_is_slowed_down_on_many_accounts(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (range(1, LoginLimiter::PER_IP) as $attempt) {
+            $this->failToLogIn("star{$attempt}@example.com")->assertSessionHasErrors(['email' => trans('auth.failed')]);
+        }
+
+        $this->assertBlocked($user->email);
+
+        $this->travel(61)->seconds();
+        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+        $this->assertAuthenticatedAs($user);
+    }
+
+    #[Group('regression')]
+    public function test_one_account_is_protected_from_many_visitors(): void
+    {
+        $user = User::factory()->create();
+
+        $this->failFromManyAddresses($user->email);
+
+        $this->assertBlocked($user->email);
+        $this->postJson('/api/v1/tokens', ['email' => $user->email, 'password' => 'password', 'device_name' => 'Laptop'])
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After');
+        $this->assertDatabaseEmpty('personal_access_tokens');
+    }
+
+    public function test_a_visitor_cannot_lock_the_others_out_of_the_demo(): void
+    {
+        config(['demo.enabled' => true]);
+        $user = User::factory()->create();
+
+        $this->failFromManyAddresses($user->email);
+        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_signing_in_forgets_the_typing_errors(): void
+    {
+        $user = User::factory()->create();
+
+        foreach (range(1, 2) as $visit) {
+            foreach (range(2, LoginLimiter::PER_ACCOUNT_AND_IP) as $attempt) {
+                $this->failToLogIn($user->email);
+            }
+
+            $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+            $this->assertAuthenticatedAs($user);
+            $this->post('/logout');
+        }
+    }
+
+    /**
+     * Checking a password is slow on purpose. An unknown account has to cost as much, or its answer comes sooner.
+     */
+    #[Group('regression')]
+    public function test_an_unknown_account_takes_as_long_as_a_wrong_password(): void
+    {
+        Hash::shouldReceive('make')->once()->andReturn('');
+
+        $this->failToLogIn('unknown@example.com')->assertSessionHasErrors(['email' => trans('auth.failed')]);
+    }
+
+    /**
+     * @return TestResponse<Response>
+     */
+    private function failToLogIn(string $email, string $ip = '127.0.0.1'): TestResponse
+    {
+        return $this->withServerVariables(['REMOTE_ADDR' => $ip])
+            ->post('/login', ['email' => $email, 'password' => 'wrong-password']);
+    }
+
+    private function failFromManyAddresses(string $email): void
+    {
+        foreach (range(1, LoginLimiter::PER_ACCOUNT) as $visitor) {
+            $this->failToLogIn($email, "192.0.2.{$visitor}");
+        }
+
+        $this->withServerVariables(['REMOTE_ADDR' => '127.0.0.1']);
+    }
+
+    private function assertBlocked(string $email): void
+    {
+        $this->post('/login', ['email' => $email, 'password' => 'password'])->assertSessionHasErrors('email');
+        $this->assertGuest();
     }
 }

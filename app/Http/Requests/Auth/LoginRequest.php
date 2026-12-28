@@ -3,11 +3,10 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
+use App\Support\LoginLimiter;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
@@ -43,63 +42,43 @@ class LoginRequest extends FormRequest
      *
      * @throws ValidationException
      */
-    public function authenticate(): void
+    public function authenticate(LoginLimiter $limiter): void
     {
-        $this->ensureIsNotRateLimited();
+        $email = $this->string('email')->toString();
+        $ip = $this->ip() ?? 'unknown';
+
+        $this->ensureIsNotRateLimited($limiter->availableIn($email, $ip));
 
         if (! Auth::attemptWhen(
             $this->only('email', 'password'),
             fn (User $user): bool => $user->canSignIn() || $user->id === $this->session()->get(self::CONFIRMING_USER),
             $this->boolean('remember')
         )) {
-            $this->failAuthentication();
+            $limiter->hit($email, $ip);
+
+            // The same answer for a wrong password, an unknown account and an unverified one.
+            throw ValidationException::withMessages(['email' => trans('auth.failed')]);
         }
 
-        RateLimiter::clear($this->throttleKey());
+        $limiter->clear($email, $ip);
     }
 
     /**
-     * Ensure the login request is not rate limited.
-     *
      * @throws ValidationException
      */
-    public function ensureIsNotRateLimited(): void
+    private function ensureIsNotRateLimited(int $seconds): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if ($seconds === 0) {
             return;
         }
 
         event(new Lockout($this));
-
-        $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
             'email' => trans('auth.throttle', [
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
-        ]);
-    }
-
-    /**
-     * Get the rate limiting throttle key for the request.
-     */
-    public function throttleKey(): string
-    {
-        return Str::transliterate($this->string('email')->lower().'|'.$this->ip());
-    }
-
-    /**
-     * Reject invalid credentials without disclosing whether the account exists or is verified.
-     *
-     * @throws ValidationException
-     */
-    private function failAuthentication(): never
-    {
-        RateLimiter::hit($this->throttleKey());
-
-        throw ValidationException::withMessages([
-            'email' => trans('auth.failed'),
         ]);
     }
 }

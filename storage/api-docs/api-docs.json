@@ -386,6 +386,9 @@
                     },
                     "422": {
                         "description": "Wrong email or password, or a new account that has not confirmed its email address yet"
+                    },
+                    "429": {
+                        "description": "Too many requests, or too many failed sign-ins to this account"
                     }
                 }
             }

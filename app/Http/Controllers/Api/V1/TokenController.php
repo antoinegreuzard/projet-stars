@@ -4,13 +4,16 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\LoginLimiter;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use OpenApi\Attributes as OA;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 class TokenController extends Controller
 {
@@ -31,9 +34,10 @@ class TokenController extends Controller
                 properties: [new OA\Property(property: 'token', type: 'string')]
             )),
             new OA\Response(response: 422, description: 'Wrong email or password, or a new account that has not confirmed its email address yet'),
+            new OA\Response(response: 429, description: 'Too many requests, or too many failed sign-ins to this account'),
         ]
     )]
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, LoginLimiter $limiter): JsonResponse
     {
         $request->validate([
             'email' => ['required', 'email'],
@@ -41,13 +45,27 @@ class TokenController extends Controller
             'device_name' => ['required', 'string', 'max:255'],
         ]);
 
-        $user = User::query()->firstWhere('email', $request->string('email')->toString());
+        $email = $request->string('email')->toString();
+        $seconds = $limiter->accountAvailableIn($email);
+
+        if ($seconds > 0) {
+            throw new TooManyRequestsHttpException($seconds, 'Too Many Attempts.');
+        }
+
+        $user = User::query()->firstWhere('email', $email);
+
+        if ($user === null) {
+            // As slow as checking a password: a quick answer would tell that the account does not exist.
+            Hash::make(Str::random());
+        }
 
         if (
             $user === null
             || ! Hash::check($request->string('password')->toString(), $user->password)
             || ! $user->canSignIn()
         ) {
+            $limiter->hit($email, $request->ip() ?? 'unknown');
+
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 
