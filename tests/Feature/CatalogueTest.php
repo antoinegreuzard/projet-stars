@@ -113,7 +113,9 @@ class CatalogueTest extends TestCase
 
         $this->get($portraitUrl)->assertNotFound();
         $this->actingAs(User::factory()->create())->get($portraitUrl)->assertNotFound();
+        $this->app['auth']->forgetGuards();
         $this->actingAs($star->author)->get($portraitUrl)->assertOk();
+        $this->app['auth']->forgetGuards();
         $this->actingAs(User::factory()->editor()->create())->get($portraitUrl)->assertOk();
     }
 

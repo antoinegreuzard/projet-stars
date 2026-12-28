@@ -3,12 +3,12 @@
 use App\Http\Middleware\BlockInDemo;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetLanguage;
+use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Middleware\SubstituteBindings;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->throttleApi();
+        // A new password signs the other browsers out.
+        $middleware->authenticateSessions();
         $middleware->alias(['block-in-demo' => BlockInDemo::class]);
         $middleware->web(append: [
             SetLanguage::class,
@@ -27,9 +29,10 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
-        // The error page of an unknown profile needs the language and the shared data too.
-        $middleware->prependToPriorityList(SubstituteBindings::class, SetLanguage::class);
-        $middleware->prependToPriorityList(SubstituteBindings::class, HandleInertiaRequests::class);
+        // The error page of an unknown profile needs the language and the shared data too. Inertia also has to see the
+        // redirection of a session that was signed out, or the browser would repeat a PUT request on the login page.
+        $middleware->prependToPriorityList(AuthenticatesSessions::class, SetLanguage::class);
+        $middleware->prependToPriorityList(AuthenticatesSessions::class, HandleInertiaRequests::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
