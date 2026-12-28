@@ -158,6 +158,32 @@ class StarApiTest extends TestCase
         $this->assertSame('Add a date.', $star->activities()->sole()->details['comment']);
     }
 
+    public function test_a_change_of_status_cancels_the_planned_publication_with_the_same_answer(): void
+    {
+        [$scheduled, $other] = [Star::factory()->scheduled()->create(), Star::factory()->inReview()->create()];
+        Sanctum::actingAs(User::factory()->editor()->create());
+
+        $answers = array_map(
+            fn (Star $star) => $this->patchJson("/api/v1/stars/{$star->slug}/status", ['status' => 'draft'])->assertOk()->json(),
+            [$scheduled, $other],
+        );
+
+        $this->assertIsArray($answers[0]);
+        $this->assertIsArray($answers[1]);
+        $this->assertSame(array_keys($answers[1]), array_keys($answers[0]));
+        $this->assertNull($scheduled->refresh()->scheduled_for);
+        $this->assertSame('cancelled', $scheduled->activities()->sole()->details['plan']);
+    }
+
+    public function test_the_api_does_not_know_what_only_the_dashboard_sends(): void
+    {
+        $star = Star::factory()->published()->create();
+        Sanctum::actingAs(User::factory()->editor()->create());
+
+        $this->getJson('/api/v1/stars?scheduled=maybe')->assertOk()->assertJsonCount(1, 'data');
+        $this->patchJson("/api/v1/stars/{$star->slug}/status", ['status' => 'draft', 'seen' => 'yesterday'])->assertOk();
+    }
+
     public function test_an_update_keeps_the_french_biography_unless_it_is_sent(): void
     {
         $star = Star::factory()->create(['description_fr' => 'Interprète des détectives.']);

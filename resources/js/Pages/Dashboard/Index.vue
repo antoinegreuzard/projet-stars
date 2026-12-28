@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDate, t } from '@/i18n'
+import { formatDate, formatLocalDateTime, t } from '@/i18n'
 import AppButton from '@/Components/AppButton.vue'
 import PageLinks from '@/Components/PageLinks.vue'
 import StarPoster from '@/Components/StarPoster.vue'
@@ -7,14 +7,15 @@ import StatusBadge from '@/Components/StatusBadge.vue'
 import { useListLoading } from '@/composables/useListLoading'
 import { categoryLabel, statusLabel } from '@/labels'
 import AppLayout from '@/Layouts/AppLayout.vue'
-import type { Paginated, Star, Status } from '@/types'
+import type { DashboardStar, Paginated, Status } from '@/types'
 import { Head, Link, router, usePage } from '@inertiajs/vue3'
 import { computed, ref } from 'vue'
 
 const props = defineProps<{
-    stars: Paginated<Star>
-    filters: { search: string; status: Status | null }
+    stars: Paginated<DashboardStar>
+    filters: { search: string; status: Status | null; scheduled: boolean }
     counts: { status: Status; total: number }[]
+    scheduledCount: number
 }>()
 
 const loading = useListLoading()
@@ -26,31 +27,47 @@ const needsTwoFactor = computed(
 )
 const tabs = computed(() => [
     {
-        status: null,
+        key: 'all',
+        query: {},
+        current: !props.filters.status && !props.filters.scheduled,
         label: t('All'),
         total: props.counts.reduce((sum, { total }) => sum + total, 0)
     },
     ...props.counts.map(({ status, total }) => ({
-        status,
+        key: status,
+        query: { status },
+        current: status === props.filters.status && !props.filters.scheduled,
         label: statusLabel(status),
         total
-    }))
+    })),
+    // These are in review too, so they are not added to the total.
+    {
+        key: 'scheduled',
+        query: { scheduled: 1 },
+        current: props.filters.scheduled,
+        label: t('Scheduled'),
+        total: props.scheduledCount
+    }
 ])
 
-const tabUrl = (status: Status | null) =>
+const tabUrl = (query: { status?: Status; scheduled?: number }) =>
     route('dashboard', {
         _query: {
-            ...(status && { status }),
+            ...query,
             ...(props.filters.search && { search: props.filters.search })
         }
     })
+
+const publicationDate = (date: string) =>
+    t('Publication on :date', { date: formatLocalDateTime(date) })
 
 const submitSearch = () =>
     router.get(
         route('dashboard'),
         {
             search: search.value || undefined,
-            status: props.filters.status ?? undefined
+            status: props.filters.status ?? undefined,
+            scheduled: props.filters.scheduled ? 1 : undefined
         },
         { preserveState: true, replace: true }
     )
@@ -102,11 +119,9 @@ const submitSearch = () =>
             <nav :aria-label="t('Status')" class="flex flex-wrap gap-2">
                 <Link
                     v-for="tab in tabs"
-                    :key="tab.status ?? 'all'"
-                    :href="tabUrl(tab.status)"
-                    :aria-current="
-                        tab.status === filters.status ? 'page' : undefined
-                    "
+                    :key="tab.key"
+                    :href="tabUrl(tab.query)"
+                    :aria-current="tab.current ? 'page' : undefined"
                     class="rounded-md px-3 py-2 font-medium hover:bg-wing aria-[current=page]:bg-velvet aria-[current=page]:text-white"
                     >{{ tab.label }}
                     <span class="tabular-nums opacity-75">{{
@@ -148,6 +163,10 @@ const submitSearch = () =>
                 <span class="text-lg font-semibold"
                     ><span class="skeleton text-transparent select-none"
                         >{{ star.first_name }} {{ star.name }}</span
+                    ><span
+                        v-if="star.scheduled_for"
+                        class="block text-sm font-normal text-transparent select-none"
+                        >{{ publicationDate(star.scheduled_for) }}</span
                     ></span
                 >
                 <div class="skeleton hidden h-4 w-20 sm:block" />
@@ -171,7 +190,12 @@ const submitSearch = () =>
                 >
                     <StarPoster :star="star" sizes="48px" />
                     <span class="text-lg font-semibold"
-                        >{{ star.first_name }} {{ star.name }}</span
+                        >{{ star.first_name }} {{ star.name }}
+                        <span
+                            v-if="star.scheduled_for"
+                            class="block text-sm font-normal text-velvet-soft"
+                            >{{ publicationDate(star.scheduled_for) }}</span
+                        ></span
                     >
                     <span class="hidden sm:block">{{
                         categoryLabel(star.category)
@@ -188,7 +212,7 @@ const submitSearch = () =>
         <div v-else class="mt-6 rounded-lg bg-wing p-8">
             <p class="text-lg font-medium">{{ t('No profile here.') }}</p>
             <Link
-                v-if="filters.search || filters.status"
+                v-if="filters.search || filters.status || filters.scheduled"
                 :href="route('dashboard')"
                 class="text-link mt-2 inline-block"
                 >{{ t('Show all profiles') }}</Link

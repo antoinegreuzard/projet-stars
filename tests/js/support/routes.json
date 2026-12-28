@@ -264,6 +264,30 @@
             "star": "slug"
         }
     },
+    "dashboard.stars.schedule.update": {
+        "uri": "dashboard/stars/{star}/schedule",
+        "methods": [
+            "PUT"
+        ],
+        "parameters": [
+            "star"
+        ],
+        "bindings": {
+            "star": "slug"
+        }
+    },
+    "dashboard.stars.schedule.destroy": {
+        "uri": "dashboard/stars/{star}/schedule",
+        "methods": [
+            "DELETE"
+        ],
+        "parameters": [
+            "star"
+        ],
+        "bindings": {
+            "star": "slug"
+        }
+    },
     "profile.edit": {
         "uri": "profile",
         "methods": [

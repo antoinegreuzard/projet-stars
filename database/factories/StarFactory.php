@@ -39,6 +39,11 @@ class StarFactory extends Factory
         return $this->state(['status' => StarStatus::InReview]);
     }
 
+    public function scheduled(string $date = '+1 day', ?User $by = null): static
+    {
+        return $this->inReview()->state(['scheduled_for' => $date, 'scheduled_by' => $by]);
+    }
+
     public function published(): static
     {
         return $this->state(['status' => StarStatus::Published, 'published_at' => now()]);

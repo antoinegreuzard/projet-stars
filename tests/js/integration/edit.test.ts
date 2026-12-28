@@ -168,7 +168,10 @@ describe('the status', () => {
         await openPage('Dashboard/Edit', edit(inReview))
         await click('Publish')
         expect(requests[0].method).toBe('patch')
-        expect(sent()).toEqual({ status: 'published' })
+        expect(sent()).toEqual({
+            status: 'published',
+            seen: '2026-03-02T10:00:00.000000Z'
+        })
     })
 
     test('lets an editor explain a return to draft', async () => {
@@ -176,7 +179,10 @@ describe('the status', () => {
         await click('Return to draft')
         await type('#comment', 'Add a date.')
         await submit('dialog[open] form')
-        expect(sent()).toEqual({ status: 'draft', comment: 'Add a date.' })
+        expect(sent()).toMatchObject({
+            status: 'draft',
+            comment: 'Add a date.'
+        })
         expect(document.querySelector('dialog[open]')).toBeNull()
     })
 

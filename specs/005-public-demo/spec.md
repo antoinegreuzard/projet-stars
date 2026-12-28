@@ -69,4 +69,5 @@ Visitors share two accounts. None of them can lock the others out or put picture
 ## Assumptions
 
 - Losing the changes made by visitors is acceptable.
+- A publication scheduled on the demo only takes place if the demo stays awake until then, see [Scheduled publication](../010-scheduled-publication/spec.md).
 - A slow first page after a pause is acceptable for a free service.

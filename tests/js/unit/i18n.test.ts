@@ -1,4 +1,11 @@
-import { biography, formatDate, setLanguage, starCount, t } from '@/i18n'
+import {
+    biography,
+    formatDate,
+    formatLocalDateTime,
+    setLanguage,
+    starCount,
+    t
+} from '@/i18n'
 import { describe, expect, test } from 'vitest'
 import { star } from '../support/data'
 
@@ -36,6 +43,29 @@ test('dates are in UTC and in the language of the page', () => {
     setLanguage('fr')
     expect(formatDate(date)).toBe('1 mars 2026')
 })
+
+test.each([
+    ['en', '2027-07-14T07:00:00Z', 'Europe/Paris', '14 Jul 2027, 09:00 UTC+2'],
+    [
+        'fr',
+        '2027-07-14T07:00:00Z',
+        'Europe/Paris',
+        '14 juil. 2027, 09:00 UTC+2'
+    ],
+    ['en', '2027-01-14T07:00:00Z', 'Europe/Paris', '14 Jan 2027, 08:00 UTC+1'],
+    [
+        'en',
+        '2027-07-14T07:00:00Z',
+        'Asia/Kolkata',
+        '14 Jul 2027, 12:30 UTC+5:30'
+    ]
+] as const)(
+    'in %s, %s in %s is written with its zone',
+    (language, date, zone, expected) => {
+        setLanguage(language)
+        expect(formatLocalDateTime(date, zone)).toBe(expected)
+    }
+)
 
 describe('biography', () => {
     test('is in the language of the visitor', () => {

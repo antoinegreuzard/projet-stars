@@ -1,4 +1,4 @@
-import { type Message, t } from '@/i18n'
+import { formatDate, type Message, t } from '@/i18n'
 import type { Activity, Category, FieldChange, Status } from '@/types'
 
 const categories: Record<Category, Message> = {
@@ -49,17 +49,47 @@ export const categoryLabel = (category: Category) => t(categories[category])
 export const statusLabel = (status: Status) => t(statuses[status])
 
 /** The name of the button that moves a profile from one status to another. */
-export const transitionLabel = (from: Status, to: Status): string => {
-    if (to === 'published') return t('Publish')
+export const transitionLabel = (
+    from: Status,
+    to: Status,
+    isScheduled = false
+): string => {
+    if (to === 'published') {
+        return isScheduled ? t('Publish now') : t('Publish')
+    }
     if (to === 'in_review') return t('Send for review')
     return from === 'published' ? t('Unpublish') : t('Return to draft')
 }
 
 export const activityLabel = ({ type, details }: Activity): string => {
+    // In UTC, like every date of the history.
+    const date = details.planned_for
+        ? `${formatDate(details.planned_for, { timeStyle: 'short' })} UTC`
+        : ''
+
     if (type === 'created') return t('created the profile')
+    if (type === 'scheduled') return t('scheduled it for :date', { date })
+    if (type === 'rescheduled') {
+        return t('moved its publication to :date', { date })
+    }
+    if (type === 'schedule_cancelled') {
+        return t('cancelled its publication on :date', { date })
+    }
 
     if (type === 'status_changed' && details.to) {
-        return t('moved it to “:status”', { status: statusLabel(details.to) })
+        const status = statusLabel(details.to)
+        if (details.plan === 'done') {
+            return t('published it, as scheduled for :date', { date })
+        }
+        if (details.plan === 'cancelled' && details.to === 'published') {
+            return t('published it without waiting for :date', { date })
+        }
+        return details.plan === 'cancelled'
+            ? t(
+                  'moved it to “:status”, which cancelled its publication on :date',
+                  { status, date }
+              )
+            : t('moved it to “:status”', { status })
     }
 
     const changed = (details.fields ?? '')

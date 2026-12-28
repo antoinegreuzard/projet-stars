@@ -41,6 +41,23 @@ export const formatDate = (
         ...options
     }).format(new Date(date))
 
+/**
+ * A moment still to come, in the time zone of the device, which is written with it.
+ */
+export const formatLocalDateTime = (date: string, timeZone?: string): string =>
+    new Intl.DateTimeFormat(language.value === 'fr' ? 'fr-FR' : 'en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZoneName: 'shortOffset',
+        timeZone
+    })
+        .format(new Date(date))
+        // The rest of the site says UTC in both languages.
+        .replace('GMT', 'UTC')
+
 /** The biography in the visitor's language, or else the one that exists. */
 export const biography = (
     star: Star

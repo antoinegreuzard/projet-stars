@@ -23,4 +23,7 @@ php artisan optimize
 # Draws the pages for search engines and link previews. Without it, the browser draws them: a stop is not fatal.
 (while :; do node bootstrap/ssr/ssr.js || true; sleep 5; done) &
 
+# Publishes the profiles whose date has come. Not "schedule:work", which stays in memory between two runs.
+(while :; do php artisan schedule:run >/dev/null || true; sleep 60; done) &
+
 exec "$@"

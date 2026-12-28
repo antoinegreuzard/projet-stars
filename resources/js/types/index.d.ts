@@ -54,15 +54,30 @@ export interface Star {
     updated_at: string
 }
 
+/** What the dashboard knows, and visitors do not. */
+export interface DashboardStar extends Star {
+    /** When it will be published, while it is in review. */
+    scheduled_for: string | null
+}
+
 export interface Activity {
     id: number
-    type: 'created' | 'updated' | 'status_changed'
+    type:
+        | 'created'
+        | 'updated'
+        | 'status_changed'
+        | 'scheduled'
+        | 'rescheduled'
+        | 'schedule_cancelled'
     details: {
         fields?: string
         from?: Status
         to?: Status
         comment?: string
         portrait?: 'added' | 'replaced' | 'removed'
+        planned_for?: string
+        /** What a change of status did to the planned publication. */
+        plan?: 'done' | 'cancelled'
         /** The texts of older edits are deleted. */
         values?: 'deleted'
     }
