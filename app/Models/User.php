@@ -56,6 +56,11 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'locale' => null,
     ];
 
+    protected static function booted(): void
+    {
+        static::deleting(fn (User $user) => $user->tokens()->delete());
+    }
+
     /**
      * @return array<string, string>
      */

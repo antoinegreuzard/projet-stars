@@ -96,4 +96,32 @@ class TokenTest extends TestCase
 
         $this->postJson('/api/v1/tokens', $credentials)->assertTooManyRequests();
     }
+
+    #[Group('regression')]
+    public function test_a_token_expires_after_a_year(): void
+    {
+        $user = User::factory()->create();
+        $credentials = ['email' => $user->email, 'password' => 'password', 'device_name' => 'Laptop'];
+        $this->freezeSecond();
+
+        $answer = $this->postJson('/api/v1/tokens', $credentials)
+            ->assertCreated()
+            ->assertJsonPath('expires_at', now()->addDays(365)->toJSON());
+
+        $this->travel(366)->days();
+        $this->withToken($answer->json('token'))->deleteJson('/api/v1/tokens/current')->assertUnauthorized();
+
+        $this->postJson('/api/v1/tokens', $credentials)->assertCreated();
+        $this->assertSame(1, $user->tokens()->count());
+    }
+
+    #[Group('regression')]
+    public function test_a_token_can_be_revoked_before_the_new_address_is_confirmed(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $token = $user->createToken('Laptop')->plainTextToken;
+
+        $this->withToken($token)->postJson('/api/v1/stars')->assertForbidden();
+        $this->withToken($token)->deleteJson('/api/v1/tokens/current')->assertNoContent();
+    }
 }

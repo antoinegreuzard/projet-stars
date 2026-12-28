@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Rules\CurrentPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
@@ -128,5 +129,39 @@ class ProfileTest extends TestCase
 
         $this->assertSame('sacha@example.com', $user->refresh()->email);
         $this->assertNotNull($user->email_verified_at);
+    }
+
+    #[Group('regression')]
+    public function test_deleting_the_account_deletes_its_tokens(): void
+    {
+        $user = User::factory()->create();
+        $user->createToken('Laptop');
+
+        $this->actingAs($user)->delete('/profile', ['password' => 'password'])->assertRedirect('/');
+
+        $this->assertDatabaseEmpty('personal_access_tokens');
+    }
+
+    #[Group('regression')]
+    public function test_an_open_session_cannot_guess_the_password(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        // All the forms share one count.
+        $this->put('/password', ['current_password' => 'wrong'])->assertSessionHasErrors('current_password');
+        $this->patch('/profile', ['name' => 'Nora', 'email' => 'new@example.com', 'current_password' => 'wrong']);
+        $this->post('/confirm-password', ['password' => 'wrong'])->assertSessionHasErrors('password');
+
+        foreach (range(4, CurrentPassword::MAX_FAILURES) as $attempt) {
+            $this->delete('/profile', ['password' => 'wrong'])->assertSessionHasErrors('password');
+        }
+
+        $this->delete('/profile', ['password' => 'password'])->assertSessionHasErrors('password');
+        $this->assertModelExists($user);
+
+        $this->travel(61)->seconds();
+        $this->delete('/profile', ['password' => 'password'])->assertSessionHasNoErrors();
+        $this->assertModelMissing($user);
     }
 }

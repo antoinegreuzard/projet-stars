@@ -5,6 +5,8 @@ namespace Tests\Feature\Dashboard;
 use App\Enums\StarStatus;
 use App\Models\Star;
 use App\Models\User;
+use App\Notifications\StarPublished;
+use App\Notifications\StarReturned;
 use App\Rules\SafeImageDimensions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -217,5 +219,29 @@ class ManageStarsTest extends TestCase
 
         $this->assertModelMissing($star);
         Storage::disk('public')->assertMissing($image);
+    }
+
+    #[Group('regression')]
+    public function test_a_star_named_create_does_not_take_the_address_of_the_form(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user)->post('/dashboard/stars', ['first_name' => 'Create', 'name' => '!', 'category' => 'film']);
+
+        $this->assertStringStartsWith('create-', Star::query()->sole()->slug);
+    }
+
+    #[Group('regression')]
+    public function test_an_email_about_a_deleted_star_is_dropped(): void
+    {
+        config(['queue.default' => 'database']);
+        $star = Star::factory()->published()->create();
+        $star->author?->notify(new StarPublished($star));
+        $star->author?->notify(new StarReturned($star, null));
+        $star->delete();
+
+        $this->artisan('queue:work', ['--stop-when-empty' => true])->assertSuccessful();
+
+        $this->assertDatabaseEmpty('jobs');
+        $this->assertDatabaseEmpty('failed_jobs');
     }
 }

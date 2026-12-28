@@ -44,7 +44,8 @@ class StarBuilder extends Builder
 
         return match ($filters->sort) {
             StarSort::Name => $this->orderBy('name')->orderBy('first_name')->orderBy('id'),
-            StarSort::Newest => $this->latest()->orderByDesc('id'),
+            // The date that visitors see. A draft, on the dashboard, only has the date of its creation.
+            StarSort::Newest => $this->orderByRaw('coalesce(published_at, created_at) desc')->orderByDesc('id'),
         };
     }
 

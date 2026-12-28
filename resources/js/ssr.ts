@@ -19,6 +19,8 @@ createServer(page =>
                 import.meta.glob<DefineComponent>('./Pages/**/*.vue')
             ),
         setup({ App, props, plugin }) {
+            const { ziggy } = page.props
+
             return createSSRApp({
                 render: () => {
                     // Set here because a page renders in one go. Between setup and render, another request may come in.
@@ -28,10 +30,10 @@ createServer(page =>
                 }
             })
                 .use(plugin)
-                .use(ZiggyVue, {
-                    ...page.props.ziggy,
-                    location: new URL(page.props.ziggy.location)
-                })
+                .use(
+                    ZiggyVue,
+                    ziggy && { ...ziggy, location: new URL(ziggy.location) }
+                )
         }
     })
 )

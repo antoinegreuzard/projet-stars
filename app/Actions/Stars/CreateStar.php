@@ -15,6 +15,9 @@ use Throwable;
 
 class CreateStar
 {
+    /** The dashboard already uses these addresses. */
+    private const array RESERVED_SLUGS = ['create'];
+
     public function __construct(
         private readonly StarImages $images,
         private readonly StarQuota $quota,
@@ -76,7 +79,7 @@ class CreateStar
     {
         $slug = Str::limit(Str::slug($fullName), 240, '') ?: 'star';
 
-        return Star::query()->where('slug', $slug)->exists()
+        return in_array($slug, self::RESERVED_SLUGS, true) || Star::query()->where('slug', $slug)->exists()
             ? $slug.'-'.Str::lower(Str::random(6))
             : $slug;
     }

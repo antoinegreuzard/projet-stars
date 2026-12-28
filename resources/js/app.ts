@@ -4,7 +4,7 @@ import { setLanguage } from '@/i18n'
 import { createApp, createSSRApp, type DefineComponent, h } from 'vue'
 import { createInertiaApp, router } from '@inertiajs/vue3'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
-import { ZiggyVue } from 'ziggy-js'
+import { route, ZiggyVue } from 'ziggy-js'
 
 const appName = import.meta.env.VITE_APP_NAME || 'Projet Stars'
 
@@ -16,6 +16,10 @@ createInertiaApp({
             import.meta.glob<DefineComponent>('./Pages/**/*.vue')
         ),
     setup({ el, App, props, plugin }) {
+        Object.assign(globalThis, {
+            Ziggy: props.initialPage.props.ziggy,
+            route
+        })
         setLanguage(props.initialPage.props.language)
         router.on('success', ({ detail }) =>
             setLanguage(detail.page.props.language)

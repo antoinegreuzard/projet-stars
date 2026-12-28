@@ -66,7 +66,7 @@ A developer reads the documentation and tries a call from the browser.
 ### Functional Requirements
 
 - **FR-001**: Reading published profiles MUST NOT require a token.
-- **FR-002**: Writing MUST require a token and a confirmed email address.
+- **FR-002**: Writing MUST require a token and a confirmed email address. Revoking a token MUST only require this token.
 - **FR-003**: A token MUST give its owner access to the profiles they can see on the site.
 - **FR-004**: Writes MUST go through the same rules as the site.
 - **FR-005**: Errors MUST be in JSON, with a standard HTTP status.
@@ -75,10 +75,11 @@ A developer reads the documentation and tries a call from the browser.
 - **FR-008**: The documentation MUST be regenerated with every change to the API.
 - **FR-009**: Reading a hidden unpublished profile MUST return the same 404 response as an unknown profile.
 - **FR-010**: Profile mutations MUST share the site's account and IP rate limits.
+- **FR-011**: A new token MUST stop working after one year. Its answer gives the date.
 
 ### Key Entities
 
-- **Token**: belongs to a user, has the name of a device, and is revoked individually or when the owner changes or resets their password.
+- **Token**: belongs to a user, has the name of a device, and is revoked individually or when the owner changes or resets their password or deletes their account.
 
 ### Routes
 
