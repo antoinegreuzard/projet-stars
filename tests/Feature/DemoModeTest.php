@@ -39,6 +39,17 @@ class DemoModeTest extends TestCase
         $this->assertModelExists($token);
     }
 
+    public function test_two_factor_authentication_is_refused(): void
+    {
+        config(['demo.enabled' => true]);
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/profile/two-factor', ['current_password' => 'password'])->assertForbidden();
+        $this->actingAs($user)->put('/profile/two-factor', ['code' => '123456'])->assertForbidden();
+        $this->actingAs($user)->delete('/profile/two-factor', ['current_password' => 'password'])->assertForbidden();
+        $this->assertFalse($user->refresh()->hasTwoFactor());
+    }
+
     public function test_uploads_are_refused(): void
     {
         config(['demo.enabled' => true]);

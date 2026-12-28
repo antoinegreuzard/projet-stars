@@ -6,8 +6,10 @@ use App\Http\Controllers\Dashboard\StarController;
 use App\Http\Controllers\Dashboard\StarStatusController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RecoveryCodeController;
 use App\Http\Controllers\SearchEngineController;
 use App\Http\Controllers\StarPortraitController;
+use App\Http\Controllers\TwoFactorController;
 use App\Http\Middleware\KeepSessionUnchanged;
 use App\Http\Middleware\UseSanctumGuard;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +46,14 @@ Route::middleware('auth')->group(function (): void {
         ->whereNumber('token')
         ->middleware('block-in-demo')
         ->name('profile.tokens.destroy');
+
+    Route::middleware('block-in-demo')->prefix('profile/two-factor')->name('profile.two-factor.')->group(function (): void {
+        Route::post('/', [TwoFactorController::class, 'store'])->name('store');
+        Route::put('/', [TwoFactorController::class, 'update'])->name('update');
+        Route::delete('/', [TwoFactorController::class, 'destroy'])->name('destroy');
+        Route::delete('setup', [TwoFactorController::class, 'cancel'])->name('cancel');
+        Route::post('recovery-codes', [RecoveryCodeController::class, 'store'])->name('recovery-codes');
+    });
 });
 
 require __DIR__.'/auth.php';

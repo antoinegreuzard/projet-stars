@@ -4,12 +4,17 @@ import ApiTokens from '@/Components/ApiTokens.vue'
 import AppButton from '@/Components/AppButton.vue'
 import ConfirmDialog from '@/Components/ConfirmDialog.vue'
 import FormField from '@/Components/FormField.vue'
+import TwoFactorSection from '@/Components/TwoFactor.vue'
 import AppLayout from '@/Layouts/AppLayout.vue'
-import type { ApiToken, User } from '@/types'
+import type { ApiToken, TwoFactor, User } from '@/types'
 import { Head, useForm, usePage } from '@inertiajs/vue3'
 import { ref } from 'vue'
 
-const props = defineProps<{ user: User; tokens: ApiToken[] }>()
+const props = defineProps<{
+    user: User
+    tokens: ApiToken[]
+    twoFactor: TwoFactor
+}>()
 
 const page = usePage()
 const deleteDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
@@ -135,7 +140,10 @@ const deleteAccount = () =>
                 }}</AppButton>
             </form>
 
-            <ApiTokens v-if="!page.props.demo" :tokens="tokens" />
+            <template v-if="!page.props.demo">
+                <TwoFactorSection :two-factor="twoFactor" />
+                <ApiTokens :tokens="tokens" />
+            </template>
 
             <section>
                 <h2 class="text-2xl">{{ t('Delete your account') }}</h2>

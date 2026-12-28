@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Api;
 
+use App\Actions\Accounts\EnableTwoFactor;
 use App\Models\User;
 use App\Support\LoginLimiter;
+use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Group;
@@ -95,6 +97,75 @@ class TokenTest extends TestCase
         }
 
         $this->postJson('/api/v1/tokens', $credentials)->assertTooManyRequests();
+    }
+
+    public function test_a_protected_account_needs_a_code(): void
+    {
+        $credentials = ['email' => User::factory()->withTwoFactor()->create()->email, 'password' => 'password', 'device_name' => 'Laptop'];
+
+        $this->postJson('/api/v1/tokens', ['password' => 'wrong', 'code' => $this->appCode()] + $credentials)
+            ->assertJsonValidationErrorFor('email')
+            ->assertJsonMissingValidationErrors('code');
+        $this->postJson('/api/v1/tokens', $credentials)
+            ->assertJsonValidationErrors(['code' => 'A two-factor code is required.'])
+            ->assertJsonMissingValidationErrors('email');
+        $this->postJson('/api/v1/tokens', ['code' => '000'] + $credentials)
+            ->assertJsonValidationErrors(['code' => 'This code is not correct.']);
+        $this->assertDatabaseEmpty('personal_access_tokens');
+
+        $this->postJson('/api/v1/tokens', ['code' => $this->appCode()] + $credentials)->assertCreated();
+        $this->postJson('/api/v1/tokens', ['code' => $this->appCode()] + $credentials)->assertUnprocessable();
+    }
+
+    public function test_wrong_codes_on_the_site_count_for_the_api(): void
+    {
+        $credentials = ['email' => User::factory()->withTwoFactor()->create()->email, 'password' => 'password', 'device_name' => 'Laptop'];
+        $this->post('/login', $credentials);
+
+        foreach (range(1, 5) as $attempt) {
+            $this->post('/two-factor-challenge', ['code' => '000']);
+        }
+
+        $this->postJson('/api/v1/tokens', ['code' => $this->appCode()] + $credentials)
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After');
+    }
+
+    public function test_a_code_is_ignored_when_it_is_not_needed(): void
+    {
+        $this->postJson('/api/v1/tokens', [
+            'email' => User::factory()->create()->email,
+            'password' => 'password',
+            'device_name' => 'Laptop',
+            'code' => 123456,
+        ])->assertCreated();
+    }
+
+    public function test_the_format_of_a_code_says_nothing_about_the_password(): void
+    {
+        $this->postJson('/api/v1/tokens', [
+            'email' => User::factory()->withTwoFactor()->create()->email,
+            'password' => 'wrong',
+            'device_name' => 'Laptop',
+            'code' => ['123456'],
+        ])->assertJsonValidationErrorFor('email')->assertJsonMissingValidationErrors('code');
+    }
+
+    public function test_no_token_is_given_when_the_account_is_protected_during_the_request(): void
+    {
+        $user = User::factory()->create();
+        // Turned on elsewhere just after the request has read the account.
+        $isFirst = true;
+        User::retrieved(function () use ($user, &$isFirst): void {
+            if ($isFirst) {
+                $isFirst = false;
+                app(EnableTwoFactor::class)($user, UserFactory::TWO_FACTOR_KEY, $this->appCode());
+            }
+        });
+
+        $this->postJson('/api/v1/tokens', ['email' => $user->email, 'password' => 'password', 'device_name' => 'Laptop'])
+            ->assertUnprocessable();
+        $this->assertDatabaseEmpty('personal_access_tokens');
     }
 
     #[Group('regression')]

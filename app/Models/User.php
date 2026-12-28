@@ -22,10 +22,15 @@ use Laravel\Sanctum\HasApiTokens;
  * @property string $name
  * @property string $email
  * @property string $password
+ * @property string|null $remember_token
  * @property UserRole $role
  * @property Language|null $locale
  * @property Carbon|null $email_verified_at
  * @property Carbon|null $activated_at
+ * @property string|null $two_factor_secret
+ * @property Carbon|null $two_factor_confirmed_at
+ * @property int|null $two_factor_last_step
+ * @property list<string>|null $two_factor_recovery_codes
  */
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
@@ -38,6 +43,13 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
 
     private const int VERIFICATION_EMAIL_COOLDOWN_SECONDS = 3600;
 
+    private const array NO_TWO_FACTOR = [
+        'two_factor_secret' => null,
+        'two_factor_confirmed_at' => null,
+        'two_factor_last_step' => null,
+        'two_factor_recovery_codes' => null,
+    ];
+
     // The role is left out on purpose: it never comes from a request.
     protected $fillable = [
         'name',
@@ -49,11 +61,16 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_confirmed_at',
+        'two_factor_last_step',
+        'two_factor_recovery_codes',
     ];
 
     protected $attributes = [
         'role' => UserRole::Contributor->value,
         'locale' => null,
+        ...self::NO_TWO_FACTOR,
     ];
 
     protected static function booted(): void
@@ -72,6 +89,10 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'password' => 'hashed',
             'role' => UserRole::class,
             'locale' => Language::class,
+            'two_factor_secret' => 'encrypted',
+            'two_factor_confirmed_at' => 'datetime',
+            'two_factor_last_step' => 'integer',
+            'two_factor_recovery_codes' => 'array',
         ];
     }
 
@@ -94,6 +115,24 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function isEditor(): bool
     {
         return $this->role === UserRole::Editor;
+    }
+
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null;
+    }
+
+    public function recoveryCodesLeft(): int
+    {
+        return count($this->two_factor_recovery_codes ?? []);
+    }
+
+    /**
+     * Without saving it.
+     */
+    public function clearTwoFactor(): static
+    {
+        return $this->forceFill(self::NO_TWO_FACTOR);
     }
 
     public function sendEmailVerificationNotification(): void

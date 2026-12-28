@@ -357,6 +357,11 @@
                                     "device_name": {
                                         "type": "string",
                                         "example": "My laptop"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "description": "Only for an account with two-factor authentication: a code from the app, or a recovery code",
+                                        "example": "123456"
                                     }
                                 },
                                 "required": [
@@ -390,10 +395,10 @@
                         }
                     },
                     "422": {
-                        "description": "Wrong email or password, or a new account that has not confirmed its email address yet"
+                        "description": "Wrong email or password, or a new account that has not confirmed its email address yet. When the errors contain \"code\", the password is correct but the account needs a two-factor code, or this one is wrong"
                     },
                     "429": {
-                        "description": "Too many requests, or too many failed sign-ins to this account or from this IP address"
+                        "description": "Too many requests, too many failed sign-ins to this account or from this IP address, or too many wrong two-factor codes"
                     }
                 }
             }

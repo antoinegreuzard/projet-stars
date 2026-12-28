@@ -56,6 +56,7 @@ A person changes their name, email address or password, or deletes their account
 4. **Given** the account open in two browsers, **When** the password is changed in one, or reset, **Then** the other is signed out at its next request.
 5. **Given** an open session, **When** someone saves another email address without the current password, **Then** it is refused.
 6. **Given** a lost device, **When** the person revokes its API token on the account page, **Then** this token stops working at once and the others keep working.
+7. **Given** an account with two-factor authentication, **When** the person signs in with their password, **Then** a code is asked too. See [the specification](../008-two-factor-authentication/spec.md).
 
 ### Edge Cases
 
@@ -82,6 +83,7 @@ A person changes their name, email address or password, or deletes their account
 - **FR-011**: A new account MUST confirm its email address before web sign-in or API token creation. An account that changes its address later can still sign in.
 - **FR-012**: Opening a confirmation link MUST NOT be enough to activate an account: the person also signs in with its password, or chooses a new one from a reset link.
 - **FR-013**: The account page MUST list the active API tokens of the person, with their name and their dates of creation, last use and expiry, never the token itself. The person MUST be able to revoke each of them without their password, and MUST NOT reach those of someone else.
+- **FR-014**: Any person MUST be able to protect their account with two-factor authentication, as described in [specification 008](../008-two-factor-authentication/spec.md).
 
 ### Rights
 

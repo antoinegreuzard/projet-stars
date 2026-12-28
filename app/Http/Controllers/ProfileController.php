@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
 use App\Rules\CurrentPassword;
+use App\Support\Authenticator;
+use App\Support\TwoFactorSession;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -20,16 +22,30 @@ class ProfileController extends Controller
     /**
      * Display the user's profile form.
      */
-    public function edit(#[CurrentUser] User $user): Response
+    public function edit(#[CurrentUser] User $user, TwoFactorSession $twoFactor, Authenticator $authenticator): Response
     {
+        $isDemo = config()->boolean('demo.enabled');
+        $key = $isDemo ? null : $twoFactor->setupKey();
+        $recoveryCodes = $twoFactor->recoveryCodes();
+
+        if ($key !== null || $recoveryCodes !== []) {
+            Inertia::encryptHistory();
+        }
+
         return Inertia::render('Profile/Edit', [
             'user' => $user->only(['id', 'name', 'email', 'email_verified_at', 'role']),
             // The accounts of the demo are shared: visitors must not see the devices of each other.
-            'tokens' => config()->boolean('demo.enabled') ? [] : $user->tokens()
+            'tokens' => $isDemo ? [] : $user->tokens()
                 ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
                 ->latest()
                 ->latest('id')
                 ->get(['id', 'name', 'last_used_at', 'expires_at', 'created_at']),
+            'twoFactor' => [
+                'enabled' => $user->hasTwoFactor(),
+                'recovery_codes_left' => $user->recoveryCodesLeft(),
+                'setup' => $key === null ? null : ['key' => $key, 'qr_code' => $authenticator->qrCode($user, $key)],
+                'recovery_codes' => $recoveryCodes,
+            ],
         ]);
     }
 
