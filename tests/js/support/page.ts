@@ -1,12 +1,24 @@
 import type { PageProps } from '@/types'
-import { http, type HttpRequestConfig, type Page } from '@inertiajs/core'
+import {
+    http,
+    type HttpRequestConfig,
+    type HttpResponse,
+    type Page
+} from '@inertiajs/core'
 import { createInertiaApp } from '@inertiajs/vue3'
 import { type App, createApp, type DefineComponent, h, nextTick } from 'vue'
 import { ZiggyVue } from 'ziggy-js'
 import { setLanguage } from '@/i18n'
 
 type Props = Record<string, unknown>
-type Answer = { component?: string; props?: Props; url?: string }
+type Answer = {
+    component?: string
+    props?: Props
+    url?: string
+    /** In place of a page. */
+    json?: unknown
+    status?: number
+}
 
 const pages = import.meta.glob<DefineComponent>(
     '../../../resources/js/Pages/**/*.vue',
@@ -27,9 +39,17 @@ export const serverAnswers = (next: typeof answer) => {
 
 // Only the network is replaced: forms, visits and pages are those of Inertia.
 http.setClient({
-    async request(request) {
+    async request(request): Promise<HttpResponse> {
         requests.push(request)
-        const { component, props, url } = await answer(request)
+        const { component, props, url, json, status } = await answer(request)
+        if (json !== undefined || status !== undefined) {
+            return {
+                status: status ?? 200,
+                headers: { 'content-type': 'application/json' },
+                data: JSON.stringify(json ?? {})
+            }
+        }
+
         current = {
             ...current,
             component: component ?? current.component,

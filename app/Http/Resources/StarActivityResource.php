@@ -20,6 +20,7 @@ class StarActivityResource extends JsonResource
             'id' => $this->id,
             'type' => $this->type,
             'details' => $this->details,
+            'has_values' => $this->has_texts,
             'user' => $this->user?->name,
             'created_at' => $this->created_at,
         ];

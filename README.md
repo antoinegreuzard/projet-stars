@@ -14,7 +14,7 @@ Laravel 13, Inertia 3, Vue 3, TypeScript et Tailwind CSS 4. Les stars présenté
 
 - **Catalogue public** : recherche par nom, filtre par catégorie, tri et pagination, avec une adresse partageable pour chaque recherche. Un plan du site et des données structurées aident les moteurs de recherche.
 - **Circuit de relecture** : un profil passe de brouillon à relecture, puis à publié. Un contributeur ne modifie que ses propres brouillons, un éditeur peut tout relire et publier.
-- **Historique** : chaque profil garde la trace de qui l'a créé, modifié ou publié, et quand.
+- **Historique** : chaque profil garde la trace de qui l'a créé, modifié ou publié, et quand. Chaque modification s'ouvre pour comparer l'ancien et le nouveau texte, mots changés marqués, et retrouver un passage effacé.
 - **Notification** : l'auteur reçoit un e-mail, envoyé par la file d'attente, quand un éditeur publie son profil.
 - **Français et anglais** : le site suit la langue du navigateur, et un bouton permet d'en changer. Chaque profil accepte une biographie par langue, et les e-mails suivent le choix du lecteur.
 - **API REST versionnée** : les mêmes règles que le site, des jetons Sanctum et une documentation OpenAPI sur `/api/documentation`.

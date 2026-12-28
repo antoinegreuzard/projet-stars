@@ -15,6 +15,7 @@ use App\Http\Resources\StarActivityResource;
 use App\Http\Resources\StarResource;
 use App\Models\Star;
 use App\Models\User;
+use App\Support\StarHistory;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
@@ -56,6 +57,7 @@ class StarController extends Controller
             'star' => null,
             'categories' => StarCategory::cases(),
             'activities' => [],
+            'hasOlderActivities' => false,
             'returned' => null,
             'can' => ['update' => true, 'delete' => false, 'transitions' => []],
         ]);
@@ -70,19 +72,19 @@ class StarController extends Controller
         return to_route('dashboard.stars.edit', $star)->with('success', __('Draft saved.'));
     }
 
-    public function edit(Star $star, #[CurrentUser] User $user): Response
+    public function edit(Star $star, #[CurrentUser] User $user, StarHistory $history): Response
     {
         Gate::authorize('manage', $star);
         $lastChange = $star->status === StarStatus::Draft
-            ? $star->activities()->with('user')->where('type', ActivityType::StatusChanged)->latest('id')->first()
+            ? $star->activities()->withoutTexts()->with('user')->where('type', ActivityType::StatusChanged)->latest('id')->first()
             : null;
+        ['entries' => $activities, 'hasOlder' => $hasOlder] = $history->page($star);
 
         return Inertia::render('Dashboard/Edit', [
             'star' => new StarResource($star),
             'categories' => StarCategory::cases(),
-            'activities' => StarActivityResource::collection(
-                $star->activities()->with('user')->latest('id')->limit(20)->get()
-            ),
+            'activities' => $activities,
+            'hasOlderActivities' => $hasOlder,
             'returned' => isset($lastChange->details['comment']) ? new StarActivityResource($lastChange) : null,
             'can' => [
                 'update' => $user->can('update', $star),

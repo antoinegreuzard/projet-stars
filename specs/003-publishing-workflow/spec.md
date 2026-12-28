@@ -51,6 +51,7 @@ An author or an editor reads the history of a profile.
 
 1. **Given** a profile, **When** someone changes its category, **Then** the history shows who, when and which field.
 2. **Given** a form saved without any change, **When** the page reloads, **Then** the history has no new entry.
+3. **Given** a biography of several paragraphs, **When** its author only adds a portrait, **Then** the new entry mentions the portrait alone.
 
 ### Edge Cases
 
@@ -97,5 +98,5 @@ An author or an editor reads the history of a profile.
 ## Assumptions
 
 - Explaining a return to draft is described in [Review comments](../006-review-comments/spec.md).
-- The history shows which fields changed, not their previous values.
+- Reading the values that a change replaced is described in [History with previous values](../009-history-with-previous-values/spec.md).
 - Rights by role are in [Accounts and roles](../002-accounts-and-roles/spec.md).

@@ -22,6 +22,7 @@ const edit = (values: Record<string, unknown> = {}) => ({
     star: star({ status: 'draft' }),
     categories: ['film', 'music'],
     activities: [],
+    hasOlderActivities: false,
     returned: null,
     can: { update: true, delete: true, transitions: ['in_review'] as Status[] },
     ...values

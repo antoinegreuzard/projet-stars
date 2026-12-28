@@ -62,9 +62,21 @@ export interface Activity {
         from?: Status
         to?: Status
         comment?: string
+        portrait?: 'added' | 'replaced' | 'removed'
+        /** The texts of older edits are deleted. */
+        values?: 'deleted'
     }
+    /** Whether the texts that it changed can be read. */
+    has_values: boolean
     user: string | null
     created_at: string
+}
+
+/** What an edit did to one field. An empty value is null. */
+export interface FieldChange {
+    field: 'first_name' | 'name' | 'category' | 'description' | 'description_fr'
+    before: string | null
+    after: string | null
 }
 
 export interface Paginated<T> {

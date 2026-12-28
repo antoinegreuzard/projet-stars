@@ -3,6 +3,7 @@
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\Dashboard\StarController;
+use App\Http\Controllers\Dashboard\StarHistoryController;
 use App\Http\Controllers\Dashboard\StarStatusController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ProfileController;
@@ -29,6 +30,11 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->group(function ():
     Route::name('dashboard.stars.')->prefix('stars')->group(function (): void {
         Route::get('create', [StarController::class, 'create'])->name('create');
         Route::get('{star:slug}', [StarController::class, 'edit'])->name('edit');
+        Route::get('{star:slug}/history', [StarHistoryController::class, 'index'])->name('history.index');
+        Route::get('{star:slug}/history/{activity}', [StarHistoryController::class, 'show'])
+            ->whereNumber('activity')
+            ->scopeBindings()
+            ->name('history.show');
         Route::middleware('throttle:star-mutations')->group(function (): void {
             Route::post('/', [StarController::class, 'store'])->name('store');
             Route::put('{star:slug}', [StarController::class, 'update'])->name('update');
