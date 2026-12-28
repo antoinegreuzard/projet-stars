@@ -99,6 +99,23 @@ class TokenTest extends TestCase
     }
 
     #[Group('regression')]
+    public function test_a_visitor_of_the_demo_cannot_take_every_token(): void
+    {
+        config()->set('demo.enabled', true);
+        $user = User::factory()->create();
+        $oldest = $user->createToken('Oldest', expiresAt: now()->addYear())->accessToken;
+        foreach (range(2, ApiTokenLimits::MAX_ACTIVE) as $number) {
+            $user->createToken("Visitor {$number}", expiresAt: now()->addYear());
+        }
+
+        $this->postJson('/api/v1/tokens', ['email' => $user->email, 'password' => 'password', 'device_name' => 'Next visitor'])
+            ->assertCreated();
+
+        $this->assertModelMissing($oldest);
+        $this->assertSame(ApiTokenLimits::MAX_ACTIVE, $user->tokens()->count());
+    }
+
+    #[Group('regression')]
     public function test_failures_on_the_site_count_for_the_api(): void
     {
         $credentials = ['email' => User::factory()->create()->email, 'password' => 'password', 'device_name' => 'Laptop'];

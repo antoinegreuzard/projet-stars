@@ -396,7 +396,7 @@
                         }
                     },
                     "422": {
-                        "description": "Wrong email or password, a new account that has not confirmed its email address yet, an invalid two-factor code, or the account already has 25 active tokens"
+                        "description": "Wrong email or password, a new account that has not confirmed its email address yet, or an account that already has 25 active tokens. When the errors contain \"code\", the password is correct but the account needs a two-factor code, or this one is wrong"
                     },
                     "429": {
                         "description": "Too many requests, too many failed sign-ins to this account or from this IP address, or too many wrong two-factor codes"

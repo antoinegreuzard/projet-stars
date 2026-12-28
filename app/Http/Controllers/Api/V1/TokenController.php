@@ -44,7 +44,7 @@ class TokenController extends Controller
                     new OA\Property(property: 'expires_at', description: 'One year later', type: 'string', format: 'date-time'),
                 ]
             )),
-            new OA\Response(response: 422, description: 'Wrong email or password, a new account that has not confirmed its email address yet, an invalid two-factor code, or the account already has 25 active tokens'),
+            new OA\Response(response: 422, description: 'Wrong email or password, a new account that has not confirmed its email address yet, or an account that already has 25 active tokens. When the errors contain "code", the password is correct but the account needs a two-factor code, or this one is wrong'),
             new OA\Response(response: 429, description: 'Too many requests, too many failed sign-ins to this account or from this IP address, or too many wrong two-factor codes'),
         ]
     )]
@@ -100,13 +100,20 @@ class TokenController extends Controller
                 ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', $now))
                 ->count();
 
-            if ($activeTokens >= ApiTokenLimits::MAX_ACTIVE) {
+            $excess = $activeTokens - ApiTokenLimits::MAX_ACTIVE + 1;
+
+            if ($excess > 0 && ! config()->boolean('demo.enabled')) {
                 throw ValidationException::withMessages([
                     'device_name' => 'Revoke an existing token before creating another.',
                 ]);
             }
 
             $current->tokens()->where('expires_at', '<=', $now)->delete();
+
+            if ($excess > 0) {
+                // Visitors of the demo share its accounts and cannot revoke tokens: one of them must not lock out the others.
+                $current->tokens()->whereKey($current->tokens()->oldest('id')->limit($excess)->pluck('id'))->delete();
+            }
 
             return $current->createToken($request->string('device_name')->toString(), expiresAt: $expiresAt)->plainTextToken;
         });

@@ -58,7 +58,7 @@ A developer reads the documentation and tries a call from the browser.
 - A right is missing on a write: error 403.
 - A status change outside the workflow: error 409.
 - Six token requests within a minute: the next one receives an error 429.
-- An account with 25 active tokens receives an error 422 until one expires or is revoked.
+- An account with 25 active tokens receives an error 422 until one expires or is revoked. On the demo, the oldest one is replaced.
 - Too many failed sign-ins within a minute, on the site or the API: a token request receives an error 429. The limits are 5 for one account from one IP address, 10 for one account and 20 for one IP address.
 - Repeated profile mutations from one account or IP address receive an error 429.
 
