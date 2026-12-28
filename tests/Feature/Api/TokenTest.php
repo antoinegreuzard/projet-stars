@@ -99,6 +99,22 @@ class TokenTest extends TestCase
     }
 
     #[Group('regression')]
+    public function test_a_request_refused_by_the_limit_does_not_use_up_the_recovery_code(): void
+    {
+        $user = User::factory()->withTwoFactor()->create();
+        foreach (range(1, ApiTokenLimits::MAX_ACTIVE) as $number) {
+            $user->createToken("Device {$number}");
+        }
+        $credentials = ['email' => $user->email, 'password' => 'password', 'device_name' => 'Next', 'code' => UserFactory::RECOVERY_CODE];
+
+        $this->postJson('/api/v1/tokens', $credentials)->assertJsonValidationErrors('device_name');
+        $this->assertSame(1, $user->refresh()->recoveryCodesLeft());
+
+        $user->tokens()->oldest('id')->firstOrFail()->delete();
+        $this->postJson('/api/v1/tokens', $credentials)->assertCreated();
+    }
+
+    #[Group('regression')]
     public function test_a_visitor_of_the_demo_cannot_take_every_token(): void
     {
         config()->set('demo.enabled', true);

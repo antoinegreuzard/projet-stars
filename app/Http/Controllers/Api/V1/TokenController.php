@@ -95,20 +95,9 @@ class TokenController extends Controller
             }
 
             // The user lock serializes issuance, so concurrent requests cannot both take the last available slot.
-            $now = now();
-            $activeTokens = $current->tokens()
-                ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', $now))
-                ->count();
+            $excess = $this->excessTokens($current);
 
-            $excess = $activeTokens - ApiTokenLimits::MAX_ACTIVE + 1;
-
-            if ($excess > 0 && ! config()->boolean('demo.enabled')) {
-                throw ValidationException::withMessages([
-                    'device_name' => 'Revoke an existing token before creating another.',
-                ]);
-            }
-
-            $current->tokens()->where('expires_at', '<=', $now)->delete();
+            $current->tokens()->where('expires_at', '<=', now())->delete();
 
             if ($excess > 0) {
                 // Visitors of the demo share its accounts and cannot revoke tokens: one of them must not lock out the others.
@@ -143,7 +132,28 @@ class TokenController extends Controller
             throw new TooManyRequestsHttpException($seconds, 'Too Many Attempts.');
         }
 
+        // A code works only once: it must not be spent on a request that the limit refuses.
+        $this->excessTokens($user);
         $request->validate(['code' => ['bail', 'string', 'max:100', new SecondFactorCode($user)]]);
+    }
+
+    /**
+     * How many of the oldest tokens a new one replaces: only on the demo, elsewhere the request is refused.
+     */
+    private function excessTokens(User $user): int
+    {
+        $activeTokens = $user->tokens()
+            ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->count();
+        $excess = $activeTokens - ApiTokenLimits::MAX_ACTIVE + 1;
+
+        if ($excess > 0 && ! config()->boolean('demo.enabled')) {
+            throw ValidationException::withMessages([
+                'device_name' => 'Revoke an existing token before creating another.',
+            ]);
+        }
+
+        return $excess;
     }
 
     #[OA\Delete(
