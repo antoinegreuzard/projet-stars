@@ -66,7 +66,8 @@ final class ImageMetadata
                 continue;
             }
 
-            $kept .= $segment;
+            // The JFIF header may end with a thumbnail of the photo before it was cropped: only its first fields are kept.
+            $kept .= $marker === 0xE0 ? "\xFF\xE0\0\x10".str_pad(substr($content, 0, 12), 14, "\0") : $segment;
 
             // The compressed pixels follow, up to the next real marker.
             if ($marker === 0xDA) {
