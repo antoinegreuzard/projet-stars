@@ -32,7 +32,7 @@ None of them is mass assignable, and all are hidden when the user is turned into
 
 | Value | Lifetime | Content |
 | --- | --- | --- |
-| Sign-in waiting for a code | 10 minutes | Account, fingerprint of the password hash, "remember me", time |
+| Sign-in waiting for a code | 10 minutes | Account, fingerprint of the password hash and of the date the app was confirmed, "remember me", time |
 | Setup in progress | 10 minutes | The new key, encrypted, and the time |
 | New recovery codes | One page | The 8 codes, encrypted |
 | Second factor passed | The session | The `two_factor_confirmed_at` of the factor |

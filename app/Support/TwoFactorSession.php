@@ -30,7 +30,7 @@ final readonly class TwoFactorSession
     {
         $this->session->put(self::SIGN_IN, [
             'user' => $user->id,
-            'password' => $this->passwordPrint($user),
+            'account' => $this->fingerprint($user),
             'remember' => $remember,
             'expires' => $this->expiry(),
         ]);
@@ -41,15 +41,15 @@ final readonly class TwoFactorSession
         $id = $this->session->get(self::SIGN_IN.'.user');
         $user = is_int($id) && $this->isCurrent(self::SIGN_IN) ? User::query()->find($id) : null;
 
-        // The account may have been reset, or its password changed because someone else knew it.
+        // The account may have been reset, its app replaced, or its password changed because someone else knew it.
         return $user !== null
             && $user->hasTwoFactor()
-            && $this->session->get(self::SIGN_IN.'.password') === $this->passwordPrint($user) ? $user : null;
+            && $this->session->get(self::SIGN_IN.'.account') === $this->fingerprint($user) ? $user : null;
     }
 
-    private function passwordPrint(User $user): string
+    private function fingerprint(User $user): string
     {
-        return hash('sha256', $user->password);
+        return hash('sha256', $user->password.'|'.$user->two_factor_confirmed_at?->getTimestamp());
     }
 
     public function signInIsRemembered(): bool

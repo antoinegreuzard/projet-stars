@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
@@ -94,6 +96,33 @@ class TwoFactorChallengeTest extends TestCase
         $user->update(['password' => 'a-new-long-password']);
 
         $this->post('/two-factor-challenge', ['code' => $this->appCode()])->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    /**
+     * @param  array<string, string|null>  $change
+     */
+    #[Group('regression')]
+    #[TestWith([['password' => 'a-new-long-password']], 'new password')]
+    #[TestWith([['password' => 'a-new-long-password', 'two_factor_confirmed_at' => null]], 'reset')]
+    #[TestWith([['two_factor_confirmed_at' => '2030-01-01 00:00:00']], 'other app')]
+    public function test_an_account_changed_just_after_its_code_was_accepted_stays_closed(array $change): void
+    {
+        $user = User::factory()->withTwoFactor()->create();
+        $this->logIn($user, remember: true);
+        $isFirst = true;
+        User::updated(function () use ($user, $change, &$isFirst): void {
+            if ($isFirst) {
+                $isFirst = false;
+                $user->forceFill($change)->save();
+            }
+        });
+
+        $this->post('/two-factor-challenge', ['code' => $this->appCode()])
+            ->assertRedirect('/login')
+            ->assertCookieMissing(Auth::getRecallerName());
+
+        $this->assertFalse($isFirst);
         $this->assertGuest();
     }
 

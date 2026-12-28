@@ -33,7 +33,15 @@ class TwoFactorChallengeController extends Controller
         $request->validate(['code' => ['bail', 'required', 'string', 'max:100', new SecondFactorCode($user)]]);
 
         $codesBefore = $user->recoveryCodesLeft();
-        $codesLeft = $user->refresh()->recoveryCodesLeft();
+
+        // Read again: what was changed while the code was checked ends the sessions, so it must stop this one too.
+        $user = $this->twoFactor->signInUser();
+
+        if ($user === null) {
+            return $this->startAgain();
+        }
+
+        $codesLeft = $user->recoveryCodesLeft();
 
         Auth::login($user, $this->twoFactor->signInIsRemembered());
         $request->session()->regenerate();
