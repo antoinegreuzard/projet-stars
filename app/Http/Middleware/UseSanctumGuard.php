@@ -14,8 +14,10 @@ class UseSanctumGuard
      */
     public function handle(Request $request, Closure $next): Response
     {
+        $previous = Auth::getDefaultDriver();
         Auth::shouldUse('sanctum');
 
-        return $next($request);
+        // The session middleware, which runs last on the way out, works with the guard it started with.
+        return tap($next($request), fn () => Auth::shouldUse($previous));
     }
 }

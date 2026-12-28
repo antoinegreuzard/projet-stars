@@ -116,11 +116,12 @@ class LanguageTest extends TestCase
     {
         config(['stars.profile_limits.per_user' => 0]);
         $star = ['first_name' => 'Nora', 'name' => 'Valmont', 'category' => 'film'];
-        $this->withCookie('language', 'fr')->actingAs(User::factory()->create());
+        $user = User::factory()->create();
+        $this->withCookie('language', 'fr')->actingAs($user);
 
         $this->postJson('/api/v1/stars', $star, ['Accept-Language' => 'fr'])
             ->assertJsonPath('errors.name.0', 'You have reached the profile limit.');
-        $this->post('/dashboard/stars', $star)
+        $this->actingAs($user, 'web')->post('/dashboard/stars', $star)
             ->assertSessionHasErrors(['name' => 'Vous avez atteint le nombre maximal de profils.']);
     }
 

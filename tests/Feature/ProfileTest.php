@@ -31,6 +31,7 @@ class ProfileTest extends TestCase
             ->patch('/profile', [
                 'name' => 'Test User',
                 'email' => 'test@example.com',
+                'current_password' => 'password',
             ]);
 
         $response
@@ -103,12 +104,29 @@ class ProfileTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->patch('/profile', ['name' => $user->name, 'email' => 'typing-error@example.com']);
+        $this->actingAs($user)->patch('/profile', [
+            'name' => $user->name,
+            'email' => 'typing-error@example.com',
+            'current_password' => 'password',
+        ]);
         $this->post('/logout');
         $this->post('/login', ['email' => 'typing-error@example.com', 'password' => 'password']);
 
         $this->assertAuthenticatedAs($user);
         $this->assertFalse($user->refresh()->hasVerifiedEmail());
         $this->get('/dashboard')->assertRedirect(route('verification.notice', absolute: false));
+    }
+
+    #[Group('regression')]
+    public function test_a_new_address_needs_the_current_password(): void
+    {
+        $user = User::factory()->create(['email' => 'sacha@example.com']);
+        $details = ['name' => 'Sacha', 'email' => 'someone-else@example.com'];
+
+        $this->actingAs($user)->patch('/profile', $details)->assertSessionHasErrors('current_password');
+        $this->patch('/profile', [...$details, 'current_password' => 'wrong'])->assertSessionHasErrors('current_password');
+
+        $this->assertSame('sacha@example.com', $user->refresh()->email);
+        $this->assertNotNull($user->email_verified_at);
     }
 }

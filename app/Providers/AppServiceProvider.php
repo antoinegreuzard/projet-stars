@@ -3,12 +3,15 @@
 namespace App\Providers;
 
 use App\Models\User;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +32,13 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('api', fn (Request $request): Limit => Limit::perMinute(60)
             ->by($request->user()->id ?? $request->ip()));
+
+        // As slow as checking a password: a quick refusal would tell that the account does not exist.
+        Event::listen(function (Failed $event): void {
+            if ($event->user === null) {
+                Hash::make(Str::random());
+            }
+        });
 
         // Links sent by email never use the host of the request, which a visitor can forge.
         ResetPassword::createUrlUsing(function (mixed $user, string $token): string {

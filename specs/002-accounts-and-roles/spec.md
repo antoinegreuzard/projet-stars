@@ -53,11 +53,14 @@ A person changes their name, email address or password, or deletes their account
 1. **Given** a new email address, **When** the person saves it, **Then** they have to confirm it.
 2. **Given** the correct password, **When** the person deletes their account, **Then** it disappears. The profiles they wrote stay, without an author.
 3. **Given** existing API tokens, **When** the person changes or resets their password, **Then** every API token is revoked.
+4. **Given** the account open in two browsers, **When** the password is changed in one, or reset, **Then** the other is signed out at its next request.
+5. **Given** an open session, **When** someone saves another email address without the current password, **Then** it is refused.
 
 ### Edge Cases
 
 - Someone sends a role in a sign-up or account form: it is ignored.
 - Someone tries many passwords: the sign-in is blocked for a while after five failures.
+- Someone tries many accounts from one IP address, or one account from many: the sign-in is blocked for a while after 20 failures from the IP address, or 10 on the account. On the demo, whose passwords are public, failures on an account do not block the other visitors.
 - Someone repeatedly signs up from one address: registration is blocked for a while after five attempts.
 - Someone repeatedly submits registration or password recovery: attempts are limited by IP address and submitted email.
 
@@ -68,13 +71,13 @@ A person changes their name, email address or password, or deletes their account
 - **FR-001**: A new account MUST be a contributor.
 - **FR-002**: The role MUST only change through the administration command, never through a form or the API.
 - **FR-003**: The dashboard and API writes MUST require a confirmed email address.
-- **FR-004**: Changing the password and deleting the account MUST require the current password.
-- **FR-005**: Repeated sign-in failures MUST be slowed down.
+- **FR-004**: Changing the email address or the password and deleting the account MUST require the current password.
+- **FR-005**: Repeated sign-in failures MUST be slowed down per account and IP address together, per account and per IP address. The site and the API MUST share the counts.
 - **FR-006**: Deleting an account MUST keep its profiles and their history.
 - **FR-007**: Password-reset and confirmation links MUST use the configured application origin, never request host headers.
-- **FR-008**: Changing or resetting a password MUST revoke every API token belonging to the account.
+- **FR-008**: Changing or resetting a password MUST revoke every API token belonging to the account, and sign out every other session.
 - **FR-009**: Confirmation links MUST be limited per normalized email address independently of account deletion.
-- **FR-010**: Registration and password recovery MUST NOT reveal whether an email address already belongs to an account.
+- **FR-010**: Registration, password recovery, sign-in and token requests MUST NOT reveal whether an email address already belongs to an account, by their answer or by the time it takes.
 - **FR-011**: A new account MUST confirm its email address before web sign-in or API token creation. An account that changes its address later can still sign in.
 - **FR-012**: Opening a confirmation link MUST NOT be enough to activate an account: the person also signs in with its password, or chooses a new one from a reset link.
 

@@ -13,7 +13,11 @@ const props = defineProps<{ user: User }>()
 const page = usePage()
 const deleteDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
 
-const details = useForm({ name: props.user.name, email: props.user.email })
+const details = useForm({
+    name: props.user.name,
+    email: props.user.email,
+    current_password: ''
+})
 
 const password = useForm({
     current_password: '',
@@ -24,7 +28,10 @@ const password = useForm({
 const deletion = useForm({ password: '' })
 
 const saveDetails = () =>
-    details.patch(route('profile.update'), { preserveScroll: true })
+    details.patch(route('profile.update'), {
+        preserveScroll: true,
+        onFinish: () => details.reset('current_password')
+    })
 
 const savePassword = () =>
     password.put(route('password.update'), {
@@ -76,6 +83,17 @@ const deleteAccount = () =>
                     :hint="t('You will have to confirm a new address.')"
                     required
                     :error="details.errors.email"
+                />
+                <FormField
+                    v-if="details.email !== user.email"
+                    id="details_current_password"
+                    v-model="details.current_password"
+                    :label="t('Current password')"
+                    type="password"
+                    autocomplete="current-password"
+                    :hint="t('Needed to change your email address.')"
+                    required
+                    :error="details.errors.current_password"
                 />
                 <AppButton type="submit" :disabled="details.processing">{{
                     t('Save details')

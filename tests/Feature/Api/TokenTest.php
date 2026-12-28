@@ -3,7 +3,9 @@
 namespace Tests\Feature\Api;
 
 use App\Models\User;
+use App\Support\LoginLimiter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
@@ -30,7 +32,7 @@ class TokenTest extends TestCase
     {
         $credentials = ['email' => User::factory()->create()->email, 'password' => 'wrong', 'device_name' => 'Laptop'];
 
-        foreach (range(1, 6) as $attempt) {
+        foreach (range(1, LoginLimiter::PER_ACCOUNT_AND_IP) as $attempt) {
             $this->postJson('/api/v1/tokens', $credentials)->assertJsonValidationErrorFor('email');
         }
 
@@ -50,5 +52,48 @@ class TokenTest extends TestCase
         ])->assertJsonValidationErrorFor('email');
 
         $this->assertDatabaseEmpty('personal_access_tokens');
+    }
+
+    #[Group('regression')]
+    public function test_an_unknown_account_takes_as_long_as_a_wrong_password(): void
+    {
+        Hash::shouldReceive('make')->once()->andReturn('');
+
+        $this->postJson('/api/v1/tokens', [
+            'email' => 'unknown@example.com',
+            'password' => 'password',
+            'device_name' => 'Laptop',
+        ])->assertJsonValidationErrorFor('email');
+    }
+
+    public function test_requests_are_limited_even_with_the_right_password(): void
+    {
+        $credentials = ['email' => User::factory()->create()->email, 'password' => 'password', 'device_name' => 'Laptop'];
+
+        foreach (range(1, 6) as $attempt) {
+            $this->postJson('/api/v1/tokens', $credentials)->assertCreated();
+        }
+
+        $this->postJson('/api/v1/tokens', $credentials)->assertTooManyRequests();
+    }
+
+    #[Group('regression')]
+    public function test_failures_on_the_site_count_for_the_api(): void
+    {
+        $credentials = ['email' => User::factory()->create()->email, 'password' => 'password', 'device_name' => 'Laptop'];
+
+        foreach (range(1, LoginLimiter::PER_ACCOUNT_AND_IP) as $attempt) {
+            $this->post('/login', ['email' => $credentials['email'], 'password' => 'wrong']);
+        }
+
+        $this->postJson('/api/v1/tokens', $credentials)->assertTooManyRequests();
+        $this->travel(61)->seconds();
+        $this->postJson('/api/v1/tokens', $credentials)->assertCreated();
+
+        foreach (range(1, LoginLimiter::PER_IP) as $attempt) {
+            $this->post('/login', ['email' => "star{$attempt}@example.com", 'password' => 'wrong']);
+        }
+
+        $this->postJson('/api/v1/tokens', $credentials)->assertTooManyRequests();
     }
 }
