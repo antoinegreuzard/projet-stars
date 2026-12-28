@@ -1,6 +1,6 @@
 import type { Status } from '@/types'
 import { describe, expect, test, vi } from 'vitest'
-import { activity, demo, star, user } from '../support/data'
+import { activity, dashboardStar, demo, user } from '../support/data'
 import {
     click,
     control,
@@ -19,7 +19,7 @@ const editor = { user: user({ role: 'editor', is_editor: true }) }
 
 const edit = (values: Record<string, unknown> = {}) => ({
     auth: { user: user() },
-    star: star({ status: 'draft' }),
+    star: dashboardStar({ status: 'draft' }),
     categories: ['film', 'music'],
     activities: [],
     hasOlderActivities: false,
@@ -119,7 +119,7 @@ describe('an existing profile', () => {
     test('loses its portrait on request', async () => {
         await openPage(
             'Dashboard/Edit',
-            edit({ star: star({ image: '/nora.webp' }) })
+            edit({ star: dashboardStar({ image: '/nora.webp' }) })
         )
         await click('Remove the portrait')
         expect(document.querySelector('.poster img')).toBeNull()
@@ -156,7 +156,7 @@ describe('an existing profile', () => {
 describe('the status', () => {
     const inReview = {
         auth: editor,
-        star: star({ status: 'in_review' }),
+        star: dashboardStar({ status: 'in_review' }),
         can: {
             update: true,
             delete: true,
@@ -170,7 +170,7 @@ describe('the status', () => {
         expect(requests[0].method).toBe('patch')
         expect(sent()).toEqual({
             status: 'published',
-            seen: '2026-03-02T10:00:00.000000Z'
+            seen: 'version-1'
         })
     })
 
@@ -224,7 +224,7 @@ describe('the history', () => {
         await openPage(
             'Dashboard/Edit',
             edit({
-                star: star(),
+                star: dashboardStar(),
                 activities: [returned, activity({ user: null })],
                 returned
             })

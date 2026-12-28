@@ -8,7 +8,6 @@ use App\Exceptions\StarChanged;
 use App\Models\Star;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -23,7 +22,7 @@ class ChangeStarStatus
      * @throws InvalidStatusTransition
      * @throws StarChanged
      */
-    public function __invoke(User $user, Star $star, StarStatus $target, ?string $comment = null, ?Carbon $seen = null): Star
+    public function __invoke(User $user, Star $star, StarStatus $target, ?string $comment = null, ?string $seen = null): Star
     {
         $star = DB::transaction(function () use ($user, $star, $target, $comment, $seen): Star {
             $star = Star::query()->lockForUpdate()->findOrFail($star->id);

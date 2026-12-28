@@ -1,6 +1,6 @@
 import type { Status } from '@/types'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { demo, star, user } from '../support/data'
+import { dashboardStar, demo, user } from '../support/data'
 import {
     click,
     control,
@@ -19,7 +19,7 @@ const editor = { user: user({ role: 'editor', is_editor: true }) }
 
 const edit = (values: Record<string, unknown> = {}) => ({
     auth: editor,
-    star: { ...star({ status: 'in_review' }), scheduled_for: null },
+    star: dashboardStar({ status: 'in_review' }),
     categories: ['film'],
     activities: [],
     hasOlderActivities: false,
@@ -32,7 +32,7 @@ const edit = (values: Record<string, unknown> = {}) => ({
     ...values
 })
 const scheduled = {
-    star: { ...star({ status: 'in_review' }), scheduled_for: date }
+    star: dashboardStar({ status: 'in_review', scheduled_for: date })
 }
 const field = () => find<HTMLInputElement>('#scheduled_for')
 
@@ -63,7 +63,7 @@ describe('choosing a date', () => {
         expect(path(requests[0])).toBe('/dashboard/stars/nora-valmont/schedule')
         expect(requests[0].data).toEqual({
             scheduled_for: '2027-01-14T08:00:00.000Z',
-            seen: '2026-03-02T10:00:00.000000Z'
+            seen: 'version-1'
         })
         expect(document.querySelector('dialog[open]')).toBeNull()
     })
@@ -83,7 +83,7 @@ describe('choosing a date', () => {
         await openPage(
             'Dashboard/Edit',
             edit({
-                star: { ...star({ status: 'draft' }), scheduled_for: null }
+                star: dashboardStar({ status: 'draft' })
             })
         )
         expect(text()).toContain('goes to review now')
@@ -148,7 +148,7 @@ describe('choosing a date', () => {
                     star: {
                         ...edit().star,
                         description: 'New text.',
-                        updated_at: '2026-03-03T10:00:00.000000Z'
+                        version: 'version-2'
                     }
                 }
             }))
@@ -172,7 +172,7 @@ describe('choosing a date', () => {
             props: {
                 star: {
                     ...edit().star,
-                    updated_at: '2026-03-03T10:00:00.000000Z'
+                    version: 'version-2'
                 }
             }
         }))

@@ -35,7 +35,7 @@ const isInRange = computed(
 
 form.transform(() => ({
     scheduled_for: chosen.value ?? '',
-    seen: props.star.updated_at
+    seen: props.star.version
 }))
 
 const open = () => {

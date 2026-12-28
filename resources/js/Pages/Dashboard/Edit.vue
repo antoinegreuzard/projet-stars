@@ -41,7 +41,7 @@ const form = useForm(savedValues())
 
 // A refused decision brings back the profile as someone else changed it: the fields must show that text, not the old one.
 watch(
-    () => props.star?.updated_at,
+    () => props.star?.version,
     () => {
         if (form.isDirty) return
         form.defaults(savedValues())
@@ -117,7 +117,7 @@ statusForm.transform(({ status, comment }) => ({
     status,
     ...(status === 'draft' && { comment }),
     // The decision is about what this page shows: the server refuses it if the profile has changed since.
-    seen: props.star?.updated_at
+    seen: props.star?.version
 }))
 
 /** Editors are offered to explain why a profile returns to draft. */

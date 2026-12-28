@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Testing\Fakes\NotificationFake;
+use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -120,11 +121,12 @@ class PublishScheduledStarsTest extends TestCase
         $this->assertSame(StarStatus::InReview, $cancelled->refresh()->status);
     }
 
+    #[Group('regression')]
     public function test_a_page_opened_before_the_publication_does_not_undo_it(): void
     {
         $editor = User::factory()->editor()->create();
-        $star = Star::factory()->scheduled('2027-07-14 07:00:00', $editor)->create(['updated_at' => '2027-07-13 07:00:00']);
-        $seen = $star->updated_at?->toJSON();
+        $star = Star::factory()->scheduled('2027-07-14 07:00:00', $editor)->create();
+        $seen = $star->refresh()->version();
 
         $author = $star->author;
         $this->assertNotNull($author);
@@ -146,7 +148,7 @@ class PublishScheduledStarsTest extends TestCase
         Notification::assertCount(1);
         // From the page as it is now, the same decision is accepted.
         $this->actingAs($editor)
-            ->patch(route('dashboard.stars.status', $star), ['status' => 'draft', 'seen' => $star->updated_at?->toJSON()])
+            ->patch(route('dashboard.stars.status', $star), ['status' => 'draft', 'seen' => $star->version()])
             ->assertSessionHasNoErrors();
         $this->assertSame(StarStatus::Draft, $star->refresh()->status);
     }

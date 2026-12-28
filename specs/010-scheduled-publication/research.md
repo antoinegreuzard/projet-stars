@@ -31,11 +31,11 @@ Checked on 2026-12-28, on a development machine, with the versions of the projec
 
 ## A page that is out of date
 
-**Decision**: the pages of the dashboard send the `updated_at` that they showed. On the locked row, the action refuses a decision made on another version.
+**Decision**: the pages of the dashboard send the version that they showed, a hash of the content, the status and the dates. On the locked row, the action refuses a decision made on another version.
 
 **Rationale**: without it, "Return to draft" clicked a moment after the planned time undoes the publication, since a published profile may go back to draft, and the author gets two emails. In the same way, "Change the date" could plan a text that the author has changed meanwhile. The page shows the new state, the fields of the form included, and a second click is enough if the decision still holds. The author, who may no longer change a published profile, gets the same answer rather than an error page.
 
-**Alternatives considered**: sending the status only. It would miss a text changed, then sent for review again.
+**Alternatives considered**: sending the status only. It would miss a text changed, then sent for review again. Sending `updated_at`: it has a precision of one second, so a change in the same second would go unnoticed. A counter in the table: one more column, for the same result.
 
 ## Sharing the change of status
 

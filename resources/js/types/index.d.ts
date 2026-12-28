@@ -58,6 +58,8 @@ export interface Star {
 export interface DashboardStar extends Star {
     /** When it will be published, while it is in review. */
     scheduled_for: string | null
+    /** Sent back with a decision, which is refused if the profile has changed since. */
+    version: string
 }
 
 export interface Activity {

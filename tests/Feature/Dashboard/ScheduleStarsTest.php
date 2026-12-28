@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
@@ -196,13 +197,14 @@ class ScheduleStarsTest extends TestCase
         $this->assertNull($star->refresh()->scheduled_for);
     }
 
+    #[Group('regression')]
     public function test_a_text_changed_since_the_page_was_opened_is_not_scheduled_unread(): void
     {
         $star = Star::factory()->scheduled(self::DATE, $this->editor)->create();
-        $seen = $star->updated_at?->toJSON();
+        $seen = $star->refresh()->version();
         $author = $star->author;
         $this->assertNotNull($author);
-        $this->travel(1)->minutes();
+        // All in the same second: the time is frozen.
         $this->changeStatus($star, 'draft', $author);
         $this->put(route('dashboard.stars.update', $star), ['first_name' => 'Nora', 'name' => 'Valmont', 'category' => 'film', 'description' => 'Unread.']);
         $this->changeStatus($star, 'in_review', $author);
@@ -212,9 +214,9 @@ class ScheduleStarsTest extends TestCase
             ->assertSessionHasErrors('status');
 
         $this->assertNull($star->refresh()->scheduled_for);
-        $this->put(route('dashboard.stars.schedule.update', $star), ['scheduled_for' => self::DATE, 'seen' => $star->updated_at?->toJSON()])
+        $this->put(route('dashboard.stars.schedule.update', $star), ['scheduled_for' => self::DATE, 'seen' => $star->version()])
             ->assertSessionHasNoErrors();
-        $this->put(route('dashboard.stars.schedule.update', $star), ['scheduled_for' => self::DATE, 'seen' => 'yesterday'])
+        $this->put(route('dashboard.stars.schedule.update', $star), ['scheduled_for' => self::DATE, 'seen' => ['a list']])
             ->assertSessionHasErrors('seen');
     }
 

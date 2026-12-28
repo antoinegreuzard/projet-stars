@@ -95,15 +95,27 @@ class Star extends Model
     }
 
     /**
+     * Changes with anything that a decision is based on. "updated_at" alone misses two changes in the same second.
+     */
+    public function version(): string
+    {
+        $values = array_map($this->getRawOriginal(...), [
+            'first_name', 'name', 'category', 'description', 'description_fr', 'image', 'status', 'scheduled_for', 'updated_at',
+        ]);
+
+        return hash('sha256', serialize($values));
+    }
+
+    /**
      * Someone may have changed the profile since a page showed it. To call on the locked row.
      *
-     * @param  Carbon|null  $seen  The "updated_at" that the page had, if it is known
+     * @param  string|null  $seen  The version() that the page had, if it is known
      *
      * @throws StarChanged
      */
-    public function ensureUnchangedSince(?Carbon $seen): void
+    public function ensureUnchangedSince(?string $seen): void
     {
-        if ($seen !== null && ! $this->updated_at?->equalTo($seen)) {
+        if ($seen !== null && $seen !== $this->version()) {
             throw new StarChanged;
         }
     }

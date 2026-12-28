@@ -24,7 +24,7 @@ class ScheduleStar
      * @throws InvalidStatusTransition
      * @throws StarChanged
      */
-    public function __invoke(User $user, Star $star, Carbon $date, ?Carbon $seen = null): Star
+    public function __invoke(User $user, Star $star, Carbon $date, ?string $seen = null): Star
     {
         return DB::transaction(function () use ($user, $star, $date, $seen): Star {
             $star = Star::query()->lockForUpdate()->findOrFail($star->id);

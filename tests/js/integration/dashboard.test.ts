@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { paginated, star, user } from '../support/data'
+import { dashboardStar, paginated, star, user } from '../support/data'
 import {
     control,
     find,
@@ -12,7 +12,7 @@ import {
 
 const dashboard = (values: Record<string, unknown> = {}) => ({
     auth: { user: user() },
-    stars: paginated([{ ...star({ status: 'draft' }), scheduled_for: null }]),
+    stars: paginated([dashboardStar({ status: 'draft' })]),
     filters: { search: '', status: null, scheduled: false },
     counts: [
         { status: 'draft', total: 1 },

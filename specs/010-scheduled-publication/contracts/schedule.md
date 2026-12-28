@@ -9,12 +9,12 @@ Not part of the public API. Both ask for a signed-in person with a confirmed add
 Named `dashboard.stars.schedule.update`. Sets or moves the date.
 
 ```json
-{ "scheduled_for": "2027-07-14T07:00:00.000Z", "seen": "2027-07-01T12:00:00.000000Z" }
+{ "scheduled_for": "2027-07-14T07:00:00.000Z", "seen": "9f86d081884c7d65..." }
 ```
 
 The date is in UTC, in the form that `Date.toISOString()` gives.
 
-`seen` is the `updated_at` of the profile that the page showed. The decision is refused if the profile has changed since: the editor may not have read the new text. `PATCH /dashboard/stars/{slug}/status` takes it too. It is optional, and the public API ignores it.
+`seen` is the `version` of the profile that the page showed: a hash of its content, its status and its dates. The decision is refused if the profile has changed since: the editor may not have read the new text. `PATCH /dashboard/stars/{slug}/status` takes it too. It is optional, and the public API ignores it.
 
 ### `DELETE /dashboard/stars/{slug}/schedule`
 
