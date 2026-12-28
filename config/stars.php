@@ -15,4 +15,9 @@ return [
         'per_user' => (int) env('STAR_MUTATIONS_PER_MINUTE_PER_USER', 10),
         'per_ip' => (int) env('STAR_MUTATIONS_PER_MINUTE_PER_IP', 30),
     ],
+
+    'sitemap' => [
+        'cache_seconds' => 3600,
+        'rate_limit_per_minute' => 10,
+    ],
 ];
