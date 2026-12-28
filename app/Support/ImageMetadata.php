@@ -12,6 +12,9 @@ final class ImageMetadata
 {
     private const string PNG_SIGNATURE = "\x89PNG\r\n\x1a\n";
 
+    /** In bytes, once decompressed. */
+    private const int MAX_PNG_TEXT = 1024 * 1024;
+
     private const string EXIF_PREFIX = "Exif\0\0";
 
     private const string XMP_PREFIX = "http://ns.adobe.com/xap/1.0/\0";
@@ -115,6 +118,7 @@ final class ImageMetadata
         $chunks = [];
         $exif = '';
         $removed = '';
+        $textLeft = self::MAX_PNG_TEXT;
         $position = strlen(self::PNG_SIGNATURE);
         $length = strlen($image);
 
@@ -124,7 +128,9 @@ final class ImageMetadata
             $content = substr($image, $position + 8, $size);
 
             if (in_array($type, ['eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME'], true)) {
-                $removed .= $content."\0";
+                $text = self::pngText($type, $content, $textLeft);
+                $textLeft -= strlen($text);
+                $removed .= $content."\0".$text."\0";
                 $exif = $type === 'eXIf' ? $content : $exif;
             } else {
                 $chunks[] = substr($image, $position, $size + 12);
@@ -153,6 +159,42 @@ final class ImageMetadata
         array_splice($chunks, 1, 0, $added);
 
         return self::PNG_SIGNATURE.implode('', $chunks);
+    }
+
+    /**
+     * The text of a compressed chunk, or nothing. A small file can hold a huge text: the limit is for the whole image.
+     */
+    private static function pngText(string $type, string $content, int $limit): string
+    {
+        $pattern = match ($type) {
+            'zTXt' => '/^[^\0]+\0\0/',
+            'iTXt' => '/^[^\0]+\0\x01\0[^\0]*\0[^\0]*\0/',
+            default => null,
+        };
+
+        if ($limit <= 0 || $pattern === null || preg_match($pattern, $content, $header) !== 1) {
+            return '';
+        }
+
+        $inflate = inflate_init(ZLIB_ENCODING_DEFLATE);
+        $text = '';
+
+        // In small pieces, to stop soon after the limit.
+        foreach (str_split(substr($content, strlen($header[0])), 256) as $piece) {
+            $part = $inflate === false ? false : @inflate_add($inflate, $piece);
+
+            if ($part === false) {
+                break;
+            }
+
+            $text .= $part;
+
+            if (strlen($text) >= $limit) {
+                break;
+            }
+        }
+
+        return $text;
     }
 
     private static function pngChunk(string $type, string $content): string
