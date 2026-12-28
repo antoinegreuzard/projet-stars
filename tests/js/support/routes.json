@@ -191,6 +191,37 @@
             "star": "slug"
         }
     },
+    "dashboard.stars.history.index": {
+        "uri": "dashboard/stars/{star}/history",
+        "methods": [
+            "GET",
+            "HEAD"
+        ],
+        "parameters": [
+            "star"
+        ],
+        "bindings": {
+            "star": "slug"
+        }
+    },
+    "dashboard.stars.history.show": {
+        "uri": "dashboard/stars/{star}/history/{activity}",
+        "methods": [
+            "GET",
+            "HEAD"
+        ],
+        "wheres": {
+            "activity": "[0-9]+"
+        },
+        "parameters": [
+            "star",
+            "activity"
+        ],
+        "bindings": {
+            "star": "slug",
+            "activity": "id"
+        }
+    },
     "dashboard.stars.store": {
         "uri": "dashboard/stars",
         "methods": [

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { formatDate, t } from '@/i18n'
+import { t } from '@/i18n'
 import AppButton from '@/Components/AppButton.vue'
 import ConfirmDialog from '@/Components/ConfirmDialog.vue'
 import FormField from '@/Components/FormField.vue'
+import StarHistory from '@/Components/StarHistory.vue'
 import StarPoster from '@/Components/StarPoster.vue'
 import StatusBadge from '@/Components/StatusBadge.vue'
-import { activityLabel, categoryLabel, transitionLabel } from '@/labels'
+import { categoryLabel, transitionLabel } from '@/labels'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import type { Activity, Category, Star, Status } from '@/types'
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3'
@@ -15,6 +16,7 @@ const props = defineProps<{
     star: Star | null
     categories: Category[]
     activities: Activity[]
+    hasOlderActivities: boolean
     returned: Activity | null
     can: { update: boolean; delete: boolean; transitions: Status[] }
 }>()
@@ -319,33 +321,12 @@ onBeforeUnmount(() => setImage(null))
                 <div class="max-w-xs">
                     <StarPoster :star="poster" show-name sizes="320px" />
                 </div>
-                <section v-if="activities.length">
-                    <h2 class="text-xl">{{ t('History') }}</h2>
-                    <ol class="mt-4 space-y-4">
-                        <li v-for="activity in activities" :key="activity.id">
-                            <strong>{{
-                                activity.user ?? t('A deleted account')
-                            }}</strong>
-                            {{ activityLabel(activity) }}
-                            <time
-                                :datetime="activity.created_at"
-                                class="block text-sm text-velvet-soft"
-                                >{{
-                                    formatDate(activity.created_at, {
-                                        timeStyle: 'short'
-                                    })
-                                }}
-                                UTC</time
-                            >
-                            <p
-                                v-if="activity.details.comment"
-                                class="mt-1 border-l-2 border-line pl-3 wrap-anywhere whitespace-pre-line"
-                            >
-                                {{ activity.details.comment }}
-                            </p>
-                        </li>
-                    </ol>
-                </section>
+                <StarHistory
+                    v-if="star && activities.length"
+                    :slug="star.slug"
+                    :activities="activities"
+                    :has-older="hasOlderActivities"
+                />
             </aside>
         </div>
 

@@ -38,6 +38,7 @@ export const activity = (values: Partial<Activity> = {}): Activity => ({
     id: 1,
     type: 'created',
     details: {},
+    has_values: false,
     user: 'Sacha',
     created_at: '2026-03-02T10:05:00.000000Z',
     ...values

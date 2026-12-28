@@ -172,6 +172,22 @@ class StarApiTest extends TestCase
             ->assertJsonPath('description_fr', null);
     }
 
+    public function test_an_update_keeps_the_previous_values_in_the_history_only(): void
+    {
+        $star = Star::factory()->create([...self::VALID, 'description' => 'Plays detectives.']);
+        Sanctum::actingAs($star->author);
+
+        $this->putJson("/api/v1/stars/{$star->slug}", [...self::VALID, 'description' => 'Juggles.'])
+            ->assertOk()
+            ->assertDontSee('Plays detectives.')
+            ->assertJsonMissingPath('activities');
+
+        $this->assertEquals(
+            [['field' => 'description', 'before' => 'Plays detectives.', 'after' => 'Juggles.']],
+            $star->activities()->sole()->field_changes,
+        );
+    }
+
     public function test_an_update_keeps_a_french_biography_saved_in_the_meantime(): void
     {
         $star = Star::factory()->create();

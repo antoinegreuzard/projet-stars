@@ -79,6 +79,30 @@
         @apply font-medium underline decoration-velvet-soft/50 underline-offset-4 hover:decoration-velvet;
     }
 
+    /* What a change removed and added in a text. The word read aloud is not copied with the text. */
+    .word-removed,
+    .word-added {
+        @apply rounded-sm px-0.5 decoration-2 box-decoration-clone;
+    }
+
+    .word-removed {
+        @apply bg-alert/10 line-through;
+    }
+
+    .word-added {
+        @apply bg-gel-sport/40 underline underline-offset-4;
+    }
+
+    .word-removed::before,
+    .word-added::before {
+        content: attr(data-label) ' ';
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
     /* The gel is the flat colour, the spotlight a lighter disc of the same colour. */
     .poster {
         container-type: inline-size;

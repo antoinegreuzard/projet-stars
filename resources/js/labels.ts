@@ -1,5 +1,5 @@
 import { type Message, t } from '@/i18n'
-import type { Activity, Category, Status } from '@/types'
+import type { Activity, Category, FieldChange, Status } from '@/types'
 
 const categories: Record<Category, Message> = {
     film: 'Film',
@@ -25,6 +25,25 @@ const fields: Record<string, Message> = {
     image: 'portrait'
 }
 
+const portraits: Record<
+    NonNullable<Activity['details']['portrait']>,
+    Message
+> = {
+    added: 'portrait (added)',
+    replaced: 'portrait (replaced)',
+    removed: 'portrait (removed)'
+}
+
+const fieldTitles: Record<FieldChange['field'], Message> = {
+    first_name: 'First name',
+    name: 'Last name',
+    category: 'Category',
+    description: 'Biography in English',
+    description_fr: 'Biography in French'
+}
+
+export const fieldTitle = (field: FieldChange['field']) => t(fieldTitles[field])
+
 export const categoryLabel = (category: Category) => t(categories[category])
 
 export const statusLabel = (status: Status) => t(statuses[status])
@@ -45,7 +64,12 @@ export const activityLabel = ({ type, details }: Activity): string => {
 
     const changed = (details.fields ?? '')
         .split(', ')
-        .map(field => (field in fields ? t(fields[field]) : field))
+        .map(field => {
+            if (field === 'image' && details.portrait) {
+                return t(portraits[details.portrait])
+            }
+            return field in fields ? t(fields[field]) : field
+        })
         .join(', ')
 
     return t('changed the :fields', { fields: changed })
