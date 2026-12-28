@@ -36,7 +36,7 @@ A contributor or an editor manages profiles from a script, with the same rights 
 
 1. **Given** valid credentials, **When** they are sent to `POST /api/v1/tokens`, **Then** the answer contains a token, shown once.
 2. **Given** a token, **When** its owner creates, edits, submits, publishes or deletes a profile, **Then** the rules of the site apply.
-3. **Given** a token, **When** its owner revokes it, **Then** it stops working.
+3. **Given** a token, **When** its owner revokes it, with the API or on the account page, **Then** it stops working.
 4. **Given** one or more tokens, **When** their owner changes or resets the account password, **Then** all of them stop working.
 
 ### User Story 3 - Discover the API (Priority: P3)

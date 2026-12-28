@@ -15,6 +15,15 @@ export interface User {
     role: 'contributor' | 'editor'
 }
 
+/** The token itself is only shown when it is created. */
+export interface ApiToken {
+    id: number
+    name: string
+    created_at: string
+    last_used_at: string | null
+    expires_at: string | null
+}
+
 export interface Star {
     id: number
     slug: string

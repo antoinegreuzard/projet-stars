@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
+import ApiTokens from '@/Components/ApiTokens.vue'
 import AppButton from '@/Components/AppButton.vue'
 import ConfirmDialog from '@/Components/ConfirmDialog.vue'
 import FormField from '@/Components/FormField.vue'
 import AppLayout from '@/Layouts/AppLayout.vue'
-import type { User } from '@/types'
+import type { ApiToken, User } from '@/types'
 import { Head, useForm, usePage } from '@inertiajs/vue3'
 import { ref } from 'vue'
 
-const props = defineProps<{ user: User }>()
+const props = defineProps<{ user: User; tokens: ApiToken[] }>()
 
 const page = usePage()
 const deleteDialog = ref<InstanceType<typeof ConfirmDialog> | null>(null)
@@ -133,6 +134,8 @@ const deleteAccount = () =>
                     t('Save password')
                 }}</AppButton>
             </form>
+
+            <ApiTokens v-if="!page.props.demo" :tokens="tokens" />
 
             <section>
                 <h2 class="text-2xl">{{ t('Delete your account') }}</h2>

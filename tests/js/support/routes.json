@@ -252,6 +252,18 @@
             "DELETE"
         ]
     },
+    "profile.tokens.destroy": {
+        "uri": "profile/tokens/{token}",
+        "methods": [
+            "DELETE"
+        ],
+        "wheres": {
+            "token": "[0-9]+"
+        },
+        "parameters": [
+            "token"
+        ]
+    },
     "register": {
         "uri": "register",
         "methods": [

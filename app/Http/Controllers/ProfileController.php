@@ -6,6 +6,7 @@ use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\User;
 use App\Rules\CurrentPassword;
 use Illuminate\Container\Attributes\CurrentUser;
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,6 +24,12 @@ class ProfileController extends Controller
     {
         return Inertia::render('Profile/Edit', [
             'user' => $user->only(['id', 'name', 'email', 'email_verified_at', 'role']),
+            // The accounts of the demo are shared: visitors must not see the devices of each other.
+            'tokens' => config()->boolean('demo.enabled') ? [] : $user->tokens()
+                ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+                ->latest()
+                ->latest('id')
+                ->get(['id', 'name', 'last_used_at', 'expires_at', 'created_at']),
         ]);
     }
 
