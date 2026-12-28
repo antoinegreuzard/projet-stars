@@ -17,8 +17,8 @@ jobs:
   phpcs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'
           coverage: none
@@ -45,8 +45,8 @@ jobs:
           - php: '8.6'
             optional: true
     steps:
-      - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ matrix.php }}
           extensions: gd, mbstring, pdo_sqlite
@@ -59,12 +59,12 @@ jobs:
     name: Browser tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'
           extensions: gd, mbstring, pdo_sqlite
@@ -78,7 +78,7 @@ jobs:
       - name: Errors of the site
         if: failure()
         run: grep -h 'ERROR' storage/framework/testing/browser-*/logs/laravel.log || echo 'The log has no error.'
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: browser-report
@@ -99,12 +99,12 @@ jobs:
   lint-format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'
           coverage: none
@@ -124,8 +124,8 @@ jobs:
     env:
       BASE_URL: http://localhost:8080
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -135,6 +135,11 @@ jobs:
           docker run -d --name demo -p 8080:8080 -e APP_ENV=production -e DEMO_MODE=true -e DB_CONNECTION=sqlite projet-stars
           curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://localhost:8080/api/v1/stars/nora-valmont -o star.json
           curl -fsS "$(jq -r .image star.json)" -o /dev/null
+      - name: The server draws the pages
+        run: |
+          for path in / /stars/nora-valmont; do
+            curl -fsS "http://localhost:8080$path" | grep -q '<h1' || { echo "$path"; exit 1; }
+          done
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Smoke tests
@@ -148,16 +153,20 @@ jobs:
         run: npm run test:load
       - if: failure()
         run: docker logs demo
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: demo-report
           path: playwright-report
 
   merge-dependencies:
-    name: Merge dependency updates
+    name: Merge security updates
     needs: [laravel-tests, phpcs, lint-format]
-    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'depfu[bot]'
+    # The other updates wait a few days: see merge-dependencies.yml.
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.user.login == 'depfu[bot]'
+      && contains(github.event.pull_request.title, '[security]')
     runs-on: ubuntu-latest
     steps:
       - run: gh pr merge --auto --squash --match-head-commit "$HEAD" "$PR"

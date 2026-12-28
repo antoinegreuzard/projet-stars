@@ -25,7 +25,8 @@ final class SafeImageDimensions implements ValidationRule
             return;
         }
 
-        $dimensions = getimagesize($value->getPathname());
+        // A damaged file causes a warning, which would become an error 500.
+        $dimensions = @getimagesize($value->getPathname());
 
         if ($dimensions === false) {
             $fail('validation.dimensions')->translate();

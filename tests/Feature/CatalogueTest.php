@@ -57,6 +57,50 @@ class CatalogueTest extends TestCase
             ->where('stars.data.0.name', 'Valmont'));
     }
 
+    #[Group('regression')]
+    public function test_search_ignores_accents_and_capitals(): void
+    {
+        Star::factory()->published()->create(['first_name' => 'Éloïse', 'name' => 'Garçon']);
+
+        foreach (['eloise', 'ÉLOÏSE', 'garcon', "e\u{0301}loise garçon"] as $search) {
+            $this->get('/?'.http_build_query(['search' => $search]))
+                ->assertInertia(fn (Assert $page) => $page->has('stars.data', 1));
+        }
+    }
+
+    #[Group('regression')]
+    public function test_search_takes_wildcards_literally(): void
+    {
+        Star::factory()->published()->create(['first_name' => 'Nora', 'name' => 'Valmont']);
+        Star::factory()->published()->create(['first_name' => 'DJ', 'name' => '100%_!']);
+
+        foreach (['%', '_', '!', '100%_!'] as $search) {
+            $this->get('/?'.http_build_query(['search' => $search]))->assertInertia(fn (Assert $page) => $page
+                ->has('stars.data', 1)
+                ->where('stars.data.0.first_name', 'DJ'));
+        }
+    }
+
+    public function test_a_renamed_star_is_found_under_its_new_name(): void
+    {
+        $star = Star::factory()->published()->create(['first_name' => 'Nora', 'name' => 'Valmont']);
+        $star->update(['name' => 'Bérénice']);
+
+        $this->get('/?search=berenice')->assertInertia(fn (Assert $page) => $page->has('stars.data', 1));
+        $this->get('/?search=valmont')->assertInertia(fn (Assert $page) => $page->has('stars.data', 0));
+    }
+
+    public function test_the_migration_makes_existing_stars_searchable(): void
+    {
+        $star = Star::factory()->create(['first_name' => 'Zoé', 'name' => 'Noël']);
+        $migration = require database_path('migrations/2026_12_28_100000_add_search_name_to_stars_table.php');
+
+        $migration->down();
+        $migration->up();
+
+        $this->assertSame('zoe noel', $star->refresh()->search_name);
+    }
+
     public function test_it_filters_by_category(): void
     {
         Star::factory()->published()->create(['category' => StarCategory::Film]);

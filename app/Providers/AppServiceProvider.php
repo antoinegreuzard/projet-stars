@@ -16,11 +16,16 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // Only the public pages, for search engines. A form drawn before its scripts load could be sent too early, with
+        // the password in the address.
+        Inertia::disableSsr(fn (): bool => ! request()->routeIs('home', 'stars.show'));
+
         Model::shouldBeStrict(! $this->app->isProduction());
 
         JsonResource::withoutWrapping();

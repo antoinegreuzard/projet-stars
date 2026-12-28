@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Builders\StarBuilder;
 use App\Enums\StarCategory;
 use App\Enums\StarStatus;
+use App\Support\SearchText;
 use Database\Factories\StarFactory;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $slug
  * @property string $name
  * @property string $first_name
+ * @property string $search_name
  * @property string|null $image
  * @property int $image_bytes
  * @property string|null $description
@@ -49,6 +51,15 @@ class Star extends Model
     protected $attributes = [
         'status' => StarStatus::Draft->value,
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Star $star): void {
+            if ($star->isDirty(['first_name', 'name'])) {
+                $star->search_name = SearchText::normalize($star->full_name);
+            }
+        });
+    }
 
     /**
      * @return array<string, string>

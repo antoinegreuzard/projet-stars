@@ -1,7 +1,7 @@
 import '../css/app.css'
 
 import { setLanguage } from '@/i18n'
-import { createApp, type DefineComponent, h } from 'vue'
+import { createApp, createSSRApp, type DefineComponent, h } from 'vue'
 import { createInertiaApp, router } from '@inertiajs/vue3'
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers'
 import { ZiggyVue } from 'ziggy-js'
@@ -21,7 +21,10 @@ createInertiaApp({
             setLanguage(detail.page.props.language)
         )
 
-        createApp({ render: () => h(App, props) })
+        // Keep the page that the server has drawn, when it did.
+        const create = el.hasChildNodes() ? createSSRApp : createApp
+
+        create({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)
             .mount(el)

@@ -1,0 +1,12 @@
+# Depfu updates the packages. Dependabot only updates the actions, which are pinned to a commit.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']

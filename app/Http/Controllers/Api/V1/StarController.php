@@ -32,7 +32,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'description_fr', description: 'Biography in French. An update without this field keeps it.', type: 'string', maxLength: 5000, nullable: true),
         new OA\Property(
             property: 'image',
-            description: '2 MB, 4,096 px per side and 12 megapixels at most',
+            description: 'JPEG, PNG, WebP, GIF or BMP. 2 MB, 4,096 px per side and 12 megapixels at most',
             type: 'string',
             format: 'binary',
             nullable: true,

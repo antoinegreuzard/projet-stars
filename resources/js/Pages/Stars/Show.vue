@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import PageMeta from '@/Components/PageMeta.vue'
 import StarPoster from '@/Components/StarPoster.vue'
 import StatusBadge from '@/Components/StatusBadge.vue'
 import { biography, t } from '@/i18n'
 import { categoryLabel } from '@/labels'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import type { Star } from '@/types'
-import { Head, Link } from '@inertiajs/vue3'
+import { Link } from '@inertiajs/vue3'
 import { computed } from 'vue'
 
 const props = defineProps<{ star: Star; related: Star[] }>()
@@ -15,7 +16,12 @@ const text = computed(() => biography(props.star))
 
 <template>
     <AppLayout>
-        <Head :title="`${star.first_name} ${star.name}`" />
+        <PageMeta
+            :title="`${star.first_name} ${star.name}`"
+            :url="route('stars.show', star.slug)"
+            :description="text?.text"
+            :image="star.image"
+        />
 
         <article class="grid items-start gap-8 md:grid-cols-2 md:gap-14">
             <StarPoster :star="star" />

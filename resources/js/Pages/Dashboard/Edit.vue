@@ -268,7 +268,7 @@ onBeforeUnmount(() => setImage(null))
                         <input
                             id="image"
                             type="file"
-                            accept="image/*"
+                            accept="image/jpeg,image/png,image/webp,image/gif,image/bmp"
                             aria-describedby="image-hint"
                             class="block w-full file:mr-4 file:rounded-md file:border-0 file:bg-wing file:px-4 file:py-2.5 file:font-semibold file:text-velvet"
                             @change="chooseImage"
@@ -285,7 +285,7 @@ onBeforeUnmount(() => setImage(null))
                             {{
                                 form.errors.image ??
                                 t(
-                                    'An image up to 2 MB, 4,096 px per side and 12 megapixels.'
+                                    'JPEG, PNG, WebP, GIF or BMP, up to 2 MB, 4,096 px per side and 12 megapixels. The place and date of the photo are removed.'
                                 )
                             }}
                         </p>

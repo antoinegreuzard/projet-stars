@@ -7,6 +7,7 @@ use App\Enums\StarSort;
 use App\Enums\StarStatus;
 use App\Models\Star;
 use App\Models\User;
+use App\Support\SearchText;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -48,14 +49,13 @@ class StarBuilder extends Builder
     }
 
     /**
-     * Every word must match the first name or the last name, in any order.
+     * Every word must match the first name or the last name, in any order. Accents and capitals do not count.
      */
     public function search(string $search): self
     {
-        foreach (preg_split('/\s+/', trim($search), flags: PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
-            $this->where(fn (Builder $query) => $query
-                ->whereLike('name', "%{$word}%")
-                ->orWhereLike('first_name', "%{$word}%"));
+        foreach (preg_split('/\s+/u', SearchText::normalize($search), flags: PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+            // What the visitor types is text: "%" and "_" are not wildcards.
+            $this->whereRaw("search_name like ? escape '!'", ['%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $word).'%']);
         }
 
         return $this;

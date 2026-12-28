@@ -143,6 +143,8 @@ La démo en ligne est sur <https://stars.antoinegreuzard.fr>.
 
 Render suit le dépôt GitHub : chaque changement de `main` est déployé une fois l'intégration continue réussie, et chaque pull request reçoit une démo temporaire. Les liens sont dans les déploiements GitHub.
 
+Les mises à jour de dépendances proposées par Depfu sont fusionnées automatiquement après trois jours, le temps qu'une version piégée soit repérée. Les correctifs de sécurité n'attendent pas. Dependabot propose les mises à jour des actions GitHub, à fusionner à la main.
+
 La démo n'a pas de base externe : à chaque démarrage, elle recrée sa base SQLite et ses profils. L'offre gratuite met le service en veille après 15 minutes sans visite, et la première visite suivante attend environ une minute.
 
 Pour l'essayer en local :
