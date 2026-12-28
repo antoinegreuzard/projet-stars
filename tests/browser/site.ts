@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { siteUrl } from './urls'
 
@@ -25,9 +26,10 @@ export const logIn = async (
 
 /** Tests share the site, so each one writes a star that no other test knows. */
 export const uniqueName = () =>
-    `Test${Math.random()
-        .toString(36)
-        .replace(/[^a-z]/g, '')}`
+    `Test${randomUUID()
+        .replaceAll('-', '')
+        .slice(0, 12)
+        .replace(/\d/g, digit => 'ghijklmnop'[Number(digit)])}`
 
 export const writeDraft = async (page: Page, name: string) => {
     await page.goto('/dashboard/stars/create')
