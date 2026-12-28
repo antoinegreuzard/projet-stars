@@ -140,6 +140,10 @@ class ApiContractTest extends TestCase
         $created = $this->postJson(self::TOKENS, $credentials);
         $this->contract->assertAnswer($created, 'POST', self::TOKENS, 201);
         $this->contract->assertAnswer($this->postJson(self::TOKENS, [...$credentials, 'password' => 'wrong']), 'POST', self::TOKENS, 422);
+        foreach (range(1, 4) as $attempt) {
+            $this->postJson(self::TOKENS, $credentials);
+        }
+        $this->contract->assertAnswer($this->postJson(self::TOKENS, $credentials), 'POST', self::TOKENS, 429);
         $this->contract->assertAnswer(
             $this->withToken($created->json('token'))->deleteJson(self::TOKENS.'/current'),
             'DELETE',

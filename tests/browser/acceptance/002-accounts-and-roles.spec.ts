@@ -34,3 +34,16 @@ test('FR-004: deleting an account needs its password', async ({ page }) => {
     await dialog.getByRole('button', { name: 'Delete account' }).click()
     await expect(dialog.getByText('The password is incorrect.')).toBeVisible()
 })
+
+test('FR-004: changing the address needs the current password', async ({
+    page
+}) => {
+    await logIn(page, accounts.contributor)
+    await page.goto('/profile')
+    const details = page.locator('form', { hasText: 'Your details' })
+    await expect(details.getByLabel('Current password')).toBeHidden()
+    await details.getByLabel('Email').fill(`${uniqueName()}@example.com`)
+    await details.getByLabel('Current password').fill('wrong')
+    await details.getByRole('button', { name: 'Save details' }).click()
+    await expect(details.getByText('The password is incorrect.')).toBeVisible()
+})

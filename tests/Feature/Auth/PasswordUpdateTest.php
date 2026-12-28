@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use JsonException;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class PasswordUpdateTest extends TestCase
@@ -57,5 +58,38 @@ class PasswordUpdateTest extends TestCase
             ->assertRedirect('/profile');
 
         $this->assertDatabaseCount('personal_access_tokens', 1);
+    }
+
+    #[Group('regression')]
+    public function test_a_new_password_signs_the_other_browsers_out(): void
+    {
+        $user = User::factory()->create();
+        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+        $this->get('/profile')->assertOk();
+
+        // Changed from another browser, or from a reset link.
+        User::query()->findOrFail($user->id)->update(['password' => 'new-password']);
+        $this->app['auth']->forgetGuards();
+
+        // 303: with a 302, the browser would send a PATCH request to the login page.
+        $this->patch('/profile', ['name' => 'Intruder', 'email' => $user->email], ['X-Inertia' => 'true'])
+            ->assertStatus(303)
+            ->assertRedirect('/login');
+        $this->assertGuest();
+        $this->assertNotSame('Intruder', $user->refresh()->name);
+    }
+
+    public function test_the_browser_that_changes_the_password_stays_signed_in(): void
+    {
+        $user = User::factory()->create();
+        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+        $this->put('/password', [
+            'current_password' => 'password',
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])->assertSessionHasNoErrors();
+        $this->app['auth']->forgetGuards();
+
+        $this->get('/profile')->assertOk();
     }
 }
