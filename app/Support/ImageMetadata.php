@@ -30,6 +30,96 @@ final class ImageMetadata
     }
 
     /**
+     * The Exif orientation, from 1 (upright) to 8, of an image returned by strip().
+     */
+    public static function orientation(string $image): int
+    {
+        return preg_match('/MM\0\*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0([\x02-\x08])/', $image, $match) === 1
+            ? ord($match[1])
+            : 1;
+    }
+
+    /**
+     * Whether the file may hold an animation, which a copy would stop.
+     */
+    public static function mayMove(string $image): bool
+    {
+        return match (true) {
+            str_starts_with($image, 'GIF') => true,
+            str_starts_with($image, self::PNG_SIGNATURE) => str_contains($image, 'acTL'),
+            str_starts_with($image, 'RIFF') => str_contains($image, 'ANIM'),
+            default => false,
+        };
+    }
+
+    /**
+     * Gives a WebP copy the colour profile and the mention of an AI of its original, which has been through strip().
+     */
+    public static function describe(string $webp, string $original): string
+    {
+        $profile = self::colourProfile($original);
+        $xmp = self::aiMentionOnly($original);
+        $size = getimagesizefromstring($webp);
+
+        if (($profile === '' && $xmp === null) || $size === false) {
+            return $webp;
+        }
+
+        $chunks = self::webpChunks($webp);
+
+        if ($chunks[0][0] !== 'VP8X') {
+            // The three bytes after the flags are reserved, then the sizes take three bytes each.
+            $header = "\0\0\0\0".substr(pack('V', $size[0] - 1), 0, 3).substr(pack('V', $size[1] - 1), 0, 3);
+            array_unshift($chunks, ['VP8X', $header]);
+        }
+
+        $flags = ord($chunks[0][1][0]);
+
+        if ($profile !== '') {
+            $flags |= 0x20;
+            array_splice($chunks, 1, 0, [['ICCP', $profile]]);
+        }
+
+        if ($xmp !== null) {
+            $flags |= 0x04;
+            $chunks[] = ['XMP ', $xmp];
+        }
+
+        $chunks[0][1] = chr($flags).substr($chunks[0][1], 1);
+
+        return self::webpFile($chunks);
+    }
+
+    private static function colourProfile(string $image): string
+    {
+        $profile = '';
+
+        if (str_starts_with($image, "\xFF\xD8")) {
+            // A long profile is cut into numbered segments, written in order.
+            for ($position = 2; substr($image, $position, 1) === "\xFF" && substr($image, $position + 1, 1) !== "\xDA";) {
+                $size = self::integer('n', $image, $position + 2);
+
+                if (substr($image, $position + 1, 1) === "\xE2") {
+                    $profile .= substr($image, $position + 18, max(0, $size - 16));
+                }
+
+                $position += $size + 2;
+            }
+        } elseif (str_starts_with($image, self::PNG_SIGNATURE)) {
+            $position = strpos($image, 'iCCP');
+            $content = $position === false ? '' : substr($image, $position + 4, self::integer('N', $image, $position - 4));
+            $compressed = substr($content, (int) strpos($content, "\0") + 2);
+            $profile = $content === '' ? '' : (string) @gzuncompress($compressed, self::MAX_PNG_TEXT);
+        } elseif (str_starts_with($image, 'RIFF')) {
+            foreach (self::webpChunks($image) as [$type, $content]) {
+                $profile = $type === 'ICCP' ? $content : $profile;
+            }
+        }
+
+        return $profile;
+    }
+
+    /**
      * The file ends at the end of the first image: phones add a second one, or a video, with their own metadata.
      */
     private static function jpeg(string $image): string
@@ -208,15 +298,8 @@ final class ImageMetadata
         $chunks = [];
         $exif = '';
         $removed = '';
-        $position = 12;
-        $length = min(strlen($image), self::integer('V', $image, 4) + 8);
 
-        while ($position + 8 <= $length) {
-            $type = substr($image, $position, 4);
-            $size = self::integer('V', $image, $position + 4);
-            $content = substr($image, $position + 8, $size);
-            $position += 8 + $size + $size % 2;
-
+        foreach (self::webpChunks($image) as [$type, $content]) {
             if (in_array($type, ['VP8X', 'VP8 ', 'VP8L', 'ALPH', 'ANIM', 'ANMF', 'ICCP'], true)) {
                 $chunks[] = [$type, $content];
             } else {
@@ -244,6 +327,32 @@ final class ImageMetadata
             $chunks[0][1] = chr($flags).substr($chunks[0][1], 1);
         }
 
+        return self::webpFile($chunks);
+    }
+
+    /**
+     * @return list<array{string, string}>
+     */
+    private static function webpChunks(string $image): array
+    {
+        $chunks = [];
+        $position = 12;
+        $length = min(strlen($image), self::integer('V', $image, 4) + 8);
+
+        while ($position + 8 <= $length) {
+            $size = self::integer('V', $image, $position + 4);
+            $chunks[] = [substr($image, $position, 4), substr($image, $position + 8, $size)];
+            $position += 8 + $size + $size % 2;
+        }
+
+        return $chunks;
+    }
+
+    /**
+     * @param  list<array{string, string}>  $chunks
+     */
+    private static function webpFile(array $chunks): string
+    {
         $body = 'WEBP';
 
         foreach ($chunks as [$type, $content]) {

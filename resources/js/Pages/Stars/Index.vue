@@ -169,7 +169,16 @@ const clear = () => {
                     class="block rounded-sm"
                     :aria-label="`${star.first_name} ${star.name}`"
                 >
-                    <StarPoster :star="star" show-name />
+                    <StarPoster
+                        :star="star"
+                        show-name
+                        :priority="index === 0"
+                        :sizes="
+                            index === 0 && stars.data.length > 4
+                                ? '(min-width: 1280px) 608px, (min-width: 768px) 66vw, 100vw'
+                                : '(min-width: 1280px) 296px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw'
+                        "
+                    />
                 </Link>
             </li>
         </ul>

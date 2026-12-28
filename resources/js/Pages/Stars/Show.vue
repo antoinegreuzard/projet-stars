@@ -24,7 +24,11 @@ const text = computed(() => biography(props.star))
         />
 
         <article class="grid items-start gap-8 md:grid-cols-2 md:gap-14">
-            <StarPoster :star="star" />
+            <StarPoster
+                :star="star"
+                priority
+                sizes="(min-width: 1280px) 588px, (min-width: 768px) 50vw, 100vw"
+            />
             <div class="md:py-6">
                 <StatusBadge
                     v-if="star.status !== 'published'"
@@ -66,7 +70,11 @@ const text = computed(() => biography(props.star))
                         class="block rounded-sm"
                         :aria-label="`${other.first_name} ${other.name}`"
                     >
-                        <StarPoster :star="other" show-name />
+                        <StarPoster
+                            :star="other"
+                            show-name
+                            sizes="(min-width: 1280px) 296px, (min-width: 768px) 25vw, 50vw"
+                        />
                     </Link>
                 </li>
             </ul>

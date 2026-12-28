@@ -64,6 +64,7 @@ A visitor reads the description of a star and discovers others from the same cat
 - **FR-010**: While results take more than 200 ms to arrive, placeholders MUST take the place of the profiles listed, if any, without moving the page.
 - **FR-011**: On the first visit, placeholders MUST show until the scripts have drawn the catalogue, a profile or the dashboard, unless the server has drawn the page.
 - **FR-012**: The catalogue and each profile MUST give search engines and link previews a title, a description and one permanent address, without the search or the sort order.
+- **FR-013**: A page MUST ask for portraits close to the size at which it shows them. The main one MUST load first, the others when they come near the screen.
 
 ### Key Entities
 

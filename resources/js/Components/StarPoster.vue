@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { portraitSources } from '@/portraits'
 import type { Category } from '@/types'
 import { computed } from 'vue'
 
@@ -12,6 +13,10 @@ const props = defineProps<{
     }
     /** Off when the name is already written next to the poster. */
     showName?: boolean
+    /** The width of the poster on the page, for the browser to choose a file. */
+    sizes: string
+    /** For the main image of a page: it loads first, instead of when it comes near the screen. */
+    priority?: boolean
 }>()
 
 const initials = computed(
@@ -36,10 +41,13 @@ const lighting = computed(() => {
         <div class="poster-spotlight" />
         <img
             v-if="star.image"
-            :src="star.image"
             :alt="`${star.first_name} ${star.name}`"
             class="absolute inset-0 size-full object-cover"
-            loading="lazy"
+            :loading="priority ? 'eager' : 'lazy'"
+            :fetchpriority="priority ? 'high' : undefined"
+            :sizes="sizes"
+            :srcset="portraitSources(star.image)"
+            :src="star.image"
         />
         <span
             v-else

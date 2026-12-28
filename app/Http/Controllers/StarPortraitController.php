@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Star;
+use App\Support\ReducedPortrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -11,7 +12,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StarPortraitController extends Controller
 {
-    public function __invoke(Request $request, Star $star): StreamedResponse
+    public function __invoke(Request $request, Star $star, ReducedPortrait $reduced): StreamedResponse
     {
         Gate::authorize('view', $star);
 
@@ -25,6 +26,7 @@ class StarPortraitController extends Controller
             abort(404);
         }
 
+        $image = $reduced->path($image, $request->integer('width'));
         $response = $disk->response($image);
         // The browser keeps the file but asks each time, so that the policy is checked again. A new portrait has a new path.
         $response->headers->set('Cache-Control', 'private, no-cache');

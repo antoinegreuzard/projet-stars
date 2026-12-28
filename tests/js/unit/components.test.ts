@@ -127,7 +127,7 @@ describe('PageLinks', () => {
 
 describe('StarPoster', () => {
     test('draws the initials when there is no portrait', () => {
-        mount(StarPoster, { star: star() })
+        mount(StarPoster, { star: star(), sizes: '48px' })
         expect(text()).toBe('NV')
         expect(document.querySelector('img')).toBeNull()
     })
@@ -135,15 +135,47 @@ describe('StarPoster', () => {
     test('shows the portrait, described by the name', () => {
         mount(StarPoster, {
             star: star({ id: 2, image: '/nora.webp' }),
-            showName: true
+            showName: true,
+            sizes: '48px'
         })
         expect(find('img').getAttribute('alt')).toBe('Nora Valmont')
         expect(find('p').textContent).toContain('Valmont')
     })
 
     test('works before the profile has an id', () => {
-        mount(StarPoster, { star: { ...star(), id: undefined } })
+        mount(StarPoster, {
+            star: { ...star(), id: undefined },
+            sizes: '48px'
+        })
         expect(find('.poster').style.getPropertyValue('--spot-x')).toBe('-22%')
+    })
+
+    test('offers smaller files for the portraits of the site only', () => {
+        mount(StarPoster, {
+            star: star({ image: 'http://localhost/stars/nora/portrait' }),
+            sizes: '48px'
+        })
+        expect(find('img').getAttribute('sizes')).toBe('48px')
+        expect(find('img').getAttribute('srcset')).toBe(
+            [160, 480, 960]
+                .map(
+                    width =>
+                        `http://localhost/stars/nora/portrait?width=${width} ${width}w`
+                )
+                .join(', ')
+        )
+        expect(find('img').getAttribute('loading')).toBe('lazy')
+    })
+
+    test('loads the main image of a page first', () => {
+        mount(StarPoster, {
+            star: star({ image: 'https://example.com/nora.webp' }),
+            sizes: '100vw',
+            priority: true
+        })
+        expect(find('img').hasAttribute('srcset')).toBe(false)
+        expect(find('img').getAttribute('loading')).toBe('eager')
+        expect(find('img').getAttribute('fetchpriority')).toBe('high')
     })
 })
 

@@ -149,7 +149,7 @@ const submitSearch = () =>
                     :href="route('dashboard.stars.edit', star.slug)"
                     class="grid grid-cols-[3rem_1fr_auto] items-center gap-4 py-3 hover:bg-wing sm:grid-cols-[3rem_1fr_8rem_9rem_7rem] sm:px-3"
                 >
-                    <StarPoster :star="star" />
+                    <StarPoster :star="star" sizes="48px" />
                     <span class="text-lg font-semibold"
                         >{{ star.first_name }} {{ star.name }}</span
                     >
