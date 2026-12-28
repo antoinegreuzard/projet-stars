@@ -20,6 +20,8 @@ jobs:
       # Depfu opens a new pull request for each version, so the age of the request is at most that of the version.
       # The rules of the main branch still require the checks to pass.
       - name: Merge the updates that are old enough
+        # Named, bash also stops when the list cannot be read, for example with an expired token.
+        shell: bash
         run: |
           gh pr list --repo "$GITHUB_REPOSITORY" --author app/depfu --base main --limit 100 \
             --json url,createdAt,headRefOid,isCrossRepository \
