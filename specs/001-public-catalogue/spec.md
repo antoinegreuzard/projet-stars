@@ -47,6 +47,7 @@ A visitor reads the description of a star and discovers others from the same cat
 - Someone opens the address of a draft: its author and editors can see it; everyone else gets the same "not found" page as for an unknown address.
 - Someone opens the address of a draft: only its author and editors can see it.
 - Someone opens the portrait address of a draft: the same visibility rule applies.
+- A portrait is still loading when the visitor saves a form: the message on the next page is still shown.
 
 ## Requirements
 
