@@ -74,6 +74,7 @@ Le site répond sur <http://localhost:8000>. Deux comptes sont créés, avec le 
 | `contributor@example.com` | Contributeur |
 
 Pour changer le rôle d'un compte : `php artisan user:role adresse@example.com editor`.
+Pour réinitialiser la double authentification d'un compte et lui faire choisir un nouveau mot de passe : `php artisan user:reset-two-factor adresse@example.com`. Vérifiez d'abord qui le demande.
 Pour envoyer les e-mails en attente : `php artisan queue:work`.
 
 ## API
@@ -90,6 +91,11 @@ curl -X POST http://localhost:8000/api/v1/tokens -H "Accept: application/json" \
 curl -X PATCH http://localhost:8000/api/v1/stars/priya-raman/status -H "Accept: application/json" \
      -H "Authorization: Bearer JETON" -d "status=published"
 ```
+
+Un compte protégé par la double authentification ajoute un code pour obtenir un jeton : `-d "code=123456"`.
+
+> [!WARNING]
+> Les clés de double authentification sont chiffrées avec `APP_KEY`. Si vous la perdez, ces comptes ne peuvent plus se connecter qu'avec un code de secours. Pour en changer, gardez l'ancienne dans `APP_PREVIOUS_KEYS`.
 
 ## Qualité
 

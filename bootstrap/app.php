@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Middleware\BlockInDemo;
+use App\Http\Middleware\EnsureSecondFactor;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLanguage;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -26,10 +28,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->authenticateSessions();
         $middleware->alias(['block-in-demo' => BlockInDemo::class]);
         $middleware->web(append: [
+            EnsureSecondFactor::class,
             SetLanguage::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
+
+        // A session without its code is signed out before a route asks who is there.
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, EnsureSecondFactor::class);
 
         // The error page of an unknown profile needs the language and the shared data too. Inertia also has to see the
         // redirection of a session that was signed out, or the browser would repeat a PUT request on the login page.
@@ -37,6 +43,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(AuthenticatesSessions::class, HandleInertiaRequests::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A code that was refused may still be valid: it must not stay in the session, which is stored in clear.
+        $exceptions->dontFlash(['code']);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request): bool => $request->is('api/*') || $request->expectsJson()
         );

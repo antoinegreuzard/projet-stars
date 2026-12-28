@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Support\RecoveryCodes;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -32,6 +33,19 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    public const string TWO_FACTOR_KEY = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+    public const string RECOVERY_CODE = 'aaaa-bbbb-cccc-dddd';
+
+    public function withTwoFactor(): static
+    {
+        return $this->state(fn (): array => [
+            'two_factor_secret' => self::TWO_FACTOR_KEY,
+            'two_factor_confirmed_at' => now(),
+            'two_factor_recovery_codes' => [RecoveryCodes::hash(self::RECOVERY_CODE)],
+        ]);
     }
 
     public function editor(): static

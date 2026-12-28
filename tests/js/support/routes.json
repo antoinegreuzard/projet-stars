@@ -264,6 +264,36 @@
             "token"
         ]
     },
+    "profile.two-factor.store": {
+        "uri": "profile/two-factor",
+        "methods": [
+            "POST"
+        ]
+    },
+    "profile.two-factor.update": {
+        "uri": "profile/two-factor",
+        "methods": [
+            "PUT"
+        ]
+    },
+    "profile.two-factor.destroy": {
+        "uri": "profile/two-factor",
+        "methods": [
+            "DELETE"
+        ]
+    },
+    "profile.two-factor.cancel": {
+        "uri": "profile/two-factor/setup",
+        "methods": [
+            "DELETE"
+        ]
+    },
+    "profile.two-factor.recovery-codes": {
+        "uri": "profile/two-factor/recovery-codes",
+        "methods": [
+            "POST"
+        ]
+    },
     "register": {
         "uri": "register",
         "methods": [
@@ -273,6 +303,13 @@
     },
     "login": {
         "uri": "login",
+        "methods": [
+            "GET",
+            "HEAD"
+        ]
+    },
+    "two-factor.login": {
+        "uri": "two-factor-challenge",
         "methods": [
             "GET",
             "HEAD"

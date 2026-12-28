@@ -24,6 +24,15 @@ export interface ApiToken {
     expires_at: string | null
 }
 
+export interface TwoFactor {
+    enabled: boolean
+    recovery_codes_left: number
+    /** While an app is being set up. */
+    setup: { key: string; qr_code: string } | null
+    /** Only once, right after they are created. */
+    recovery_codes: string[]
+}
+
 export interface Star {
     id: number
     slug: string

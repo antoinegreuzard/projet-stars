@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { nextTick } from 'vue'
-import { demo, user } from '../support/data'
+import { demo, twoFactor, user } from '../support/data'
 import {
     click,
     control,
@@ -116,7 +116,12 @@ test('a new link can be sent to confirm an address', async () => {
 })
 
 describe('the account page', () => {
-    const account = { user: user(), tokens: [], auth: { user: user() } }
+    const account = {
+        user: user(),
+        tokens: [],
+        twoFactor: twoFactor(),
+        auth: { user: user() }
+    }
 
     test('saves a new name without the password', async () => {
         await openPage('Profile/Edit', account)
@@ -220,5 +225,6 @@ describe('the account page', () => {
         expect(find<HTMLFieldSetElement>('fieldset').disabled).toBe(true)
         expect(text()).toContain('The demo accounts are shared')
         expect(text()).not.toContain('API tokens')
+        expect(text()).not.toContain('Two-factor')
     })
 })

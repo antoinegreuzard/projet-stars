@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Accounts\VerifySecondFactor;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\SecondFactorCode;
 use App\Support\LoginLimiter;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -28,6 +31,7 @@ class TokenController extends Controller
                 new OA\Property(property: 'email', type: 'string', format: 'email'),
                 new OA\Property(property: 'password', type: 'string', format: 'password'),
                 new OA\Property(property: 'device_name', type: 'string', example: 'My laptop'),
+                new OA\Property(property: 'code', description: 'Only for an account with two-factor authentication: a code from the app, or a recovery code', type: 'string', example: '123456'),
             ]
         )),
         tags: ['Tokens'],
@@ -38,11 +42,11 @@ class TokenController extends Controller
                     new OA\Property(property: 'expires_at', description: 'One year later', type: 'string', format: 'date-time'),
                 ]
             )),
-            new OA\Response(response: 422, description: 'Wrong email or password, or a new account that has not confirmed its email address yet'),
-            new OA\Response(response: 429, description: 'Too many requests, or too many failed sign-ins to this account or from this IP address'),
+            new OA\Response(response: 422, description: 'Wrong email or password, or a new account that has not confirmed its email address yet. When the errors contain "code", the password is correct but the account needs a two-factor code, or this one is wrong'),
+            new OA\Response(response: 429, description: 'Too many requests, too many failed sign-ins to this account or from this IP address, or too many wrong two-factor codes'),
         ]
     )]
-    public function store(Request $request, LoginLimiter $limiter): JsonResponse
+    public function store(Request $request, LoginLimiter $limiter, VerifySecondFactor $verify): JsonResponse
     {
         $request->validate([
             'email' => ['required', 'email'],
@@ -76,14 +80,49 @@ class TokenController extends Controller
         }
 
         $limiter->clear($email, $ip);
+        $this->checkSecondFactor($request, $user, $verify);
 
-        $user->tokens()->where('expires_at', '<', now())->delete();
         $expiresAt = now()->addDays(self::LIFETIME_IN_DAYS);
+        $token = DB::transaction(function () use ($request, $user, $expiresAt): string {
+            $current = User::query()->lockForUpdate()->findOrFail($user->id);
+
+            // Checking a password is slow. What was changed in the meantime revokes the tokens: it must cover this one.
+            if ($current->password !== $user->password
+                || $current->two_factor_confirmed_at?->getTimestamp() !== $user->two_factor_confirmed_at?->getTimestamp()) {
+                throw ValidationException::withMessages(['email' => __('auth.failed')]);
+            }
+
+            $current->tokens()->where('expires_at', '<', now())->delete();
+
+            return $current->createToken($request->string('device_name')->toString(), expiresAt: $expiresAt)->plainTextToken;
+        });
 
         return response()->json([
-            'token' => $user->createToken($request->string('device_name')->toString(), expiresAt: $expiresAt)->plainTextToken,
+            'token' => $token,
             'expires_at' => $expiresAt,
         ], 201);
+    }
+
+    /**
+     * Only once the password is correct: the answer must not tell others that the account exists or is protected.
+     */
+    private function checkSecondFactor(Request $request, User $user, VerifySecondFactor $verify): void
+    {
+        if (! $user->hasTwoFactor()) {
+            return;
+        }
+
+        if (! $request->filled('code')) {
+            throw ValidationException::withMessages(['code' => __('A two-factor code is required.')]);
+        }
+
+        $seconds = $verify->availableIn($user);
+
+        if ($seconds > 0) {
+            throw new TooManyRequestsHttpException($seconds, 'Too Many Attempts.');
+        }
+
+        $request->validate(['code' => ['bail', 'string', 'max:100', new SecondFactorCode($user)]]);
     }
 
     #[OA\Delete(

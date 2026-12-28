@@ -76,6 +76,7 @@ A developer reads the documentation and tries a call from the browser.
 - **FR-009**: Reading a hidden unpublished profile MUST return the same 404 response as an unknown profile.
 - **FR-010**: Profile mutations MUST share the site's account and IP rate limits.
 - **FR-011**: A new token MUST stop working after one year. Its answer gives the date.
+- **FR-012**: An account with two-factor authentication MUST give a code to get a token, as described in [its contract](../008-two-factor-authentication/contracts/api.md).
 
 ### Key Entities
 

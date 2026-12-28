@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Support\LoginLimiter;
+use App\Support\TwoFactorSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,11 +29,17 @@ class AuthenticatedSessionController extends Controller
     /**
      * Handle an incoming authentication request.
      */
-    public function store(LoginRequest $request, LoginLimiter $limiter): RedirectResponse
+    public function store(LoginRequest $request, LoginLimiter $limiter, TwoFactorSession $twoFactor): RedirectResponse
     {
-        $request->authenticate($limiter);
+        $needsCode = $request->authenticate($limiter);
 
         $request->session()->regenerate();
+
+        if ($needsCode !== null) {
+            $twoFactor->startSignIn($needsCode, $request->boolean('remember'));
+
+            return to_route('two-factor.login');
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
@@ -47,6 +54,9 @@ class AuthenticatedSessionController extends Controller
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
+
+        // The history of the browser may hold the key of an app or recovery codes, encrypted.
+        Inertia::clearHistory();
 
         return redirect('/');
     }

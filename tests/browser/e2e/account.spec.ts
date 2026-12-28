@@ -1,39 +1,10 @@
 import { expect, test } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
-import { logIn, uniqueName } from '../site'
-import { siteUrl } from '../urls'
-
-/** Emails are written to the log of the site. */
-const confirmationLink = async (email: string) => {
-    const log = await readFile(
-        'storage/framework/testing/browser-8101/logs/laravel.log',
-        'utf8'
-    )
-    const message = log.slice(log.lastIndexOf(`To: ${email}`))
-
-    return message.match(/http\S+\/verify-email\/[^\s")]+/)?.[0]
-}
+import { signUp } from '../site'
 
 test('a visitor signs up, confirms their address, then leaves', async ({
     page
 }) => {
-    const email = `${uniqueName()}@example.com`.toLowerCase()
-    const password = 'a-long-enough-password'
-
-    await page.goto('/register')
-    await page.getByLabel('Name').fill('Alma')
-    await page.getByLabel('Email').fill(email)
-    await page.getByLabel('Password', { exact: true }).fill(password)
-    await page.getByLabel('Confirm password').fill(password)
-    await page.getByRole('button', { name: 'Create account' }).click()
-    await expect(page).not.toHaveURL(/register/)
-
-    await expect.poll(() => confirmationLink(email)).toContain(siteUrl)
-    await page.goto((await confirmationLink(email)) as string)
-    await logIn(page, email, password)
-    await expect(
-        page.getByRole('heading', { name: 'Your profiles' })
-    ).toBeVisible()
+    const { password } = await signUp(page)
 
     await page.getByRole('link', { name: 'Account' }).click()
     await page.getByRole('button', { name: 'Delete account' }).click()
