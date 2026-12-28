@@ -43,18 +43,18 @@ class UpdateStar
                 $imageBytes,
                 &$storedImage,
             ): array {
-                if ($data->image !== null) {
-                    $this->quota->lock();
-                }
+                // History and portrait aggregate checks share this lock. Always take it before the profile row.
+                $this->quota->lock();
 
                 $star = Star::query()->lockForUpdate()->findOrFail($star->id);
                 Gate::forUser($user)->authorize('update', $star);
                 $previousImage = $star->image;
+                $ownerId = $star->user_id ?? $user->id;
 
                 if ($data->image !== null) {
-                    $owner = $star->user_id === null || $star->user_id === $user->id
+                    $owner = $ownerId === $user->id
                         ? $user
-                        : User::query()->findOrFail($star->user_id);
+                        : User::query()->findOrFail($ownerId);
                     $this->quota->assertCanReplaceImage($owner, $star, $imageBytes ?? 0);
                     $storedImage = $this->images->store($data->image);
                 }
@@ -82,14 +82,20 @@ class UpdateStar
                 if ($star->isDirty()) {
                     $details = $this->details($star);
                     $texts = $this->changedTexts($star);
+                    $this->deleteOldTexts($star);
+                    $textBytes = $texts === [] ? 0 : $this->textBytes($texts);
+                    $keepTexts = $texts !== [] && $this->quota->canStoreHistory($ownerId, $textBytes);
+                    if ($texts !== [] && ! $keepTexts) {
+                        $details['values'] = 'limit';
+                    }
                     $star->save();
                     $star->activities()->create([
                         'user_id' => $user->id,
                         'type' => ActivityType::Updated,
                         'details' => $details,
-                        'field_changes' => $texts === [] ? null : $texts,
+                        'field_changes' => $keepTexts ? $texts : null,
+                        'field_changes_bytes' => $keepTexts ? $textBytes : 0,
                     ]);
-                    $this->deleteOldTexts($star);
                 }
 
                 return [$star, $previousImage];
@@ -161,7 +167,15 @@ class UpdateStar
     }
 
     /**
-     * Each edit pushes one other out of the last ones. The row of the profile is locked, so none is missed.
+     * @param  list<FieldChange>  $texts
+     */
+    private function textBytes(array $texts): int
+    {
+        return strlen(json_encode($texts, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * Make room before quota accounting. The new edit then becomes the first of the last 50.
      */
     private function deleteOldTexts(Star $star): void
     {
@@ -169,11 +183,15 @@ class UpdateStar
             ->withoutTexts()
             ->where('type', ActivityType::Updated)
             ->latest('id')
-            ->offset(self::EDITS_WITH_TEXTS)
+            ->offset(self::EDITS_WITH_TEXTS - 1)
             ->first();
 
         if ($edit?->has_texts) {
-            $edit->update(['details' => [...$edit->details, 'values' => 'deleted'], 'field_changes' => null]);
+            $edit->update([
+                'details' => [...$edit->details, 'values' => 'deleted'],
+                'field_changes' => null,
+                'field_changes_bytes' => 0,
+            ]);
         }
     }
 }

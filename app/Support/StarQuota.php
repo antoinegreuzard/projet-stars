@@ -58,6 +58,26 @@ final class StarQuota
     }
 
     /**
+     * The global lock makes the aggregate reads and the following history insert one reservation.
+     */
+    public function canStoreHistory(int $ownerId, int $newBytes): bool
+    {
+        $this->lock();
+
+        $totalBytes = (int) DB::table('star_activities')->sum('field_changes_bytes');
+        if (! $this->hasCapacity($totalBytes, $newBytes, config()->integer('stars.history_limits.total_bytes'))) {
+            return false;
+        }
+
+        $ownerBytes = (int) DB::table('star_activities')
+            ->join('stars', 'stars.id', '=', 'star_activities.star_id')
+            ->where('stars.user_id', $ownerId)
+            ->sum('star_activities.field_changes_bytes');
+
+        return $this->hasCapacity($ownerBytes, $newBytes, config()->integer('stars.history_limits.per_user_bytes'));
+    }
+
+    /**
      * Uploads wait for each other here. Take this lock before any plain read of the transaction: MySQL would
      * otherwise keep counting from a snapshot older than the upload it waited for.
      */
@@ -79,12 +99,13 @@ final class StarQuota
 
     private function assertImageCapacity(int $usedBytes, int $newBytes, int $limitBytes, string $message): void
     {
-        if ($newBytes === 0) {
-            return;
-        }
-
-        if ($newBytes > $limitBytes || $usedBytes > $limitBytes - $newBytes) {
+        if (! $this->hasCapacity($usedBytes, $newBytes, $limitBytes)) {
             throw ValidationException::withMessages(['image' => $message]);
         }
+    }
+
+    private function hasCapacity(int $usedBytes, int $newBytes, int $limitBytes): bool
+    {
+        return $newBytes === 0 || ($newBytes <= $limitBytes && $usedBytes <= $limitBytes - $newBytes);
     }
 }

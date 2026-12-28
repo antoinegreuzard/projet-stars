@@ -51,7 +51,9 @@ class StarHistoryTest extends TestCase
 
         $this->save($star, ['description' => $long, 'description_fr' => null]);
 
-        $this->read($star, $star->activities()->sole())
+        $edit = $star->activities()->sole();
+        $this->assertSame(strlen((string) $edit->getRawOriginal('field_changes')), $edit->field_changes_bytes);
+        $this->read($star, $edit)
             ->assertJsonPath('data.0', ['field' => 'description', 'before' => null, 'after' => $long])
             ->assertJsonPath('data.1', ['field' => 'description_fr', 'before' => $long, 'after' => null]);
     }
@@ -138,6 +140,7 @@ class StarHistoryTest extends TestCase
 
         $this->read($star, $first)->assertNotFound();
         $this->assertSame(['fields' => 'name', 'values' => 'deleted'], $first->refresh()->details);
+        $this->assertSame(0, $first->field_changes_bytes);
         $this->assertSame($star->user_id, $first->user_id);
         $this->assertSame(50, $star->activities()->whereNotNull('field_changes')->count());
         $this->assertSame(53, $star->activities()->count());

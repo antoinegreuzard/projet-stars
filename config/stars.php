@@ -11,6 +11,11 @@ return [
         'total_bytes' => (int) env('STAR_MAX_IMAGE_BYTES_TOTAL', 1024 * 1024 * 1024),
     ],
 
+    'history_limits' => [
+        'per_user_bytes' => (int) env('STAR_MAX_HISTORY_BYTES_PER_USER', 16 * 1024 * 1024),
+        'total_bytes' => (int) env('STAR_MAX_HISTORY_BYTES_TOTAL', 256 * 1024 * 1024),
+    ],
+
     'mutation_rate_limits' => [
         'per_user' => (int) env('STAR_MUTATIONS_PER_MINUTE_PER_USER', 10),
         'per_ip' => (int) env('STAR_MUTATIONS_PER_MINUTE_PER_IP', 30),

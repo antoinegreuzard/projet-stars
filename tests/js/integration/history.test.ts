@@ -197,7 +197,8 @@ describe('a change', () => {
 
 test.each([
     [{ fields: 'name' }, 'were not kept at the time'],
-    [{ fields: 'name', values: 'deleted' }, 'only those of the last 50 edits']
+    [{ fields: 'name', values: 'deleted' }, 'only those of the last 50 edits'],
+    [{ fields: 'name', values: 'limit' }, 'history storage is full']
 ] as const)('an edit without values says why: %o', async (details, reason) => {
     await openHistory([edit({ details, has_values: false })])
 
