@@ -34,7 +34,7 @@ class TokenController extends Controller
                 properties: [new OA\Property(property: 'token', type: 'string')]
             )),
             new OA\Response(response: 422, description: 'Wrong email or password, or a new account that has not confirmed its email address yet'),
-            new OA\Response(response: 429, description: 'Too many requests, or too many failed sign-ins to this account'),
+            new OA\Response(response: 429, description: 'Too many requests, or too many failed sign-ins to this account or from this IP address'),
         ]
     )]
     public function store(Request $request, LoginLimiter $limiter): JsonResponse
@@ -46,7 +46,8 @@ class TokenController extends Controller
         ]);
 
         $email = $request->string('email')->toString();
-        $seconds = $limiter->accountAvailableIn($email);
+        $ip = $request->ip() ?? 'unknown';
+        $seconds = $limiter->availableIn($email, $ip);
 
         if ($seconds > 0) {
             throw new TooManyRequestsHttpException($seconds, 'Too Many Attempts.');
@@ -64,10 +65,12 @@ class TokenController extends Controller
             || ! Hash::check($request->string('password')->toString(), $user->password)
             || ! $user->canSignIn()
         ) {
-            $limiter->hit($email, $request->ip() ?? 'unknown');
+            $limiter->hit($email, $ip);
 
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
+
+        $limiter->clear($email, $ip);
 
         return response()->json([
             'token' => $user->createToken($request->string('device_name')->toString())->plainTextToken,

@@ -32,10 +32,7 @@ final class LoginLimiter
         );
     }
 
-    /**
-     * Seconds to wait before another attempt on this account, whoever makes it, or 0.
-     */
-    public function accountAvailableIn(string $email): int
+    private function accountAvailableIn(string $email): int
     {
         // The passwords of the demo accounts are public: this limit would only let a visitor lock the others out.
         return config()->boolean('demo.enabled') ? 0 : $this->wait($this->accountKey($email), self::PER_ACCOUNT);
