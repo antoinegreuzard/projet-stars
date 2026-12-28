@@ -27,9 +27,22 @@ test('a contributor sees their profiles, an editor sees all of them', async () =
     expect(find('h1').textContent).toContain('Your profiles')
     await openPage(
         'Dashboard/Index',
-        dashboard({ auth: { user: user({ role: 'editor' }) } })
+        dashboard({
+            auth: { user: user({ role: 'editor', is_editor: true }) }
+        })
     )
     expect(find('h1').textContent).toContain('All profiles')
+    expect(text()).not.toContain('on hold')
+})
+
+test('an editor without two-factor authentication is told what to do', async () => {
+    await openPage(
+        'Dashboard/Index',
+        dashboard({ auth: { user: user({ role: 'editor' }) } })
+    )
+    expect(find('h1').textContent).toContain('Your profiles')
+    expect(text()).toContain('Your editor rights are on hold')
+    expect(find('main section a').getAttribute('href')).toContain('/profile')
 })
 
 test('each row leads to the form of the profile', async () => {

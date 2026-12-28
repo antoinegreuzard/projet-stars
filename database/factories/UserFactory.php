@@ -48,9 +48,17 @@ class UserFactory extends Factory
         ]);
     }
 
+    /**
+     * With two-factor authentication, without which the role gives no rights.
+     */
     public function editor(): static
     {
-        return $this->state(['role' => UserRole::Editor]);
+        return $this->withTwoFactor()->state(['role' => UserRole::Editor]);
+    }
+
+    public function withoutTwoFactor(): static
+    {
+        return $this->afterMaking(fn (User $user) => $user->clearTwoFactor());
     }
 
     /**

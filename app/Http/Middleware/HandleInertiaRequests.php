@@ -14,10 +14,15 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user()?->only(['id', 'name', 'email', 'email_verified_at', 'role']),
+                'user' => $user === null ? null : [
+                    ...$user->only(['id', 'name', 'email', 'email_verified_at', 'role']),
+                    'is_editor' => $user->isEditor(),
+                ],
             ],
             'demo' => config()->boolean('demo.enabled') ? config('demo') : null,
             // Partial reloads need it too: the page they complete may date from before a change of language.
