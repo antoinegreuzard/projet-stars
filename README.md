@@ -52,7 +52,7 @@ Quelques choix :
 
 ## Installation
 
-Il faut PHP 8.4 ou plus récent (la démo tourne sur PHP 8.5), Composer et Node.js 24 ou plus récent (`nvm use` lit la version dans `.nvmrc`). La base par défaut est SQLite.
+Il faut PHP 8.4 ou plus récent (la démo tourne sur PHP 8.5), Composer et Node.js 24 ou plus récent (`nvm use` lit la version dans `.nvmrc`). La base par défaut est SQLite. MySQL et MariaDB conviennent aussi : créez une base vide et remplissez les lignes `DB_` de `.env` avant la migration. Les dates y sont enregistrées en UTC, quel que soit le fuseau du serveur.
 
 ```bash
 git clone https://github.com/antoinegreuzard/projet-stars.git

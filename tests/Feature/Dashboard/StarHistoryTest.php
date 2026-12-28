@@ -52,10 +52,14 @@ class StarHistoryTest extends TestCase
         $this->save($star, ['description' => $long, 'description_fr' => null]);
 
         $edit = $star->activities()->sole();
-        $this->assertSame(strlen((string) $edit->getRawOriginal('field_changes')), $edit->field_changes_bytes);
+        // What the model sends, not what is stored: MySQL writes it in its own way.
+        $sent = (new StarActivity(['field_changes' => $edit->field_changes]))->getAttributes()['field_changes'];
+        $this->assertSame(strlen(is_string($sent) ? $sent : ''), $edit->field_changes_bytes);
         $this->read($star, $edit)
-            ->assertJsonPath('data.0', ['field' => 'description', 'before' => null, 'after' => $long])
-            ->assertJsonPath('data.1', ['field' => 'description_fr', 'before' => $long, 'after' => null]);
+            ->assertExactJson(['data' => [
+                ['field' => 'description', 'before' => null, 'after' => $long],
+                ['field' => 'description_fr', 'before' => $long, 'after' => null],
+            ]]);
     }
 
     public function test_two_edits_each_show_what_they_replaced(): void

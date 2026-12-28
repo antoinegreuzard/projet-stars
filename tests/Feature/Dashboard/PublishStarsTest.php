@@ -52,7 +52,8 @@ class PublishStarsTest extends TestCase
         $star->refresh();
         $this->assertSame(StarStatus::Published, $star->status);
         $this->assertNotNull($star->published_at);
-        $this->assertSame(['from' => 'in_review', 'to' => 'published'], $star->activities()->sole()->details);
+        // MySQL does not keep the order of the keys.
+        $this->assertEquals(['from' => 'in_review', 'to' => 'published'], $star->activities()->sole()->details);
         Notification::assertSentTo(
             $star->author,
             fn (StarPublished $notification): bool => $notification->via() === ['mail']

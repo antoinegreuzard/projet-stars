@@ -3,11 +3,16 @@
 namespace Tests\Feature\Api;
 
 use App\Actions\Accounts\EnableTwoFactor;
+use App\Actions\Accounts\VerifySecondFactor;
 use App\Models\User;
 use App\Support\ApiTokenLimits;
 use App\Support\LoginLimiter;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Database\Events\TransactionBeginning;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
@@ -112,6 +117,61 @@ class TokenTest extends TestCase
 
         $user->tokens()->oldest('id')->firstOrFail()->delete();
         $this->postJson('/api/v1/tokens', $credentials)->assertCreated();
+    }
+
+    #[Group('regression')]
+    public function test_losing_the_last_place_to_another_request_does_not_use_up_the_recovery_code(): void
+    {
+        $user = User::factory()->withTwoFactor()->create();
+        foreach (range(2, ApiTokenLimits::MAX_ACTIVE) as $number) {
+            $user->createToken("Device {$number}");
+        }
+        // The other request ends just before this one takes the lock of the account.
+        $other = fn () => $user->tokens()->count() < ApiTokenLimits::MAX_ACTIVE && $user->createToken('Other request');
+        Event::listen(TransactionBeginning::class, $other);
+
+        $this->postJson('/api/v1/tokens', [
+            'email' => $user->email, 'password' => 'password', 'device_name' => 'Late', 'code' => UserFactory::RECOVERY_CODE,
+        ])->assertJsonValidationErrors('device_name');
+
+        $this->assertSame(1, $user->refresh()->recoveryCodesLeft());
+        $this->assertSame(0, $user->tokens()->where('name', 'Late')->count());
+    }
+
+    #[Group('regression')]
+    public function test_a_first_token_does_not_lock_the_place_of_the_token_of_another_account(): void
+    {
+        $user = User::factory()->create();
+        $deletions = [];
+        DB::listen(function (QueryExecuted $query) use (&$deletions): void {
+            if (str_starts_with($query->sql, 'delete') && str_contains($query->sql, 'personal_access_tokens')) {
+                $deletions[] = $query->sql;
+            }
+        });
+
+        $this->postJson('/api/v1/tokens', ['email' => $user->email, 'password' => 'password', 'device_name' => 'First'])
+            ->assertCreated();
+
+        // On MySQL, a condition on the date that matches no row still locks the place between two rows.
+        $this->assertStringNotContainsString('expires_at', implode("\n", $deletions));
+    }
+
+    #[Group('regression')]
+    public function test_a_wrong_code_counts_as_a_failure_and_creates_no_token(): void
+    {
+        $user = User::factory()->withTwoFactor()->create();
+        $credentials = ['email' => $user->email, 'password' => 'password', 'device_name' => 'Laptop', 'code' => 'wrong'];
+
+        foreach (range(1, VerifySecondFactor::MAX_FAILURES) as $attempt) {
+            $this->travel(1)->minutes();
+            $this->postJson('/api/v1/tokens', $credentials)->assertJsonValidationErrors(['code' => 'This code is not correct.']);
+        }
+
+        $this->postJson('/api/v1/tokens', ['code' => UserFactory::RECOVERY_CODE] + $credentials)
+            ->assertTooManyRequests()
+            ->assertHeader('Retry-After');
+        $this->assertSame(0, $user->tokens()->count());
+        $this->assertSame(1, $user->refresh()->recoveryCodesLeft());
     }
 
     #[Group('regression')]

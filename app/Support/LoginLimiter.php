@@ -54,6 +54,15 @@ final class LoginLimiter
         RateLimiter::clear($this->pairKey($email, $ip));
     }
 
+    /**
+     * MySQL ignores some invisible characters when it looks for an address. Each of them would give new attempts on the
+     * same account: an address that is not counted with the one of the account must not open it.
+     */
+    public function countsTogether(string $typedEmail, string $accountEmail): bool
+    {
+        return $this->accountKey($typedEmail) === $this->accountKey($accountEmail);
+    }
+
     private function wait(string $key, int $limit): int
     {
         return RateLimiter::tooManyAttempts($key, $limit) ? max(1, RateLimiter::availableIn($key)) : 0;

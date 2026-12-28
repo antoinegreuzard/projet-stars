@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 class SearchTest extends TestCase
@@ -261,5 +262,15 @@ class SearchTest extends TestCase
         ])->assertRedirect();
 
         $this->assertSame(['fields' => 'description'], $star->activities()->sole()->details);
+    }
+
+    #[Group('regression')]
+    public function test_the_longest_korean_names_can_be_saved_and_found(): void
+    {
+        $star = Star::factory()->published()->create(['first_name' => str_repeat('한', 255), 'name' => str_repeat('글', 255)]);
+
+        $this->assertSame(1531, mb_strlen($star->refresh()->search_name));
+        $this->get('/?search='.urlencode('한한한'))
+            ->assertInertia(fn (Assert $page) => $page->has('stars.data', 1));
     }
 }

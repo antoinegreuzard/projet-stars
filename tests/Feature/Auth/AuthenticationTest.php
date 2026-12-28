@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
@@ -184,5 +185,27 @@ class AuthenticationTest extends TestCase
     {
         $this->post('/login', ['email' => $email, 'password' => 'password'])->assertSessionHasErrors('email');
         $this->assertGuest();
+    }
+
+    /**
+     * MySQL ignores these characters and finds the account. The attempts are not counted with its own.
+     */
+    #[Group('regression')]
+    #[TestWith(["edi\u{FE0F}tor@example.com"])]
+    #[TestWith(["edi\u{034F}tor@example.com"])]
+    #[TestWith(["edi\u{05B0}tor@example.com"])]
+    public function test_an_address_with_an_invisible_character_does_not_open_the_account(string $email): void
+    {
+        $user = User::factory()->create(['email' => 'editor@example.com']);
+
+        $this->assertFalse(app(LoginLimiter::class)->countsTogether($email, $user->email));
+        $this->post('/login', ['email' => $email, 'password' => 'password'])
+            ->assertSessionHasErrors(['email' => __('auth.failed')]);
+        $this->assertGuest();
+        $this->postJson('/api/v1/tokens', ['email' => $email, 'password' => 'password', 'device_name' => 'Laptop'])
+            ->assertJsonValidationErrors(['email' => __('auth.failed')]);
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+        $this->assertAuthenticatedAs($user);
     }
 }

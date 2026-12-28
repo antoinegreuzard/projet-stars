@@ -10,6 +10,8 @@ mkdir -p "$LARAVEL_STORAGE_PATH/logs" "$LARAVEL_STORAGE_PATH/app/public"
 for directory in cache/data sessions views; do
     mkdir -p "$LARAVEL_STORAGE_PATH/framework/$directory"
 done
+# The page of the API documentation reads it from the storage.
+cp -R storage/api-docs "$LARAVEL_STORAGE_PATH/"
 
 export APP_ENV=local APP_DEBUG=false APP_URL="http://127.0.0.1:$1" DEMO_MODE="$2"
 export DB_CONNECTION=sqlite DB_DATABASE="$LARAVEL_STORAGE_PATH/database.sqlite"

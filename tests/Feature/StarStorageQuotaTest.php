@@ -7,13 +7,13 @@ use App\Actions\Stars\UpdateStar;
 use App\Data\StarData;
 use App\Enums\StarCategory;
 use App\Models\Star;
+use App\Models\StarActivity;
 use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
@@ -101,14 +101,15 @@ class StarStorageQuotaTest extends TestCase
     public function test_a_database_failure_removes_the_newly_stored_image(): void
     {
         $user = User::factory()->create();
-        Schema::drop('star_activities');
+        // Dropping the table would end the transaction of the test on MySQL.
+        StarActivity::creating(fn (): bool => DB::table('missing')->insert(['id' => 1]));
 
         try {
             app(CreateStar::class)(
                 $user,
                 new StarData('Nora', 'Valmont', StarCategory::Film, image: UploadedFile::fake()->image('nora.jpg')),
             );
-            $this->fail('The missing activity table should prevent persistence.');
+            $this->fail('A history entry that cannot be saved should prevent persistence.');
         } catch (QueryException) {
             $this->assertDatabaseEmpty('stars');
             $this->assertSame([], Storage::disk('public')->allFiles('stars'));

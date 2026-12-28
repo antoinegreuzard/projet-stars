@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Accounts\VerifySecondFactor;
+use App\Enums\SecondFactorResult;
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Rules\SecondFactorCode;
 use App\Support\ApiTokenLimits;
 use App\Support\LoginLimiter;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -75,6 +75,7 @@ class TokenController extends Controller
             $user === null
             || ! Hash::check($request->string('password')->toString(), $user->password)
             || ! $user->canSignIn()
+            || ! $limiter->countsTogether($email, $user->email)
         ) {
             $limiter->hit($email, $ip);
 
@@ -82,10 +83,10 @@ class TokenController extends Controller
         }
 
         $limiter->clear($email, $ip);
-        $this->checkSecondFactor($request, $user, $verify);
+        $code = $this->secondFactorCode($request, $user, $verify);
 
         $expiresAt = now()->addDays(self::LIFETIME_IN_DAYS);
-        $token = DB::transaction(function () use ($request, $user, $expiresAt): string {
+        $token = DB::transaction(function () use ($request, $user, $verify, $code, $expiresAt): string|SecondFactorResult {
             $current = User::query()->lockForUpdate()->findOrFail($user->id);
 
             // Checking a password is slow. What was changed in the meantime revokes the tokens: it must cover this one.
@@ -97,7 +98,17 @@ class TokenController extends Controller
             // The user lock serializes issuance, so concurrent requests cannot both take the last available slot.
             $excess = $this->excessTokens($current);
 
-            $current->tokens()->where('expires_at', '<=', now())->delete();
+            // A code works only once: it is used up in the transaction that creates the token, after all the refusals.
+            // A wrong one is not an exception: it would undo the count of the failures.
+            $result = $code === null ? SecondFactorResult::Accepted : $verify($current, $code);
+
+            if ($result !== SecondFactorResult::Accepted) {
+                return $result;
+            }
+
+            // Read, then deleted by key: a condition that matches nothing would lock the place where another account is
+            // about to add its own token.
+            $current->tokens()->whereKey($current->tokens()->where('expires_at', '<=', now())->pluck('id'))->delete();
 
             if ($excess > 0) {
                 // Visitors of the demo share its accounts and cannot revoke tokens: one of them must not lock out the others.
@@ -107,6 +118,14 @@ class TokenController extends Controller
             return $current->createToken($request->string('device_name')->toString(), expiresAt: $expiresAt)->plainTextToken;
         });
 
+        if ($token === SecondFactorResult::Blocked) {
+            throw $this->tooManyCodes($verify->availableIn($user));
+        }
+
+        if ($token instanceof SecondFactorResult) {
+            throw ValidationException::withMessages(['code' => __('This code is not correct.')]);
+        }
+
         return response()->json([
             'token' => $token,
             'expires_at' => $expiresAt,
@@ -114,12 +133,13 @@ class TokenController extends Controller
     }
 
     /**
-     * Only once the password is correct: the answer must not tell others that the account exists or is protected.
+     * The code to check, or null for an account that does not need one. Only once the password is correct: the answer
+     * must not tell others that the account exists or is protected.
      */
-    private function checkSecondFactor(Request $request, User $user, VerifySecondFactor $verify): void
+    private function secondFactorCode(Request $request, User $user, VerifySecondFactor $verify): ?string
     {
         if (! $user->hasTwoFactor()) {
-            return;
+            return null;
         }
 
         if (! $request->filled('code')) {
@@ -129,12 +149,17 @@ class TokenController extends Controller
         $seconds = $verify->availableIn($user);
 
         if ($seconds > 0) {
-            throw new TooManyRequestsHttpException($seconds, 'Too Many Attempts.');
+            throw $this->tooManyCodes($seconds);
         }
 
-        // A code works only once: it must not be spent on a request that the limit refuses.
-        $this->excessTokens($user);
-        $request->validate(['code' => ['bail', 'string', 'max:100', new SecondFactorCode($user)]]);
+        $request->validate(['code' => ['bail', 'string', 'max:100']]);
+
+        return $request->string('code')->toString();
+    }
+
+    private function tooManyCodes(int $seconds): TooManyRequestsHttpException
+    {
+        return new TooManyRequestsHttpException($seconds, 'Too Many Attempts.');
     }
 
     /**

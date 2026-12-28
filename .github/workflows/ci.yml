@@ -55,6 +55,41 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       - run: php artisan test --coverage --min=90
 
+  mysql:
+    name: Tests on MySQL
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: projet_stars
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping --host=127.0.0.1"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: projet_stars
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          extensions: gd, mbstring, pdo_mysql
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      # Without this, a mistake in the settings above would test SQLite again.
+      - run: php artisan db:show | grep -i mysql
+      - run: php artisan migrate --seed --force
+      - run: php artisan test
+
   browser:
     name: Browser tests
     runs-on: ubuntu-latest
@@ -86,13 +121,14 @@ jobs:
 
   # A skipped check counts as passed, so this one also runs, and fails, when the tests did not pass.
   laravel-tests:
-    needs: [tests, browser, docker]
+    needs: [tests, mysql, browser, docker]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - run: test "$TESTS" = success && test "$BROWSER" = success && test "$DOCKER" = success
+      - run: test "$TESTS" = success && test "$MYSQL" = success && test "$BROWSER" = success && test "$DOCKER" = success
         env:
           TESTS: ${{ needs.tests.result }}
+          MYSQL: ${{ needs.mysql.result }}
           BROWSER: ${{ needs.browser.result }}
           DOCKER: ${{ needs.docker.result }}
 
