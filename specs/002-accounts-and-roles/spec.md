@@ -37,8 +37,9 @@ The person who runs the site gives the editor role to someone they trust.
 
 **Acceptance Scenarios**:
 
-1. **Given** a contributor, **When** the administrator runs `php artisan user:role address@example.com editor`, **Then** the person can publish.
+1. **Given** a contributor with two-factor authentication, **When** the administrator runs `php artisan user:role address@example.com editor`, **Then** the person can publish.
 2. **Given** an unknown role or address, **When** the command runs, **Then** it fails, says why and changes nothing.
+3. **Given** a contributor without two-factor authentication, **When** the administrator gives them the editor role, **Then** the command fails, says why and changes nothing.
 
 ### User Story 3 - Manage one's account (Priority: P3)
 
@@ -84,6 +85,7 @@ A person changes their name, email address or password, or deletes their account
 - **FR-012**: Opening a confirmation link MUST NOT be enough to activate an account: the person also signs in with its password, or chooses a new one from a reset link.
 - **FR-013**: The account page MUST list the active API tokens of the person, with their name and their dates of creation, last use and expiry, never the token itself. The person MUST be able to revoke each of them without their password, and MUST NOT reach those of someone else.
 - **FR-014**: Any person MUST be able to protect their account with two-factor authentication, as described in [specification 008](../008-two-factor-authentication/spec.md).
+- **FR-015**: An editor without two-factor authentication MUST have the rights of a contributor until they turn it on, and MUST NOT be able to turn it off afterwards.
 
 ### Rights
 
@@ -95,6 +97,8 @@ A person changes their name, email address or password, or deletes their account
 | Edit or delete a profile | No | Their own drafts | Yes |
 | Submit for review, or take back | No | Their own | Yes |
 | Publish or unpublish | No | No | Yes |
+
+The last column needs two-factor authentication: without it, an editor has the rights of a contributor.
 
 ### Key Entities
 

@@ -61,11 +61,11 @@
 
 **Independent test**: each editor action is refused, then allowed once it is on.
 
-- [ ] T026 [US2] Include the condition and the exemption in `isEditor()` of `app/Models/User.php`, and update `database/factories/UserFactory.php`
-- [ ] T027 [US2] Refuse the role without it in `app/Console/Commands/SetUserRole.php`, and turning it off with the role in `app/Actions/Accounts/DisableTwoFactor.php`
-- [ ] T028 [US2] Share `is_editor` in `app/Http/Middleware/HandleInertiaRequests.php`, use it in `resources/js/Pages/Dashboard/Index.vue` and `resources/js/Pages/Dashboard/Edit.vue`, and show the message
-- [ ] T029 [US2] Test each editor action in `tests/Feature/EditorTwoFactorTest.php`, and the exemptions in `tests/Feature/SetUserRoleTest.php`
-- [ ] T030 [US2] Update `specs/002-accounts-and-roles/spec.md`, `specs/005-public-demo/spec.md` and `README.md`
+- [x] T026 [US2] Include the condition and the exemption in `isEditor()` of `app/Models/User.php`, and update `database/factories/UserFactory.php`
+- [x] T027 [US2] Refuse the role without it in `app/Console/Commands/SetUserRole.php`, and turning it off with the role in `app/Actions/Accounts/DisableTwoFactor.php`
+- [x] T028 [US2] Share `is_editor` in `app/Http/Middleware/HandleInertiaRequests.php`, use it in `resources/js/Pages/Dashboard/Index.vue` and `resources/js/Pages/Dashboard/Edit.vue`, and show the message
+- [x] T029 [US2] Test each editor action in `tests/Feature/EditorTwoFactorTest.php`, and the exemptions in `tests/Feature/SetUserRoleTest.php`
+- [x] T030 [US2] Update `specs/002-accounts-and-roles/spec.md`, `specs/005-public-demo/spec.md` and `README.md`
 
 ## Dependencies
 

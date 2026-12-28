@@ -1,4 +1,4 @@
-import type { Activity, Paginated, Star, TwoFactor, User } from '@/types'
+import type { Activity, CurrentUser, Paginated, Star, TwoFactor } from '@/types'
 
 export const star = (values: Partial<Star> = {}): Star => ({
     id: 1,
@@ -15,17 +15,19 @@ export const star = (values: Partial<Star> = {}): Star => ({
     ...values
 })
 
-export const user = (values: Partial<User> = {}): User => ({
+export const user = (values: Partial<CurrentUser> = {}): CurrentUser => ({
     id: 7,
     name: 'Sacha',
     email: 'sacha@example.com',
     email_verified_at: '2026-01-01T00:00:00.000000Z',
     role: 'contributor',
+    is_editor: false,
     ...values
 })
 
 export const twoFactor = (values: Partial<TwoFactor> = {}): TwoFactor => ({
     enabled: false,
+    required: false,
     recovery_codes_left: 0,
     setup: null,
     recovery_codes: [],

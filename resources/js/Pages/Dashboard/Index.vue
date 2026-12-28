@@ -19,7 +19,11 @@ const props = defineProps<{
 
 const loading = useListLoading()
 const search = ref(props.filters.search)
-const isEditor = computed(() => usePage().props.auth.user?.role === 'editor')
+const page = usePage()
+const isEditor = computed(() => page.props.auth.user?.is_editor)
+const needsTwoFactor = computed(
+    () => page.props.auth.user?.role === 'editor' && !isEditor.value
+)
 const tabs = computed(() => [
     {
         status: null,
@@ -55,6 +59,22 @@ const submitSearch = () =>
 <template>
     <AppLayout>
         <Head :title="t('Dashboard')" />
+
+        <section v-if="needsTwoFactor" class="mb-10 rounded-lg bg-wing p-6">
+            <h2 class="text-xl">
+                {{ t('Turn on two-factor authentication to publish') }}
+            </h2>
+            <p class="mt-2 max-w-prose">
+                {{
+                    t(
+                        'Your editor rights are on hold: until then, you can only write and send your own profiles for review.'
+                    )
+                }}
+            </p>
+            <AppButton :href="route('profile.edit')" class="mt-4">{{
+                t('Go to my account')
+            }}</AppButton>
+        </section>
 
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>

@@ -15,6 +15,11 @@ export interface User {
     role: 'contributor' | 'editor'
 }
 
+export interface CurrentUser extends User {
+    /** Whether the role can be used: it needs two-factor authentication. */
+    is_editor: boolean
+}
+
 /** The token itself is only shown when it is created. */
 export interface ApiToken {
     id: number
@@ -26,6 +31,8 @@ export interface ApiToken {
 
 export interface TwoFactor {
     enabled: boolean
+    /** By the role of the person, who then cannot turn it off. */
+    required: boolean
     recovery_codes_left: number
     /** While an app is being set up. */
     setup: { key: string; qr_code: string } | null
@@ -79,7 +86,7 @@ export type PageProps<
     T extends Record<string, unknown> = Record<string, unknown>
 > = T & {
     auth: {
-        user: User | null
+        user: CurrentUser | null
     }
     demo: Demo | null
     language: Language

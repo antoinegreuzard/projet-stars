@@ -94,7 +94,7 @@ statusForm.transform(({ status, comment }) =>
 )
 
 /** Editors are offered to explain why a profile returns to draft. */
-const isReviewer = computed(() => page.props.auth.user?.role === 'editor')
+const isReviewer = computed(() => page.props.auth.user?.is_editor)
 
 const changeStatus = (status: Status) => {
     if (!props.star) return

@@ -112,9 +112,28 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         return $this->locale?->value;
     }
 
+    /**
+     * Whether this person has the rights of an editor. The role alone is not enough: a stolen password must not be
+     * enough to publish.
+     */
     public function isEditor(): bool
     {
+        return $this->hasEditorRole() && $this->canUseEditorRole();
+    }
+
+    public function hasEditorRole(): bool
+    {
         return $this->role === UserRole::Editor;
+    }
+
+    /**
+     * The accounts of the demo are shared, and those of a development installation have a public password.
+     */
+    public function canUseEditorRole(): bool
+    {
+        return $this->hasTwoFactor()
+            || config()->boolean('demo.enabled')
+            || (! app()->isProduction() && in_array($this->email, config()->array('demo.accounts'), true));
     }
 
     public function hasTwoFactor(): bool

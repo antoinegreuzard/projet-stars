@@ -15,7 +15,7 @@ import {
     type
 } from '../support/page'
 
-const editor = { user: user({ role: 'editor' }) }
+const editor = { user: user({ role: 'editor', is_editor: true }) }
 
 const edit = (values: Record<string, unknown> = {}) => ({
     auth: { user: user() },
